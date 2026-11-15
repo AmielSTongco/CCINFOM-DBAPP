@@ -89,6 +89,11 @@ const websiteBody = document.querySelector(".website-body");
 
 async function loadPage(page) {
     try {
+        
+        if (page === "mem2") {
+            page = "facilities";
+        }
+
         // Load HTML
         const response = await fetch(`pages/${page}.html`);
 
