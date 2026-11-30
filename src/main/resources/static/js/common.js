@@ -98,7 +98,7 @@ async function loadPage(page) {
 
     try {
         // Load HTML
-        const response = await fetch(`pages/${page}.html`);
+        const response = await fetch(`pages/${page}.html`, { cache: "no-store" });
 
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
@@ -120,7 +120,7 @@ async function loadPage(page) {
         await new Promise((resolve, reject) => {
             pageCSS.onload = resolve;
             pageCSS.onerror = reject;
-            pageCSS.href = `css/${page}.css`;
+            pageCSS.href = `css/${page}.css?v=${Date.now()}`;
         });
 
         // Remove previous page's JavaScript
@@ -133,7 +133,7 @@ async function loadPage(page) {
         // Load new page's JavaScript
         const pageScript = document.createElement("script");
         pageScript.id = "page-script";
-        pageScript.src = `js/${page}.js`;
+        pageScript.src = `js/${page}.js?v=${Date.now()}`;
 
         await new Promise((resolve, reject) => {
             pageScript.onload = resolve;
