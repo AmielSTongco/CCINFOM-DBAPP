@@ -8,19 +8,8 @@ body {
 /*pos sticky -> stays at top */
 .body-header {
     position: sticky;
-    top: 0px;
+    top: 0;
     z-index: 1000;
-    background-color: white;
-}
-
-.body-header-container {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    padding-left: 20px;
-    margin: 0px;
-    background-color: white;
 }
 
 .mem1-logo {
