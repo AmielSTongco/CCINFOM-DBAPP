@@ -197,8 +197,6 @@ button {
     height: 150px;
 }
 
-/* BUTTON TEXT */
-
 .button-text {
     opacity: 0;
     visibility: hidden;
@@ -252,13 +250,16 @@ button {
     overflow-y: auto;
     background-color: #eaeef3;
     position: relative;
+
+    display: flex;
+    flex-direction: column;
 }
 
 .body-header {
-    position: absolute;
-    top: 0px;
+    position: sticky;
     width: 100%;
-    height: 55px;
+    height: auto;
     background-color: white;
     margin: 0px;
+    flex-shrink: 0;
 }

@@ -1,0 +1,366 @@
+
+/* =====================================
+   GENERAL BODY
+===================================== */
+
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #eff7f4;
+}
+
+input,
+button {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* =====================================
+   NAVIGATION SIDEBAR
+===================================== */
+
+.navigation-menu {
+    margin: 24px 0 24px 26px;
+    padding: 0;
+
+    width: 45px;
+    height: calc(100vh - 48px);
+
+    box-sizing: border-box;
+    flex-shrink: 0;
+
+    background-color: #7bb9a8;
+    border-radius: 20px;
+
+    overflow: hidden;
+    transition: width 0.25s ease-in-out;
+}
+
+.navigation-menu.expanded {
+    width: 250px;
+}
+
+/* =====================================
+   SIDEBAR CONTAINER
+===================================== */
+
+.navigation-menu-container {
+    margin: 0;
+    padding: 12px 0;
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+    box-sizing: border-box;
+}
+
+/* =====================================
+   MENU CONTAINERS
+===================================== */
+
+.menu-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    box-sizing: border-box;
+    width: 100%;
+
+    padding-top: 4px;
+    padding-bottom: 4px;
+
+    background-color: transparent;
+    transition: background-color 0.18s ease-in-out;
+}
+
+.menu-container:hover {
+    background-color: transparent;
+}
+
+/* =====================================
+   DASHBOARD SECTION
+===================================== */
+
+.dashboard-container {
+    width: 100%;
+    box-sizing: border-box;
+
+    display: flex;
+    padding-top: 15px;
+    padding-bottom: 15px;
+
+    flex: 1;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+/* =====================================
+   MODULES SECTION
+===================================== */
+
+.modules-container {
+    width: 100%;
+    box-sizing: border-box;
+
+    display: flex;
+    padding-top: 15px;
+    padding-bottom: 15px;
+
+    flex: 2;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-evenly;
+}
+
+/* =====================================
+   SETTINGS SECTION
+===================================== */
+
+.settings-container {
+    width: 100%;
+    height: 110px;
+
+    display: flex;
+    flex-direction: column;
+
+    padding-top: 5px;
+    padding-bottom: 10px;
+
+    align-items: flex-start;
+    justify-content: space-evenly;
+}
+
+/* =====================================
+   BUTTON IMAGES
+===================================== */
+
+.button-img {
+    width: 30px;
+    flex-shrink: 0;
+    margin-left: 7.5px;
+}
+
+.button-img-2 {
+    width: 35px;
+    flex-shrink: 0;
+    margin-left: 5px;
+}
+
+/* =====================================
+   MENU BUTTONS
+===================================== */
+
+.menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 45px;
+    padding: 0;
+
+    background-color: transparent;
+    border: none;
+}
+
+.dashboard-button {
+    display: flex;
+    height: 90px;
+
+    border-radius: 15px;
+    border: none;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    padding: 0;
+}
+
+.module-button {
+    display: flex;
+    height: 70px;
+
+    border-radius: 15px;
+    border: none;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    padding: 0;
+}
+
+/* =====================================
+   BUTTON DEFAULT STYLE
+===================================== */
+
+.dashboard-button,
+.module-button {
+    width: calc(100% - 8px);
+
+    margin-left: 4px;
+    margin-right: 4px;
+
+    box-sizing: border-box;
+    flex-shrink: 0;
+
+    background-color: transparent;
+    box-shadow: none;
+
+    transition:
+        height 0.2s ease-out,
+        background-color 0.18s ease-out,
+        transform 0.12s ease-out;
+}
+
+.dashboard-button .button-img,
+.module-button .button-img {
+    margin-left: 3.5px;
+}
+
+/* =====================================
+   HOVER EFFECT
+===================================== */
+
+.dashboard-button:hover,
+.module-button:hover {
+    background-color: #92cbbb;
+    box-shadow: none;
+}
+
+/* =====================================
+   SELECTED TAB - ORANGE
+===================================== */
+
+.dashboard-button.pinned,
+.module-button.pinned,
+.dashboard-button.pinned:hover,
+.module-button.pinned:hover {
+    background-color: #ff9c65;
+
+    box-shadow: none;
+    transform: none;
+}
+
+/* =====================================
+   EXPANDED BUTTONS
+===================================== */
+
+.dashboard-button.expanded {
+    height: 200px;
+}
+
+.module-button.expanded {
+    height: 150px;
+}
+
+/* =====================================
+   BUTTON TEXT
+===================================== */
+
+.button-text {
+    opacity: 0;
+    visibility: hidden;
+
+    width: 170px;
+    flex-shrink: 0;
+
+    font-size: 20px;
+    font-weight: 700;
+
+    color: #183e40;
+
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: break-word;
+
+    margin-left: 12px;
+
+    transition:
+        opacity 0.25s ease-in-out,
+        visibility 0.25s ease-in-out;
+}
+
+/* SHOW TEXT WHEN EXPANDED */
+
+.navigation-menu.expanded .dashboard-button.expanded .button-text,
+.navigation-menu.expanded .module-button.expanded .button-text {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* SELECTED TAB TEXT */
+
+.dashboard-button.pinned .button-text,
+.module-button.pinned .button-text {
+    color: #ffffff;
+}
+
+/* =====================================
+   PREVENT OVERFLOW
+===================================== */
+
+.dashboard-button,
+.module-button {
+    overflow: hidden;
+}
+
+/* =====================================
+   SETTINGS BUTTON
+===================================== */
+
+.settings-button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 45px;
+    padding: 0;
+
+    background-color: transparent;
+    border: none;
+}
+
+/* =====================================
+   MAIN WEBSITE CONTENT
+===================================== */
+
+.website-body {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+
+    height: 100vh;
+    box-sizing: border-box;
+
+    overflow-y: auto;
+
+    background-color: #eff7f4;
+    position: relative;
+}
+
+/* =====================================
+   BODY HEADER
+===================================== */
+
+.body-header {
+    position: absolute;
+    top: 0;
+
+    width: 100%;
+    height: 55px;
+
+    background-color: white;
+    margin: 0;
+}

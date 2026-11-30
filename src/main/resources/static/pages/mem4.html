@@ -1,3 +1,683 @@
-<div class="body-header">
-    <h1>Module 4</h1>
+
+<!-- LABORATORY DASHBOARD -->
+<section class="laboratory-page">
+
+    <!-- Page Header -->
+    <header class="laboratory-header">
+        <div class="laboratory-icon">
+            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <path d="M32 4 L55 12 V31 C55 45 45 55 32 61 C19 55 9 45 9 31 V12 Z"
+                      fill="#e7f4f0" stroke="#183e40" stroke-width="4"/>
+                <path d="M32 12 L48 18 V31 C48 41 41 48 32 54 C23 48 16 41 16 31 V18 Z"
+                      fill="#75b9a5"/>
+                <path d="M28 19 H36 V27 H44 V35 H36 V43 H28 V35 H20 V27 H28 Z"
+                      fill="#ffffff"/>
+            </svg>
+        </div>
+
+        <h1>Laboratory</h1>
+    </header>
+
+    <!-- DEFAULT DASHBOARD VIEW -->
+    <div class="laboratory-dashboard" id="laboratoryDashboard">
+        <!-- Investigations -->
+        <a href="#" class="laboratory-card investigations-card" id="investigationsButton">
+
+            <div class="card-content">
+                <h2>Investigations</h2>
+                <p>Manage Laboratory Test</p>
+            </div>
+
+        </a>
+
+        <!-- Admissions -->
+        <a href="#" class="laboratory-card admissions-card" id="admissionsButton">
+            <div class="card-content">
+                <h2>Admissions</h2>
+                <p>Manage Hospital Stays</p>
+            </div>
+        </a>
+
+        <!-- Investigation Records -->
+        <a href="#" class="laboratory-card records-card" id="recordsButton">
+            <div class="card-content">
+                <h2>Investigation Records</h2>
+                <p>Search and Review Records</p>
+            </div>
+        </a>
+
+        <!-- Laboratory Report -->
+        <a href="#" class="laboratory-card report-card" id="reportButton">
+            <div class="card-content">
+                <h2>Laboratory Report</h2>
+                <p>Investigation Summary</p>
+            </div>
+        </a>
+
+    </div>
+
+<!-- INVESTIGATIONS DETAIL -->
+<div class="detail-view" id="investigationsView" style="display: none;">
+
+    <div class="detail-main investigations-main-panel">
+
+        <button class="exit-panel-button" type="button">✕</button>
+
+        <h2>Investigations</h2>
+
+        <p class="panel-description">
+            Manage and review laboratory investigations.
+        </p>
+
+        <div class="section-container">
+
+            <h3>Investigation Details</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Case Reference Number</label>
+                    <input type="text" id="caseReference" placeholder="Enter case reference">
+                </div>
+
+                <div class="form-group">
+                    <label>Test Number</label>
+                    <input type="number" id="testNumber" placeholder="Enter test number">
+                </div>
+
+                <div class="form-group">
+                    <label>Laboratory Number</label>
+                    <input type="text" id="laboratoryNumber" placeholder="Enter laboratory number">
+                </div>
+
+                <div class="form-group">
+                    <label>Laboratory Reference</label>
+                    <input type="text" id="laboratoryReference" placeholder="Enter laboratory reference">
+                </div>
+
+                <div class="form-group">
+                    <label>Test Name</label>
+                    <input type="text" id="testName" placeholder="Enter test name">
+                </div>
+
+                <div class="form-group">
+                    <label>Specimen</label>
+                    <select id="specimen">
+                        <option value="">Select specimen</option>
+                        <option>Blood</option>
+                        <option>Serum</option>
+                        <option>Stool</option>
+                        <option>Urine</option>
+                        <option>Swab</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Date and Time Taken</label>
+                    <input type="datetime-local" id="dateTaken">
+                </div>
+
+                <div class="form-group">
+                    <label>Date and Time Received</label>
+                    <input type="datetime-local" id="dateReceived">
+                </div>
+
+                <div class="form-group">
+                    <label>Date and Time Resulted</label>
+                    <input type="datetime-local" id="resultDate">
+                </div>
+
+                <div class="form-group">
+                    <label>Result</label>
+                    <select id="result">
+                        <option>Pending</option>
+                        <option>Positive</option>
+                        <option>Negative</option>
+                        <option>Inconclusive</option>
+                        <option>Invalid</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Remarks</label>
+                    <textarea id="remarks" placeholder="Enter remarks"></textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="clear-button" id="clearInvestigation">
+                    Clear
+                </button>
+
+                <button type="button" class="submit-button" id="saveInvestigation">
+                    Save Investigation
+                </button>
+            </div>
+
+        </div>
+
+        <div class="section-container">
+
+            <h3>Investigation Records</h3>
+
+            <div class="table-search">
+                <input
+                    type="text"
+                    id="searchInvestigations"
+                    placeholder="Search investigations..."
+                >
+            </div>
+            
+            <div class="table-wrapper">
+                <table class="investigation-table">
+                    <thead>
+                        <tr>
+                            <th data-sort="caseReference">Case No. ↕</th>
+                            <th data-sort="testNumber">Test No. ↕</th>
+                            <th data-sort="laboratoryNumber">Laboratory ↕</th>
+                            <th data-sort="testName">Test Name ↕</th>
+                            <th data-sort="dateReceived">Received ↕</th>
+                            <th data-sort="resultDate">Result Date ↕</th>
+                            <th data-sort="result">Result ↕</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="investigationTableBody">
+                        <tr>
+                            <td colspan="8" class="empty-table">
+                                No records available.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="pagination-controls">
+
+                <button type="button" id="previousPage" disabled>
+                    Previous
+                </button>
+
+                <span id="pageInformation">Page 1 of 1</span>
+
+                <button type="button" id="nextPage" disabled>
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="detail-side admissions-panel"></div>
+    <div class="detail-side records-panel"></div>
+    <div class="detail-side report-panel"></div>
+
 </div>
+
+<!-- ADMISSIONS DETAIL -->
+<div class="detail-view" id="admissionsView" style="display: none;">
+
+    <div class="detail-main admissions-main-panel">
+
+        <button class="exit-panel-button">✕</button>
+
+        <h2>Admissions</h2>
+        <p>Manage hospital admissions and patient stays.</p>
+
+        <!-- ADMISSION DETAILS FORM -->
+        <div class="section-container">
+
+            <h3>Admission Details</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="admissionCaseReference">Case Reference Number</label>
+                    <input type="text" id="admissionCaseReference">
+                </div>
+
+                <div class="form-group">
+                    <label for="admissionNumber">Admission Number</label>
+                    <input type="text" id="admissionNumber">
+                </div>
+
+                <div class="form-group">
+                    <label for="hospitalNumber">Hospital Number</label>
+                    <input type="text" id="hospitalNumber">
+                </div>
+
+                <div class="form-group">
+                    <label for="hospitalReference">Hospital Reference</label>
+                    <input type="text" id="hospitalReference">
+                </div>
+
+                <div class="form-group" id="transferHospitalGroup" style="display: none;">
+                    <label for="transferHospitalNumber">Destination Hospital Number</label>
+                    <input type="text" id="transferHospitalNumber"
+                        placeholder="Enter destination hospital number">
+                </div>
+
+                <div class="form-group" id="transferWardGroup" style="display: none;">
+                    <label for="transferWard">Destination Ward</label>
+                    <input type="text" id="transferWard"
+                        placeholder="Enter destination ward">
+                </div>
+
+                <div class="form-group">
+                    <label for="admissionDate">Admission Date and Time</label>
+                    <input type="datetime-local" id="admissionDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="admissionWard">Ward</label>
+                    <input type="text" id="admissionWard">
+                </div>
+
+                <div class="form-group">
+                    <label for="admissionStatus">Admission Status</label>
+                    <select id="admissionStatus">
+                        <option value="Admitted">Admitted</option>
+                        <option value="Discharged">Discharged</option>
+                        <option value="Transferred">Transferred</option>
+                        <option value="Died">Died</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dischargeDate">Discharge Date and Time</label>
+                    <input type="datetime-local" id="dischargeDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="admissionRemarks">Remarks</label>
+                    <textarea id="admissionRemarks" rows="3"></textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="saveAdmission">Save Admission</button>
+                <button type="button" id="clearAdmission">Clear Form</button>
+            </div>
+
+            <div class="form-group" id="deathWarningGroup"
+                style="display: none; grid-column: 1 / -1;">
+
+                <p style="color: #b45309; font-weight: 600;">
+                    Warning: Marking this admission as Died requires the
+                    corresponding case outcome and patient status to be updated.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- ADMISSION RECORDS TABLE -->
+        <div class="section-container">
+
+            <h3>Admission Records</h3>
+
+            <div class="table-search">
+                <input
+                    type="text"
+                    id="searchAdmissions"
+                    placeholder="Search admission, case, or hospital number..."
+                >
+            </div>
+
+            <div class="table-wrapper">
+                <table class="investigation-table">
+                    <thead>
+                        <tr>
+                            <th data-admission-sort="caseReference">Case No.</th>
+                            <th data-admission-sort="admissionNumber">Admission No.</th>
+                            <th data-admission-sort="hospitalNumber">Hospital No.</th>
+                            <th>Hospital Reference</th>
+                            <th data-admission-sort="admissionDate">Admission Date</th>
+                            <th>Discharge Date</th>
+                            <th data-admission-sort="admissionWard">Ward</th>
+                            <th>Destination Hospital</th>
+                            <th>Destination Ward</th>
+                            <th data-admission-sort="admissionStatus">Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admissionTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="pagination-container">
+
+                <button type="button" id="previousAdmissionPage">
+                    Previous
+                </button>
+
+                <span id="admissionPageInformation">Page 1 of 1</span>
+
+                <button type="button" id="nextAdmissionPage">
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="detail-side investigations-panel"></div>
+    <div class="detail-side records-panel"></div>
+    <div class="detail-side report-panel"></div>
+
+</div>
+
+<!-- RECORDS DETAIL -->
+<div class="detail-view" id="recordsView" style="display: none;">
+
+    <div class="detail-main records-main-panel">
+
+        <button class="exit-panel-button">✕</button>
+
+        <h2>Investigation Records</h2>
+        <p>Search, review, and manage saved investigation records.</p>
+
+        <!-- SEARCH AND FILTERS -->
+        <div class="section-container">
+
+            <h3>Search and Filters</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="searchRecords">Search Records</label>
+                    <input
+                        type="text"
+                        id="searchRecords"
+                        placeholder="Search Case No., Test No., Laboratory No., Reference, or Test Name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="filterLaboratory">Laboratory</label>
+                    <select id="filterLaboratory">
+                        <option value="">All Laboratories</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filterReceivedDate">Received Date</label>
+                    <input type="date" id="filterReceivedDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="filterRecordResult">Result</label>
+                    <select id="filterRecordResult">
+                        <option value="">All Results</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Positive">Positive</option>
+                        <option value="Negative">Negative</option>
+                        <option value="Inconclusive">Inconclusive</option>
+                        <option value="Invalid">Invalid</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="clearRecordFilters">
+                    Clear Filters
+                </button>
+            </div>
+
+        </div>
+
+        <!-- INVESTIGATION RECORDS TABLE -->
+        <div class="section-container">
+
+            <h3>Investigation Records</h3>
+
+            <div class="table-wrapper">
+
+                <table class="investigation-table">
+
+                    <thead>
+                        <tr>
+                            <th>Case No.</th>
+                            <th>Test No.</th>
+                            <th>Laboratory No.</th>
+                            <th>Laboratory Reference</th>
+                            <th>Test Name</th>
+                            <th>Specimen</th>
+                            <th>Date Taken</th>
+                            <th>Date Received</th>
+                            <th>Date Resulted</th>
+                            <th>Result</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recordsTableBody">
+                        <!-- Records will be generated using JavaScript -->
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="pagination-container">
+
+                <button type="button" id="recordsPreviousPage">
+                    Previous
+                </button>
+
+                <span id="recordsPageInformation">Page 1 of 1</span>
+
+                <button type="button" id="recordsNextPage">
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- SELECTED RECORD DETAILS -->
+        <div class="section-container" id="recordDetailsSection"
+             style="display: none;">
+
+            <h3>Investigation Details</h3>
+
+            <div id="recordDetailsContent">
+                <!-- Selected investigation details will appear here -->
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="closeRecordDetails">
+                    Close Details
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SIDE PANELS -->
+    <div class="detail-side investigations-panel"></div>
+    <div class="detail-side admissions-panel"></div>
+    <div class="detail-side report-panel"></div>
+
+</div>
+
+<!-- LABORATORY REPORT -->
+<div class="detail-view" id="reportView" style="display: none;">
+
+    <div class="detail-main report-main-panel">
+
+        <button class="exit-panel-button">✕</button>
+
+        <h2>Laboratory Report</h2>
+        <p>Generate a summary of laboratory investigation records.</p>
+
+        <!-- REPORT FILTERS -->
+        <div class="section-container">
+
+            <h3>Report Filters</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="reportDateFrom">Received From</label>
+                    <input type="date" id="reportDateFrom">
+                </div>
+
+                <div class="form-group">
+                    <label for="reportDateTo">Received Until</label>
+                    <input type="date" id="reportDateTo">
+                </div>
+
+                <div class="form-group">
+                    <label for="reportLaboratory">Laboratory</label>
+                    <select id="reportLaboratory">
+                        <option value="">All Laboratories</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportSpecimen">Specimen</label>
+                    <select id="reportSpecimen">
+                        <option value="">All Specimens</option>
+                        <option value="Blood">Blood</option>
+                        <option value="Serum">Serum</option>
+                        <option value="Stool">Stool</option>
+                        <option value="Urine">Urine</option>
+                        <option value="Swab">Swab</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportDisease">Disease</label>
+                    <select id="reportDisease">
+                        <option value="">All Diseases</option>
+                        <option value="Dengue">Dengue</option>
+                        <option value="Measles">Measles</option>
+                        <option value="Leptospirosis">Leptospirosis</option>
+                        <option value="Cholera">Cholera</option>
+                        <option value="Typhoid">Typhoid</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportResult">Result</label>
+                    <select id="reportResult">
+                        <option value="">All Results</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Positive">Positive</option>
+                        <option value="Negative">Negative</option>
+                        <option value="Inconclusive">Inconclusive</option>
+                        <option value="Invalid">Invalid</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportMinimumCount">Minimum Investigation Count</label>
+                    <input type="number" id="reportMinimumCount" min="1" step="1" placeholder="Enter minimum count">
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="generateReport">
+                    Generate Report
+                </button>
+
+                <button type="button" id="clearReportFilters">
+                    Clear Filters
+                </button>
+            </div>
+
+        </div>
+
+        <!-- REPORT SUMMARY -->
+        <div class="section-container">
+
+            <h3>Investigation Summary</h3>
+
+            <div class="report-summary-cards">
+
+                <div class="report-summary-card">
+                    <h4>Total Investigations</h4>
+                    <p id="reportTotalInvestigations">0</p>
+                </div>
+
+                <div class="report-summary-card">
+                    <h4>Distinct Cases</h4>
+                    <p id="reportDistinctCases">0</p>
+                </div>
+
+                <div class="report-summary-card">
+                    <h4>Laboratories</h4>
+                    <p id="reportTotalLaboratories">0</p>
+                </div>
+
+                <div class="report-summary-card">
+                    <h4>Positive Results</h4>
+                    <p id="reportPositiveResults">0</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- REPORT TABLE -->
+        <div class="section-container">
+
+            <h3>Report Details</h3>
+
+            <div class="table-wrapper">
+
+                <table class="investigation-table">
+
+                    <thead>
+                        <tr>
+                            <th>Laboratory</th>
+                            <th>Disease</th>
+                            <th>Specimen</th>
+                            <th>Result</th>
+                            <th>Investigation Count</th>
+                            <th>Distinct Cases</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="reportTableBody">
+                        <tr>
+                            <td colspan="6" class="empty-table">
+                                Generate a report to display investigation summaries.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p id="reportGeneratedMessage" class="report-generated-message">
+                No report generated yet.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="detail-side investigations-panel"></div>
+    <div class="detail-side admissions-panel"></div>
+    <div class="detail-side records-panel"></div>
+
+</div>
+    
+</section>
+
+<script src="/js/mem4.js"></script>
