@@ -1,3 +1,75 @@
-<div class="body-header">
-    <h1>Module 2</h1>
+<div class = "body-header">
+    <div class = "body-header-container">
+        <img class = "mem2-logo" src = "icons/mem2-logo.svg">
+        <p class = "facilities-title">
+            Reporting-Facility Activity
+        </p>
+    </div>
+</div>
+
+<div class = "facility-page">
+    <div class = "facility-filters">
+        <div class = "filter-row">
+            <div class = "filter-field">
+                <label for = "date-from">First case-reporting date</label>
+                <input type = "date" id = "date-from" value = "2026-01-01">
+            </div>
+            <div class = "filter-field">
+                <label for = "date-to">Last case-reporting date</label>
+                <input type = "date" id = "date-to" value = "2026-12-31">
+            </div>
+            <div class = "filter-field">
+                <label for = "filter-type">Facility type</label>
+                <select id = "filter-type"><option value = "">All types</option></select>
+            </div>
+            <div class = "filter-field">
+                <label for = "filter-ownership">Ownership</label>
+                <select id = "filter-ownership"><option value = "">All ownerships</option></select>
+            </div>
+            <div class = "filter-field">
+                <label for = "filter-locality">Locality</label>
+                <select id = "filter-locality"><option value = "">All localities</option></select>
+            </div>
+            <div class = "filter-field">
+                <label for = "filter-disease">Disease</label>
+                <select id = "filter-disease"><option value = "">All diseases</option></select>
+            </div>
+        </div>
+
+        <div class = "filter-row">
+            <div class = "filter-field filter-search">
+                <label for = "facility-search">Search facilities</label>
+                <input type = "search" id = "facility-search" placeholder = "Facility name or reference">
+            </div>
+            <div class = "filter-actions">
+                <button type = "button" id = "apply-btn" class = "btn-primary">Apply filters</button>
+                <button type = "button" id = "reset-btn" class = "btn-secondary">Reset</button>
+            </div>
+        </div>
+
+        <p id = "filter-error" class = "filter-error" role = "alert" hidden></p>
+    </div>
+
+    <div class = "facility-table-wrapper">
+        <table class = "facility-table">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Ownership</th>
+                    <th>Municipality / City</th>
+                    <th class = "num">Reported cases</th>
+                    <th class = "num">Distinct patients</th>
+                </tr>
+            </thead>
+            <tbody id = "facility-body"></tbody>
+        </table>
+        <p id = "facility-empty" class = "facility-empty" hidden>
+            No reporting facilities match your selections.
+        </p>
+    </div>
+
+    <p id = "facility-count" class = "facility-count"></p>
+    <script src="js/facilities.js"></script>
 </div>
