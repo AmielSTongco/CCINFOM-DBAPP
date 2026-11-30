@@ -146,6 +146,47 @@ function initFacilityActivity() {
     runReport();
 }
 
+function renderFacilityKpis(rows) {
+    const totalFacilities = rows.length;
+
+    const activeFacilities = rows.filter(
+        r => (r.facStat || "").toLowerCase() === "active"
+    ).length;
+
+    const closedFacilities = rows.filter(
+        r => (r.facStat || "").toLowerCase() === "closed"
+    ).length;
+
+    const distinctLocalities = new Set(
+        rows.map(r => (r.locality || "").trim()).filter(Boolean)
+    ).size;
+
+    const totalReportedCases = rows.reduce(
+        (sum, r) => sum + (Number(r.reportedCases) || 0),
+        0
+    );
+
+    let topFacilityName = "—";
+    let maxCases = 0;
+    for (const r of rows) {
+        const cases = Number(r.reportedCases) || 0;
+        if (cases > maxCases) {
+            maxCases = cases;
+            topFacilityName = r.facName || r.facNo || "—";
+        }
+    }
+
+    document.getElementById("kpi-total-facilities").textContent = totalFacilities.toLocaleString();
+    document.getElementById("kpi-active-facilities").textContent = activeFacilities.toLocaleString();
+    document.getElementById("kpi-closed-facilities").textContent = closedFacilities.toLocaleString();
+    document.getElementById("kpi-localities-count").textContent = distinctLocalities.toLocaleString();
+    document.getElementById("kpi-reported-cases").textContent = totalReportedCases.toLocaleString();
+
+    const topEl = document.getElementById("kpi-top-facility");
+    topEl.textContent = maxCases > 0 ? topFacilityName : "—";
+    topEl.title = maxCases > 0 ? `${topFacilityName} (${maxCases.toLocaleString()} cases)` : "No reported cases";
+}
+
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initFacilityActivity);
 } else {

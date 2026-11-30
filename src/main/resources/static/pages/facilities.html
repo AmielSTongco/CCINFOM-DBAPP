@@ -1,57 +1,128 @@
-<div class = "body-header">
-    <div class = "body-header-container">
-        <img class = "mem2-logo" src = "icons/mem2-logo.svg">
-        <p class = "facilities-title">
+<div class="body-header">
+    <div class="body-header-container">
+        <img class="mem2-logo" src="icons/mem2-logo.svg" alt="Member 2 Logo">
+        <p class="facilities-title">
             Reporting-Facility Activity
         </p>
     </div>
 </div>
 
-<div class = "facility-page">
-    <div class = "facility-filters">
-        <div class = "filter-row">
-            <div class = "filter-field">
-                <label for = "date-from">First case-reporting date</label>
-                <input type = "date" id = "date-from" value = "2026-01-01">
+<div class="facility-page">
+    <!-- Filters -->
+    <div class="facility-filters">
+        <div class="filter-row">
+            <div class="filter-field">
+                <label for="date-from">First case-reporting date</label>
+                <input type="date" id="date-from" value="2026-01-01">
             </div>
-            <div class = "filter-field">
-                <label for = "date-to">Last case-reporting date</label>
-                <input type = "date" id = "date-to" value = "2026-12-31">
+            <div class="filter-field">
+                <label for="date-to">Last case-reporting date</label>
+                <input type="date" id="date-to" value="2026-12-31">
             </div>
-            <div class = "filter-field">
-                <label for = "filter-type">Facility type</label>
-                <select id = "filter-type"><option value = "">All types</option></select>
+            <div class="filter-field">
+                <label for="filter-type">Facility type</label>
+                <select id="filter-type"><option value="">All types</option></select>
             </div>
-            <div class = "filter-field">
-                <label for = "filter-ownership">Ownership</label>
-                <select id = "filter-ownership"><option value = "">All ownerships</option></select>
+            <div class="filter-field">
+                <label for="filter-ownership">Ownership</label>
+                <select id="filter-ownership"><option value="">All ownerships</option></select>
             </div>
-            <div class = "filter-field">
-                <label for = "filter-locality">Locality</label>
-                <select id = "filter-locality"><option value = "">All localities</option></select>
+            <div class="filter-field">
+                <label for="filter-locality">Locality</label>
+                <select id="filter-locality"><option value="">All localities</option></select>
             </div>
-            <div class = "filter-field">
-                <label for = "filter-disease">Disease</label>
-                <select id = "filter-disease"><option value = "">All diseases</option></select>
-            </div>
-        </div>
-
-        <div class = "filter-row">
-            <div class = "filter-field filter-search">
-                <label for = "facility-search">Search facilities</label>
-                <input type = "search" id = "facility-search" placeholder = "Facility name or reference">
-            </div>
-            <div class = "filter-actions">
-                <button type = "button" id = "apply-btn" class = "btn-primary">Apply filters</button>
-                <button type = "button" id = "reset-btn" class = "btn-secondary">Reset</button>
+            <div class="filter-field">
+                <label for="filter-disease">Disease</label>
+                <select id="filter-disease"><option value="">All diseases</option></select>
             </div>
         </div>
 
-        <p id = "filter-error" class = "filter-error" role = "alert" hidden></p>
+        <div class="filter-row">
+            <div class="filter-field filter-search">
+                <label for="facility-search">Search facilities</label>
+                <input type="search" id="facility-search" placeholder="Facility name or reference">
+            </div>
+            <div class="filter-actions">
+                <button type="button" id="apply-btn" class="btn-primary">Apply filters</button>
+                <button type="button" id="reset-btn" class="btn-secondary">Reset</button>
+            </div>
+        </div>
+
+        <p id="filter-error" class="filter-error" role="alert" hidden></p>
     </div>
 
-    <div class = "facility-table-wrapper">
-        <table class = "facility-table">
+    <div class="kpi-grid">
+        <!-- 1. Total Facilities -->
+        <div class="kpi-card">
+            <div class="kpi-icon-badge kpi-badge-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div id="kpi-total-facilities" class="kpi-value">0</div>
+            <div class="kpi-label">Total Facilities</div>
+        </div>
+
+        <!-- 2. Active Facilities -->
+        <div class="kpi-card">
+            <div class="kpi-icon-badge kpi-badge-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div id="kpi-active-facilities" class="kpi-value">0</div>
+            <div class="kpi-label">Active Facilities</div>
+        </div>
+
+        <!-- 3. Closed Facilities -->
+        <div class="kpi-card">
+            <div class="kpi-icon-badge kpi-badge-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div id="kpi-closed-facilities" class="kpi-value">0</div>
+            <div class="kpi-label">Closed Facilities</div>
+        </div>
+
+        <!-- 4. Localities Represented -->
+        <div class="kpi-card">
+            <div class="kpi-icon-badge kpi-badge-purple" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 21s-7-6.35-7-12a7 7 0 0114 0c0 5.65-7 12-7 12z" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="9" r="2.5"/>
+                </svg>
+            </div>
+            <div id="kpi-localities-count" class="kpi-value">0</div>
+            <div class="kpi-label">Localities Represented</div>
+        </div>
+
+        <!-- 5. Total Reported Cases (by facilities) -->
+        <div class="kpi-card">
+            <div class="kpi-icon-badge kpi-badge-teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6m-6 4h4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div id="kpi-reported-cases" class="kpi-value">0</div>
+            <div class="kpi-label">Total Reported Cases</div>
+        </div>
+
+        <!-- 6. Most Active Facility -->
+        <div class="kpi-card">
+            <div class="kpi-icon-badge kpi-badge-rose" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div id="kpi-top-facility" class="kpi-value">—</div>
+            <div id="kpi-top-facility-sub" class="kpi-label">Most Active Facility</div>
+        </div>
+    </div>
+
+    <!-- Primary Facility Activity Table -->
+    <div class="facility-table-wrapper">
+        <table class="facility-table">
             <thead>
                 <tr>
                     <th>Reference</th>
@@ -59,17 +130,96 @@
                     <th>Type</th>
                     <th>Ownership</th>
                     <th>Municipality / City</th>
-                    <th class = "num">Reported cases</th>
-                    <th class = "num">Distinct patients</th>
+                    <th class="num">Reported cases</th>
+                    <th class="num">Distinct patients</th>
                 </tr>
             </thead>
-            <tbody id = "facility-body"></tbody>
+            <tbody id="facility-body"></tbody>
         </table>
-        <p id = "facility-empty" class = "facility-empty" hidden>
+        <p id="facility-empty" class="facility-empty" hidden>
             No reporting facilities match your selections.
         </p>
     </div>
 
-    <p id = "facility-count" class = "facility-count"></p>
+    <p id="facility-count" class="facility-count"></p>
+
+    <!-- NCR Choropleth Map (Below Main Table) -->
+    <div class="map-container">
+        <p class="map-title">
+            Geographical Distribution of Cases
+        </p>
+
+        <div id="map"></div>
+
+        <div class="map-legend">
+            <p class="map-legend-title">
+                Number of Cases
+            </p>
+
+            <div class="map-legend-scale">
+                <div class="map-legend-item">
+                    <div style="background-color: #FFEDA0;"></div>
+                    <span>0</span>
+                </div>
+                <div class="map-legend-item">
+                    <div style="background-color: #FEB24C;"></div>
+                    <span>1-50</span>
+                </div>
+                <div class="map-legend-item">
+                    <div style="background-color: #FD8D3C;"></div>
+                    <span>51-100</span>
+                </div>
+                <div class="map-legend-item">
+                    <div style="background-color: #FC4E2A;"></div>
+                    <span>101-200</span>
+                </div>
+                <div class="map-legend-item">
+                    <div style="background-color: #E31A1C;"></div>
+                    <span>201-300</span>
+                </div>
+                <div class="map-legend-item">
+                    <div style="background-color: #BD0026;"></div>
+                    <span>301-400</span>
+                </div>
+                <div class="map-legend-item">
+                    <div style="background-color: #800026;"></div>
+                    <span>401+</span>
+                </div>
+            </div>
+
+            <p class="map-legend-description">
+                Hover over a city to view its case count.
+            </p>
+        </div>
+    </div>
+
+    <!-- Report Breakdown Table (Below Map) -->
+    <div class="report-section">
+        <div class="report-header">
+            <h2 class="report-title">Report 2: Locality &amp; Activity Summary</h2>
+            <p class="report-subtitle">Aggregated case volume and participation by Municipality / City</p>
+        </div>
+
+        <div class="facility-table-wrapper">
+            <table class="facility-table" id="locality-report-table">
+                <thead>
+                    <tr>
+                        <th>Municipality / City</th>
+                        <th class="num">Facilities</th>
+                        <th class="num">Reported cases</th>
+                        <th class="num">Distinct patients</th>
+                        <th class="num">Admissions</th>
+                        <th class="num">Follow-ups</th>
+                        <th class="num">Lab tests</th>
+                    </tr>
+                </thead>
+                <tbody id="locality-report-body"></tbody>
+            </table>
+            <p id="locality-report-empty" class="facility-empty" hidden>
+                No locality report data available for the selected filters.
+            </p>
+        </div>
+    </div>
+
     <script src="js/facilities.js"></script>
 </div>
