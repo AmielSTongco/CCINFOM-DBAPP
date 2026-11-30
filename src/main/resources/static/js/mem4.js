@@ -105,6 +105,99 @@ function initializeLaboratoryPanels() {
     }
 
     // =====================================
+    // LOAD INVESTIGATION TYPES FROM BACKEND
+    // =====================================
+
+    let investigationTypes = [];
+
+    async function loadInvestigationTypes() {
+        testName.innerHTML = '<option value="">Loading investigation types...</option>';
+
+        try {
+            const response = await fetch("/api/investigations");
+
+            if (!response.ok) {
+                throw new Error("Failed to retrieve investigation types.");
+            }
+
+            investigationTypes = await response.json();
+            testName.innerHTML = '<option value="">Select test name</option>';
+            
+            investigationTypes.forEach(function (investigation) {
+                const option = document.createElement("option");
+                option.value = investigation.investId;
+                option.textContent = investigation.investName;
+                testName.appendChild(option);
+            });
+
+            if (investigationTypes.length === 0) {
+                testName.innerHTML = '<option value="">No investigation types available</option>';
+            }
+
+        } 
+        
+        catch (error) {
+            console.error("Error loading investigation types:", error);
+            testName.innerHTML = '<option value="">Unable to load investigation types</option>';
+            alert("Unable to retrieve investigation types from the server.");
+        }
+    }
+
+    async function loadLabTests() {
+        try {
+            // Wait for investigation types to finish loading first
+            await loadInvestigationTypes();
+            const response = await fetch("/api/labtests");
+
+            if (!response.ok) {
+                throw new Error("Failed to retrieve investigations.");
+            }
+
+            const labTests = await response.json();
+            investigations.length = 0;
+
+            labTests.forEach(function (labTest) {
+                const selectedInvestigation = investigationTypes.find( function (item) {return item.investId === labTest.investId;});
+                investigations.push({
+                    caseReference: labTest.caseNo,
+                    testNumber: labTest.testNo,
+                    laboratoryNumber: labTest.labNo,
+                    laboratoryReference: labTest.labRef,
+                    investId: labTest.investId,
+                    testName: selectedInvestigation
+                        ? selectedInvestigation.investName
+                        : "Unknown Investigation",
+                    specimen: labTest.specimen,
+                    dateTaken: labTest.takenAt
+                        ? labTest.takenAt.substring(0, 16)
+                        : "",
+                    dateReceived: labTest.receivedAt
+                        ? labTest.receivedAt.substring(0, 16)
+                        : "",
+                    resultDate: labTest.resultAt
+                        ? labTest.resultAt.substring(0, 16)
+                        : "",
+                    result: labTest.result,
+                    remarks: labTest.remarks || ""
+                });
+            });
+
+            // Refresh the investigation table
+            searchInvestigations(true);
+            currentRecordsPage = 1;
+            refreshInvestigationRecords();
+        } 
+        
+        catch (error) {
+            console.error("Error loading investigations:", error);
+            alert("Unable to load investigation records from the server.");
+
+        }
+    }
+
+    //loadInvestigationTypes();
+
+    // =====================================
     // CLEAR INVESTIGATION FORM
     // =====================================
 
@@ -134,12 +227,18 @@ function initializeLaboratoryPanels() {
     // =====================================
 
     function getInvestigationFormData() {
+        const selectedTest = testName.selectedOptions[0];
+
         return {
             caseReference: caseReference.value.trim(),
             testNumber: testNumber.value.trim(),
             laboratoryNumber: laboratoryNumber.value.trim(),
             laboratoryReference: laboratoryReference.value.trim(),
-            testName: testName.value.trim(),
+
+            // Store the database ID and the readable test name separately
+            investId: testName.value ? Number(testName.value) : null,
+            testName: testName.value ? selectedTest.textContent : "",
+
             specimen: specimen.value,
             dateTaken: dateTaken.value,
             dateReceived: dateReceived.value,
@@ -410,46 +509,87 @@ function initializeLaboratoryPanels() {
     // SAVE OR UPDATE INVESTIGATION
     // =====================================
 
-    saveButton.addEventListener("click", function () {
+    saveButton.addEventListener("click", async function () {
         const newInvestigation = getInvestigationFormData();
 
         if (!validateInvestigation(newInvestigation)) {
             return;
         }
 
-        const normalizedReference = newInvestigation.caseReference.toLowerCase();
-
+        // Check duplicate Case Reference + Test Number
         const duplicateIndex = investigations.findIndex(function (investigation, index) {
-            return (investigation.caseReference.trim().toLowerCase() === normalizedReference && index !== editingIndex);
+            return (investigation.caseReference.trim().toLowerCase() === newInvestigation.caseReference.toLowerCase() && String(investigation.testNumber) === String(newInvestigation.testNumber) && index !== editingIndex);
         });
 
         if (duplicateIndex !== -1) {
-            alert("This Case Reference Number already exists. " + "Please enter a different reference number.");
+            alert("This Case Reference and Test Number combination already exists.");
             caseReference.focus();
             return;
         }
 
-        if (editingIndex === null) {
-            investigations.push(newInvestigation);
-            alert("Investigation saved successfully.");
+        // Convert frontend field names into backend field names
+        const labTestData = {
+            caseNo: newInvestigation.caseReference,
+            testNo: Number(newInvestigation.testNumber),
+            labNo: newInvestigation.laboratoryNumber,
+            labRef: newInvestigation.laboratoryReference,
+            investId: newInvestigation.investId,
+            specimen: newInvestigation.specimen,
+            takenAt: newInvestigation.dateTaken || null,
+            receivedAt: newInvestigation.dateReceived || null,
+            resultAt: newInvestigation.resultDate || null,
+            result: newInvestigation.result,
+            remarks: newInvestigation.remarks
+        };
+
+        try {
+            let response;
+
+            if (editingIndex === null) {
+                // ADD NEW INVESTIGATION
+                response = await fetch("/api/labtests", {method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(labTestData)});
+            } 
+            
+            else {
+                // UPDATE EXISTING INVESTIGATION
+                const caseNo = encodeURIComponent(newInvestigation.caseReference);
+                const testNo = encodeURIComponent(newInvestigation.testNumber);
+
+                response = await fetch(`/api/labtests/${caseNo}/${testNo}`, {method: "PUT", headers: {"Content-Type": "application/json"},body: JSON.stringify(labTestData)});
+            }
+
+            if (!response.ok) {
+                const errorMessage = await response.text();
+                throw new Error(errorMessage || "Unable to save investigation.");
+            }
+
+            if (editingIndex === null) {
+                investigations.push(newInvestigation);
+                alert("Investigation saved successfully.");
+            } 
+            
+            else {
+                investigations[editingIndex] = newInvestigation;
+                alert("Investigation updated successfully.");
+            }
+
+            clearInvestigationForm();
+            searchInvestigations(true);
+            currentRecordsPage = 1;
+            refreshInvestigationRecords();
         } 
         
-        else {
-            investigations[editingIndex] = newInvestigation;
-            alert("Investigation updated successfully.");
+        catch (error) {
+            console.error("Error saving investigation:", error);
+            alert(error.message || "An error occurred while saving the investigation.");
         }
-
-        clearInvestigationForm();
-        searchInvestigations(true);
-        currentRecordsPage = 1;
-        refreshInvestigationRecords();
     });
-
+ 
     // =====================================
     // EDIT AND DELETE INVESTIGATIONS
     // =====================================
 
-    tableBody.addEventListener("click", function (event) {
+    tableBody.addEventListener("click", async function (event) {
         const target = event.target;
 
         if (!target.matches(".edit-button, .delete-button")) {
@@ -475,26 +615,23 @@ function initializeLaboratoryPanels() {
             testNumber.value = investigation.testNumber;
             laboratoryNumber.value = investigation.laboratoryNumber;
             laboratoryReference.value = investigation.laboratoryReference;
-            testName.value = investigation.testName;
+            testName.value = investigation.investId;
             specimen.value = investigation.specimen;
             dateTaken.value = investigation.dateTaken || "";
             dateReceived.value = investigation.dateReceived || "";
             resultDate.value = investigation.resultDate || "";
             result.value = investigation.result;
             remarks.value = investigation.remarks;
-
             editingIndex = index;
             saveButton.textContent = "Update Investigation";
-
-            caseReference.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
-            });
+            caseReference.scrollIntoView({behavior: "smooth", block: "center"});
         }
 
         // DELETE RECORD
         if (target.classList.contains("delete-button")) {
-            if (investigations[index].result !== "Pending") {
+            const investigation = investigations[index];
+
+            if (investigation.result !== "Pending") {
                 alert("Completed investigations cannot be deleted.");
                 return;
             }
@@ -505,20 +642,38 @@ function initializeLaboratoryPanels() {
                 return;
             }
 
-            investigations.splice(index, 1);
+            try {
+                const caseNo = encodeURIComponent(investigation.caseReference);
+                const testNo = encodeURIComponent(investigation.testNumber);
+                const response = await fetch(`/api/labtests/${caseNo}/${testNo}`, {method: "DELETE"});
 
-            if (editingIndex === index) {
-                clearInvestigationForm();
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(errorMessage || "Unable to delete investigation.");
+                }
+
+                // Remove from frontend only after backend confirms deletion
+                investigations.splice(index, 1);
+
+                if (editingIndex === index) {
+                    clearInvestigationForm();
+                } 
+                
+                else if (editingIndex !== null && index < editingIndex) {
+                    editingIndex--;
+                }
+
+                searchInvestigations(false);
+                currentRecordsPage = 1;
+                refreshInvestigationRecords();
+                alert("Investigation deleted successfully.");
+
             } 
             
-            else if (editingIndex !== null && index < editingIndex) {
-                editingIndex--;
+            catch (error) {
+                console.error("Error deleting investigation:", error);
+                alert(error.message || "An error occurred while deleting the investigation.");
             }
-
-            searchInvestigations(false);
-            currentRecordsPage = 1;
-            refreshInvestigationRecords();
-            alert("Investigation deleted successfully.");
         }
     });
 
@@ -1617,7 +1772,7 @@ function initializeLaboratoryPanels() {
     // INITIAL DISPLAY
     // =====================================
 
-    searchInvestigations(true);
+    loadLabTests();    
     console.log("Investigations functionality initialized.");
     console.log("Laboratory panels initialized successfully.");
 }
