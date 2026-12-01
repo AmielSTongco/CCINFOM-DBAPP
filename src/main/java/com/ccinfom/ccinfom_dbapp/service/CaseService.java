@@ -147,7 +147,7 @@ public class CaseService {
             if (request.outDate() != null) {
                 throw new IllegalArgumentException("An unknown outcome cannot have an outcome date.");
             }
-        } else {
+        } else if (request.outDate() != null || !"Recovering".equals(request.outcome())) {
             CaseValidation.reviewDate(request.outDate(), record.getReportedAt().toLocalDate(), "Outcome date");
         }
         record.setClassification(request.classification());
