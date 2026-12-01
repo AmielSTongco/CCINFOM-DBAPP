@@ -177,4 +177,34 @@
 
     </div>
 
+    <!-- FACILITY ACTIVITY CARD -->
+    <div class="dashboard-card facility-activity-chart-card">
+
+        <div class="chart-card-header">
+            <h2>Reporting Facility Activity</h2>
+            <p>Reported cases and distinct patient counts by facility type</p>
+        </div>
+
+        <div class="dashboard-counters" id="facilityActivityCounters">
+
+            <div class="counter-item">
+                <span>Hospital Cases</span>
+                <strong id="hospitalCaseCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Health Center Cases</span>
+                <strong id="healthCenterCaseCount">0</strong>
+            </div>
+
+        </div>
+
+        <div class="chart-container">
+            <canvas id="facilityActivityChart"></canvas>
+        </div>
+
+        <p class="chart-status" id="facilityActivityChartStatus" role="status" hidden></p>
+
+    </div>
+
 </div>
