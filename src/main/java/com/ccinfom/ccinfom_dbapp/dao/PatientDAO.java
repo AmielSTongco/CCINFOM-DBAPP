@@ -73,8 +73,7 @@ public class PatientDAO {
                     locationId, patient.phone());
 
                 return getPatientByNo(patNo);
-            }
-            catch(DuplicateKeyException error) {
+            } catch(DuplicateKeyException error) {
                 if(attempt == 9) {
                     throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
@@ -115,7 +114,7 @@ public class PatientDAO {
         List<Map<String, Object>> rows = jdbc.queryForList("""
             SELECT      P.location_id, L.address, L.brgy_code
             FROM        patients P JOIN locations L
-                        ON P.location_id = L.location_id
+                                   ON P.location_id = L.location_id
             WHERE       P.pat_no = ?
             FOR UPDATE
             """, patNo);
@@ -175,16 +174,16 @@ public class PatientDAO {
 
         public Map<String, Object> getPatientByNo(String patNo) {
         List<Map<String, Object>> rows = jdbc.queryForList("""
-            SELECT      P.pat_no, P.last_name, P.first_name, P.middle_name,
-                        P.birth_date, P.sex, P.reg_date, P.phone, L.address,
-                        B.brgy_code, B.brgy_name, C.city_code, C.city_name
-            FROM        patients P JOIN locations L
-                        ON P.location_id = L.location_id
-                        JOIN barangays B
-                        ON L.brgy_code = B.brgy_code
-                        JOIN cities C
-                        ON B.city_code = C.city_code
-            WHERE       P.pat_no = ?
+            SELECT  P.pat_no, P.last_name, P.first_name, P.middle_name,
+                    P.birth_date, P.sex, P.reg_date, P.phone, L.address,
+                    B.brgy_code, B.brgy_name, C.city_code, C.city_name
+            FROM    patients P  JOIN locations L
+                                ON P.location_id = L.location_id
+                                JOIN barangays B
+                                ON L.brgy_code = B.brgy_code
+                                JOIN cities C
+                                ON B.city_code = C.city_code
+            WHERE   P.pat_no = ?
             """, patNo);
 
         if(rows.isEmpty()) {
@@ -198,7 +197,7 @@ public class PatientDAO {
         return jdbc.queryForList("""
             SELECT      B.brgy_code, B.brgy_name, C.city_code, C.city_name
             FROM        barangays B JOIN cities C
-                        ON B.city_code = C.city_code
+                                    ON B.city_code = C.city_code
             ORDER BY    C.city_name, B.brgy_name
             """);
     }
@@ -228,9 +227,9 @@ public class PatientDAO {
         }
 
         Integer barangayCount = jdbc.queryForObject("""
-            SELECT      COUNT(*)
-            FROM        barangays
-            WHERE       brgy_code = ?
+            SELECT  COUNT(*)
+            FROM    barangays
+            WHERE   brgy_code = ?
             """, Integer.class, patient.brgyCode());
 
         if(barangayCount == null || barangayCount == 0) {
@@ -244,11 +243,11 @@ public class PatientDAO {
                         P.birth_date, P.sex, P.reg_date, P.phone, L.address,
                         B.brgy_code, B.brgy_name, C.city_code, C.city_name
             FROM        patients P JOIN locations L
-                        ON P.location_id = L.location_id
-                        JOIN barangays B
-                        ON L.brgy_code = B.brgy_code
-                        JOIN cities C
-                        ON B.city_code = C.city_code
+                                   ON P.location_id = L.location_id
+                                   JOIN barangays B
+                                   ON L.brgy_code = B.brgy_code
+                                   JOIN cities C
+                                   ON B.city_code = C.city_code
             ORDER BY    P.last_name, P.first_name, P.pat_no
             """);
     }
@@ -271,10 +270,10 @@ public class PatientDAO {
 
     public int countPatientsByAge(int minAge, int maxAge) {
         return jdbc.queryForObject("""
-            SELECT      COUNT(P.pat_no) AS NumberOfPatients
-            FROM        patients P
-            WHERE       ? <= TIMESTAMPDIFF(YEAR, P.birth_date, CURRENT_DATE)
-            AND         TIMESTAMPDIFF(YEAR, P.birth_date, CURRENT_DATE) <= ?
+            SELECT  COUNT(P.pat_no) AS NumberOfPatients
+            FROM    patients P
+            WHERE   ? <= TIMESTAMPDIFF(YEAR, P.birth_date, CURRENT_DATE)
+            AND     TIMESTAMPDIFF(YEAR, P.birth_date, CURRENT_DATE) <= ?
             """, Integer.class, minAge, maxAge);
     }
 
