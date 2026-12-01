@@ -172,7 +172,7 @@
 
             function mapPatient(patient) {
                 const birthDate = Object.entries(patient).find(([field]) =>
-                    ["birth_date", "birthdt", "birthdate"].includes(field.toLowerCase())
+                    "birth_date".includes(field.toLowerCase())
                 )?.[1] ?? null;
 
                 return {
