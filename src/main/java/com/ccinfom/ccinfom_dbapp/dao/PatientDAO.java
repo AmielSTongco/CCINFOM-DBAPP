@@ -2,18 +2,19 @@ package com.ccinfom.ccinfom_dbapp.dao;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -51,24 +52,60 @@ public class PatientDAO {
         );
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> addPatient(PatientRequest patient) {
         validatePatient(patient);
 
-        String patNo = "P-" + UUID.randomUUID().toString().replace("-", "").substring(0, 18);
         int locationId = createLocation(patient.address(), patient.brgyCode());
 
-        jdbc.update("""
-            INSERT INTO patients (
-                pat_no, last_name, first_name, middle_name,
-                birth_date, sex, location_id, phone, reg_date
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_DATE)
-            """, patNo, patient.lastName(), patient.firstName(),
-            patient.middleName(), patient.birthDate(), patient.sex(),
-            locationId, patient.phone());
+        for(int attempt = 0; attempt < 10; attempt++) {
+            String patNo = generatePatientNumber();
 
-        return getPatientByNo(patNo);
+            try {
+                jdbc.update("""
+                    INSERT INTO patients (
+                        pat_no, last_name, first_name, middle_name,
+                        birth_date, sex, location_id, phone, reg_date
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_DATE)
+                    """, patNo, patient.lastName(), patient.firstName(),
+                    patient.middleName(), patient.birthDate(), patient.sex(),
+                    locationId, patient.phone());
+
+                return getPatientByNo(patNo);
+            }
+            catch(DuplicateKeyException error) {
+                if(attempt == 9) {
+                    throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Could not allocate a unique patient number. Please try again.",
+                        error
+                    );
+                }
+            }
+        }
+
+        throw new ResponseStatusException(
+            HttpStatus.CONFLICT,
+            "Could not allocate a unique patient number. Please try again."
+        );
+    }
+
+    private String generatePatientNumber() {
+        Long nextNumber = jdbc.queryForObject("""
+            SELECT      COALESCE(MAX(CAST(SUBSTRING(pat_no, 5) AS UNSIGNED)), 0) + 1
+            FROM        patients
+            WHERE       pat_no REGEXP '^PAT-[0-9]{5}$'
+            """, Long.class);
+
+        if(nextNumber == null || nextNumber > 99_999) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "The patient number sequence has reached its five-digit limit."
+            );
+        }
+
+        return "PAT-" + String.format(Locale.ROOT, "%05d", nextNumber);
     }
 
     @Transactional
@@ -212,7 +249,7 @@ public class PatientDAO {
                         ON L.brgy_code = B.brgy_code
                         JOIN cities C
                         ON B.city_code = C.city_code
-            ORDER BY    P.last_name
+            ORDER BY    P.last_name, P.first_name, P.pat_no
             """);
     }
 
