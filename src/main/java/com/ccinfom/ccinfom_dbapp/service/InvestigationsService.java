@@ -1,7 +1,7 @@
 package com.ccinfom.ccinfom_dbapp.service;
 
+import com.ccinfom.ccinfom_dbapp.dao.InvestigationsDAO;
 import com.ccinfom.ccinfom_dbapp.model.Investigations;
-import com.ccinfom.ccinfom_dbapp.repository.InvestigationsRepository;
 
 import org.springframework.stereotype.Service;
 
@@ -10,17 +10,18 @@ import java.util.Optional;
 
 @Service
 public class InvestigationsService {
-    private final InvestigationsRepository investigationsRepository;
 
-    public InvestigationsService(InvestigationsRepository investigationsRepository) {
-        this.investigationsRepository = investigationsRepository;
+    private final InvestigationsDAO investigationsDAO;
+
+    public InvestigationsService(InvestigationsDAO investigationsDAO) {
+        this.investigationsDAO = investigationsDAO;
     }
 
     public List<Investigations> getAllInvestigations() {
-        return investigationsRepository.findAll();
+        return investigationsDAO.findAll();
     }
 
     public Optional<Investigations> getInvestigation(Integer investId) {
-        return investigationsRepository.findById(investId);
+        return investigationsDAO.findById(investId);
     }
 }

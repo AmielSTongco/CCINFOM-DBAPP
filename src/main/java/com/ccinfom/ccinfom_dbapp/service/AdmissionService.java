@@ -5,37 +5,28 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.ccinfom.ccinfom_dbapp.dao.AdmissionDAO;
 import com.ccinfom.ccinfom_dbapp.model.Admission;
 import com.ccinfom.ccinfom_dbapp.model.AdmissionId;
-import com.ccinfom.ccinfom_dbapp.repository.AdmissionRepository;
 
 @Service
 public class AdmissionService {
 
-    private final AdmissionRepository admissionRepository;
+    private final AdmissionDAO admissionDAO;
+    private static final List<String> VALID_STATUSES = List.of("Admitted", "Discharged", "Transferred", "Died");
 
-    private static final List<String> VALID_STATUSES = List.of(
-            "Admitted",
-            "Discharged",
-            "Transferred",
-            "Died"
-    );
-
-    public AdmissionService(AdmissionRepository admissionRepository) {
-        this.admissionRepository = admissionRepository;
+    public AdmissionService(AdmissionDAO admissionDAO) {
+        this.admissionDAO = admissionDAO;
     }
 
     // GET ALL ADMISSIONS
     public List<Admission> getAllAdmissions() {
-        return admissionRepository.findAll();
+        return admissionDAO.findAll();
     }
 
     // GET ONE ADMISSION
     public Admission getAdmission(String caseNo, Integer admNo) {
-        AdmissionId id = new AdmissionId(admNo, caseNo);
-
-        return admissionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Admission not found."));
+        return admissionDAO.findById(admNo, caseNo).orElseThrow(() -> new RuntimeException("Admission not found."));
     }
 
     // CREATE ADMISSION
@@ -44,11 +35,13 @@ public class AdmissionService {
 
         AdmissionId id = admission.getId();
 
-        if (admissionRepository.existsById(id)) {
+        if (admissionDAO.existsById(id.getAdmNo(), id.getCaseNo())) {
             throw new RuntimeException("Admission already exists.");
         }
 
-        return admissionRepository.save(admission);
+        admissionDAO.insert(admission);
+
+        return admission;
     }
 
     // UPDATE ADMISSION
@@ -65,18 +58,18 @@ public class AdmissionService {
         existingAdmission.setAdmStat(updatedAdmission.getAdmStat());
         existingAdmission.setRemarks(updatedAdmission.getRemarks());
 
-        return admissionRepository.save(existingAdmission);
+        admissionDAO.update(existingAdmission);
+
+        return existingAdmission;
     }
 
     // DELETE ADMISSION
     public void deleteAdmission(String caseNo, Integer admNo) {
-        AdmissionId id = new AdmissionId(admNo, caseNo);
-
-        if (!admissionRepository.existsById(id)) {
+        if (!admissionDAO.existsById(admNo, caseNo)) {
             throw new RuntimeException("Admission not found.");
         }
 
-        admissionRepository.deleteById(id);
+        admissionDAO.delete(admNo, caseNo);
     }
 
     // VALIDATION
@@ -90,7 +83,9 @@ public class AdmissionService {
         String caseNo = admission.getId().getCaseNo();
 
         if (admNo == null || admNo < 0 || admNo > 65535) {
-            throw new RuntimeException("Admission number must be between 0 and 65535.");
+            throw new RuntimeException(
+                "Admission number must be between 0 and 65535."
+            );
         }
 
         if (caseNo == null || caseNo.isBlank() || caseNo.length() > 24) {
@@ -120,8 +115,7 @@ public class AdmissionService {
             throw new RuntimeException("Valid ward is required.");
         }
 
-        if (admission.getAdmStat() == null
-                || !VALID_STATUSES.contains(admission.getAdmStat())) {
+        if (admission.getAdmStat() == null || !VALID_STATUSES.contains(admission.getAdmStat())) {
             throw new RuntimeException("Invalid admission status.");
         }
 

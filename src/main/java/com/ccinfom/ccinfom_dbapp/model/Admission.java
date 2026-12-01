@@ -2,37 +2,15 @@ package com.ccinfom.ccinfom_dbapp.model;
 
 import java.time.LocalDateTime;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-
-@Entity
-@Table(name = "admissions")
 public class Admission {
 
-    @EmbeddedId
     private AdmissionId id;
-
-    @Column(name = "hosp_no", nullable = false, length = 20)
     private String hospNo;
-
-    @Column(name = "hosp_ref", nullable = false, length = 60)
     private String hospRef;
-
-    @Column(name = "admitted_at", nullable = false)
     private LocalDateTime admittedAt;
-
-    @Column(name = "discharge_at")
     private LocalDateTime dischargeAt;
-
-    @Column(name = "ward", nullable = false, length = 100)
     private String ward;
-
-    @Column(name = "adm_stat", nullable = false)
     private String admStat;
-
-    @Column(name = "remarks", length = 600)
     private String remarks;
 
     public Admission() {
