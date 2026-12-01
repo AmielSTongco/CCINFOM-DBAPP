@@ -322,12 +322,26 @@
 
             <h3>Admission Records</h3>
 
-            <div class="table-search">
+            <div class="table-search admission-search-filters">
                 <input
                     type="text"
                     id="searchAdmissions"
                     placeholder="Search admission, case, or hospital number..."
                 >
+
+                <input
+                    type="date"
+                    id="filterAdmissionDate"
+                    title="Filter by admission date"
+                >
+
+                <select id="filterAdmissionStatus">
+                    <option value="">All Statuses</option>
+                    <option value="Admitted">Admitted</option>
+                    <option value="Discharged">Discharged</option>
+                    <option value="Transferred">Transferred</option>
+                    <option value="Died">Died</option>
+                </select>
             </div>
 
             <div class="table-wrapper">
@@ -643,6 +657,7 @@
 
                     <thead>
                         <tr>
+                            <th>Laboratory Reference</th>
                             <th>Laboratory</th>
                             <th>Disease</th>
                             <th>Specimen</th>
@@ -654,7 +669,7 @@
 
                     <tbody id="reportTableBody">
                         <tr>
-                            <td colspan="6" class="empty-table">
+                            <td colspan="7" class="empty-table">
                                 Generate a report to display investigation summaries.
                             </td>
                         </tr>
