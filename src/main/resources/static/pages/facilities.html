@@ -1,389 +1,434 @@
-<div class="body-header">
-    <div class="body-header-container">
-        <img class="mem2-logo" src="icons/mem2-logo.svg" alt="Member 2 Logo">
-        <p class="facilities-title">
-            Reporting-Facility Activity
-        </p>
-    </div>
-</div>
-
-<div class="facility-page">
-    <!-- Filters -->
-    <div class="facility-filters">
-        <div class="filter-row">
-            <div class="filter-field filter-search">
-                <label for="facility-search">Search facilities</label>
-                <input type="search" id="facility-search" placeholder="Facility reference or name">
-            </div>
-            <div class="filter-field">
-                <label for="filter-type">Facility type</label>
-                <select id="filter-type"><option value="">All types</option></select>
-            </div>
-            <div class="filter-field">
-                <label for="filter-ownership">Ownership</label>
-                <select id="filter-ownership"><option value="">All ownerships</option></select>
-            </div>
-            <div class="filter-field">
-                <label for="filter-locality">City</label>
-                <select id="filter-locality">
-                    <option value="">All cities</option>
-                    <option value="1380100000">Caloocan</option>
-                    <option value="1380200000">Las Piñas</option>
-                    <option value="1380300000">Makati</option>
-                    <option value="1380400000">Malabon</option>
-                    <option value="1380500000">Mandaluyong</option>
-                    <option value="1380600000">Manila</option>
-                    <option value="1380700000">Marikina</option>
-                    <option value="1380800000">Muntinlupa</option>
-                    <option value="1380900000">Navotas</option>
-                    <option value="1381000000">Parañaque</option>
-                    <option value="1381100000">Pasay</option>
-                    <option value="1381200000">Pasig</option>
-                    <option value="1381300000">Quezon City</option>
-                    <option value="1381400000">San Juan</option>
-                    <option value="1381500000">Taguig</option>
-                    <option value="1381600000">Valenzuela</option>
-                    <option value="1381701000">Pateros</option>
-                </select>
-            </div>
-            <div class="filter-field">
-                <label for="filter-status">Current status</label>
-                <select id="filter-status"><option value="">All statuses</option></select>
-            </div>
-        </div>
-
-        <div class="filter-row">
-            <div class="filter-actions">
-                <button type="button" id="apply-btn" class="btn-primary">Apply filters</button>
-                <button type="button" id="reset-btn" class="btn-secondary">Reset</button>
-            </div>
-        </div>
-
-        <p id="filter-error" class="filter-error" role="alert" hidden></p>
-    </div>
-
-    <div class="kpi-grid">
-        <!-- 1. Total Facilities -->
-        <div class="kpi-card">
-            <div class="kpi-icon-badge kpi-badge-blue" aria-hidden="true">
-                <img src="/icons/total.svg" alt="" class="kpi-icon" />
-            </div>
-            <div id="kpi-total-facilities" class="kpi-value">0</div>
-            <div class="kpi-label">Total Facilities</div>
-        </div>
-
-        <!-- 2. Active Facilities -->
-        <div class="kpi-card">
-            <div class="kpi-icon-badge kpi-badge-green" aria-hidden="true">
-                <img src="/icons/active.svg" alt="" class="kpi-icon" />
-            </div>
-            <div id="kpi-active-facilities" class="kpi-value">0</div>
-            <div class="kpi-label">Active Facilities</div>
-        </div>
-
-        <!-- 3. Suspended Facilities -->
-        <div class="kpi-card">
-            <div class="kpi-icon-badge kpi-badge-amber" aria-hidden="true">
-                <img src="/icons/suspended.svg" alt="" class="kpi-icon" />
-            </div>
-            <div id="kpi-suspended-facilities" class="kpi-value">0</div>
-            <div class="kpi-label">Suspended Facilities</div>
-        </div>
-
-        <!-- 4. Closed Facilities -->
-        <div class="kpi-card">
-            <div class="kpi-icon-badge kpi-badge-rose" aria-hidden="true">
-                <img src="/icons/closed.svg" alt="" class="kpi-icon" />
-            </div>
-            <div id="kpi-closed-facilities" class="kpi-value">0</div>
-            <div class="kpi-label">Closed Facilities</div>
-        </div>
-
-        <!-- 5. Total Bed Capacity -->
-        <div class="kpi-card">
-            <div class="kpi-icon-badge kpi-badge-purple" aria-hidden="true">
-                <img src="/icons/bed.svg" alt="" class="kpi-icon" />
-            </div>
-            <div id="kpi-bed-capacity" class="kpi-value">0</div>
-            <div class="kpi-label">Bed Capacity</div>
-        </div>
-
-        <!-- 6. Total Catch Population -->
-        <div class="kpi-card">
-            <div class="kpi-icon-badge kpi-badge-teal" aria-hidden="true">
-                <img src="/icons/population.svg" alt="" class="kpi-icon" />
-            </div>
-            <div id="kpi-catch-population" class="kpi-value">0</div>
-            <div class="kpi-label">Catch Population</div>
+    <div class="body-header">
+        <div class="body-header-container">
+            <img class="mem2-logo" src="icons/mem2-logo.svg" alt="Member 2 Logo">
+            <p class="facilities-title">
+                Reporting-Facility Activity
+            </p>
         </div>
     </div>
 
-    <div class="facility-actions">
-        <button type="button" id="btn-add-facility" class="btn-primary">
-            <img src="/icons/add_facility.svg" alt="" class="btn-icon" aria-hidden="true" />
-            <span>Add</span>
-        </button>
-        <button type="button" id="btn-edit-facility" class="btn-secondary" disabled>
-            <img src="/icons/edit.svg" alt="" class="btn-icon" aria-hidden="true" />
-            <span>Edit</span>
-        </button>
-        <button type="button" id="btn-delete-facility" class="btn-danger" disabled>
-            <img src="/icons/delete.svg" alt="" class="btn-icon" aria-hidden="true" />
-            <span>Delete</span>
-        </button>
-    </div>
+    <div class="facility-page">
+        <!-- Filters -->
+        <div class="facility-filters">
+            <div class="filter-row">
+                <div class="filter-field filter-search">
+                    <label for="facility-search">Search facilities</label>
+                    <input type="search" id="facility-search" placeholder="Facility reference or name">
+                </div>
+                <div class="filter-field">
+                    <label for="filter-type">Facility type</label>
+                    <select id="filter-type"><option value="">All types</option></select>
+                </div>
+                <div class="filter-field">
+                    <label for="filter-ownership">Ownership</label>
+                    <select id="filter-ownership"><option value="">All ownerships</option></select>
+                </div>
+                <div class="filter-field">
+                    <label for="filter-locality">City</label>
+                    <select id="filter-locality">
+                        <option value="">All cities</option>
+                        <option value="1380100000">Caloocan</option>
+                        <option value="1380200000">Las Piñas</option>
+                        <option value="1380300000">Makati</option>
+                        <option value="1380400000">Malabon</option>
+                        <option value="1380500000">Mandaluyong</option>
+                        <option value="1380600000">Manila</option>
+                        <option value="1380700000">Marikina</option>
+                        <option value="1380800000">Muntinlupa</option>
+                        <option value="1380900000">Navotas</option>
+                        <option value="1381000000">Parañaque</option>
+                        <option value="1381100000">Pasay</option>
+                        <option value="1381200000">Pasig</option>
+                        <option value="1381300000">Quezon City</option>
+                        <option value="1381400000">San Juan</option>
+                        <option value="1381500000">Taguig</option>
+                        <option value="1381600000">Valenzuela</option>
+                        <option value="1381701000">Pateros</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="filter-status">Current status</label>
+                    <select id="filter-status"><option value="">All statuses</option></select>
+                </div>
+            </div>
 
-    <div class="facility-layout" id="facility-layout">
-        <!-- Primary Facility Activity Table -->
-        <div class="facility-table-card">
-            <div class="facility-table-wrapper">
-                <table class="facility-table">
+            <div class="filter-row">
+                <div class="filter-actions">
+                    <button type="button" id="apply-btn" class="btn-primary">Apply filters</button>
+                    <button type="button" id="reset-btn" class="btn-secondary">Reset</button>
+                </div>
+            </div>
+
+            <p id="filter-error" class="filter-error" role="alert" hidden></p>
+        </div>
+
+        <div class="kpi-grid">
+            <!-- 1. Total Facilities -->
+            <div class="kpi-card">
+                <div class="kpi-icon-badge kpi-badge-blue" aria-hidden="true">
+                    <img src="/icons/total.svg" alt="" class="kpi-icon" />
+                </div>
+                <div id="kpi-total-facilities" class="kpi-value">0</div>
+                <div class="kpi-label">Total Facilities</div>
+            </div>
+
+            <!-- 2. Active Facilities -->
+            <div class="kpi-card">
+                <div class="kpi-icon-badge kpi-badge-green" aria-hidden="true">
+                    <img src="/icons/active.svg" alt="" class="kpi-icon" />
+                </div>
+                <div id="kpi-active-facilities" class="kpi-value">0</div>
+                <div class="kpi-label">Active Facilities</div>
+            </div>
+
+            <!-- 3. Suspended Facilities -->
+            <div class="kpi-card">
+                <div class="kpi-icon-badge kpi-badge-amber" aria-hidden="true">
+                    <img src="/icons/suspended.svg" alt="" class="kpi-icon" />
+                </div>
+                <div id="kpi-suspended-facilities" class="kpi-value">0</div>
+                <div class="kpi-label">Suspended Facilities</div>
+            </div>
+
+            <!-- 4. Closed Facilities -->
+            <div class="kpi-card">
+                <div class="kpi-icon-badge kpi-badge-rose" aria-hidden="true">
+                    <img src="/icons/closed.svg" alt="" class="kpi-icon" />
+                </div>
+                <div id="kpi-closed-facilities" class="kpi-value">0</div>
+                <div class="kpi-label">Closed Facilities</div>
+            </div>
+
+            <!-- 5. Total Bed Capacity -->
+            <div class="kpi-card">
+                <div class="kpi-icon-badge kpi-badge-purple" aria-hidden="true">
+                    <img src="/icons/bed.svg" alt="" class="kpi-icon" />
+                </div>
+                <div id="kpi-bed-capacity" class="kpi-value">0</div>
+                <div class="kpi-label">Bed Capacity</div>
+            </div>
+
+            <!-- 6. Total Catch Population -->
+            <div class="kpi-card">
+                <div class="kpi-icon-badge kpi-badge-teal" aria-hidden="true">
+                    <img src="/icons/population.svg" alt="" class="kpi-icon" />
+                </div>
+                <div id="kpi-catch-population" class="kpi-value">0</div>
+                <div class="kpi-label">Catch Population</div>
+            </div>
+        </div>
+
+        <div class="facility-records-container">
+            <p class="facility-table-title">
+                Facility Records
+            </p>
+
+            <div class="facility-actions">
+                <button type="button" id="btn-add-facility" class="btn-primary">
+                    <img src="/icons/add_facility.svg" alt="" class="btn-icon" aria-hidden="true" />
+                    <span>Add</span>
+                </button>
+                <button type="button" id="btn-edit-facility" class="btn-secondary" disabled>
+                    <img src="/icons/edit.svg" alt="" class="btn-icon" aria-hidden="true" />
+                    <span>Edit</span>
+                </button>
+                <button type="button" id="btn-delete-facility" class="btn-danger" disabled>
+                    <img src="/icons/delete.svg" alt="" class="btn-icon" aria-hidden="true" />
+                    <span>Delete</span>
+                </button>
+            </div>
+        
+
+            <div class="facility-layout" id="facility-layout">
+                <!-- Primary Facility Activity Table -->
+                <div class="facility-table-card">
+                    <div class="facility-table-wrapper">
+                        <table class="facility-table">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Ownership</th>
+                                    <th>Municipality / City</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="facility-body"></tbody>
+                        </table>
+                        <p id="facility-empty" class="facility-empty" hidden></p>
+                    </div>
+                </div>
+
+                <aside id="facility-panel" class="facility-panel" aria-hidden="true" aria-labelledby="facility-panel-title">
+                    <div class="facility-panel-inner">
+                        <div class="panel-header">
+                            <div class="panel-heading">
+                                <p id="panel-ref" class="panel-eyebrow"></p>
+                                <h3 id="facility-panel-title" class="panel-title"></h3>
+                            </div>
+                            <button type="button" id="panel-close" class="panel-close" aria-label="Close facility details">&times;</button>
+                        </div>
+                        <div id="panel-body" class="panel-body"></div>
+                    </div>
+                </aside>
+            </div>
+
+            <dialog id="facility-popup" class="facility-popup" aria-labelledby="facility-popup-title">
+                <form id="facility-popup-form">
+                    <div class="panel-header">
+                        <div class="panel-heading">
+                            <h3 id="facility-popup-title" class="panel-title"></h3>
+                        </div>
+                        <button type="button" id="facility-popup-close" class="panel-close" aria-label="Close dialog">
+                            &times;
+                        </button>
+                    </div>
+                    <div id="facility-popup-body" class="facility-popup-body"></div>
+                    <p id="facility-popup-error" class="filter-error" role="alert" hidden></p>
+                </form>
+            </dialog>
+
+            <p id="facility-count" class="facility-count"></p>
+
+        </div>
+
+        <div class="facility-charts-row">
+            <!-- Clustered Bar Chart -->
+            <div class="facility-chart-card">
+                <div class="facility-chart-header">
+                    <h3 class="facility-chart-title">Facility Status by Type</h3>
+                    <p class="facility-chart-subtitle">Active, suspended, and closed counts per facility type</p>
+                </div>
+                <div class="facility-chart-canvas-wrap">
+                    <canvas id="facilityTypeStatusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Pie Chart -->
+            <div class="facility-chart-card">
+                <div class="facility-chart-header">
+                    <h3 class="facility-chart-title">Overall Facility Status</h3>
+                    <p class="facility-chart-subtitle">Distribution across all facilities</p>
+                </div>
+                <div class="facility-chart-canvas-wrap">
+                    <canvas id="facilityOverallStatusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Choropleth Map -->
+            <div class="facility-chart-card map-container">
+                <p class="map-title">
+                    Geographical Distribution of Facilities
+                </p>
+
+                <div id="map"></div>
+
+                <div class="map-legend">
+                    <p class="map-legend-title">
+                        Share of Registered Facilities (%)
+                    </p>
+                    <div class="map-legend-scale">
+                        <div class="map-legend-item">
+                            <div style="background-color: #FFEDA0;"></div>
+                            <span>0%</span>
+                        </div>
+                        <div class="map-legend-item">
+                            <div style="background-color: #FEB24C;"></div>
+                            <span>0-1%</span>
+                        </div>
+                        <div class="map-legend-item">
+                            <div style="background-color: #FD8D3C;"></div>
+                            <span>1-2.5%</span>
+                        </div>
+                        <div class="map-legend-item">
+                            <div style="background-color: #FC4E2A;"></div>
+                            <span>2.5-5%</span>
+                        </div>
+                        <div class="map-legend-item">
+                            <div style="background-color: #E31A1C;"></div>
+                            <span>5-10%</span>
+                        </div>
+                        <div class="map-legend-item">
+                            <div style="background-color: #BD0026;"></div>
+                            <span>10-20%</span>
+                        </div>
+                        <div class="map-legend-item">
+                            <div style="background-color: #800026;"></div>
+                            <span>>20%</span>
+                        </div>
+                    </div>
+                    <p class="map-legend-description">
+                        Hover over a city to view its facility count and percentage.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <p id="facility-chart-error" class="filter-error" role="alert" hidden></p>
+
+        <!-- Report Breakdown Table-->
+        <div class="report-container">
+            <div class="report-header">
+                <div class="distribution-icon cases-icon">
+                    <img src="icons/cases.svg" alt="">
+                </div>
+
+                <div>
+                    <p class="distribution-title">
+                        Reporting-Facility Activity
+                    </p>
+
+                    <p class="distribution-description">
+                        Notification activity submitted by hospitals and health centers
+                    </p>
+                </div>
+            </div>
+
+            <form id="facility-report-form">
+
+                <div class="report-filter-container">
+
+                    <div class="report-filter">
+                        <label for="facility-report-start-date">
+                            Start Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="facility-report-start-date"
+                            required
+                        >
+                    </div>
+
+                    <div class="report-filter">
+                        <label for="facility-report-end-date">
+                            End Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="facility-report-end-date"
+                            required
+                        >
+                    </div>
+
+                    <div class="report-filter">
+                        <label for="facility-report-type">
+                            Facility Type
+                        </label>
+
+                        <select id="facility-report-type">
+                            <option value="">
+                                All Reporting Types
+                            </option>
+                            <option value="Hospital">
+                                Hospital
+                            </option>
+                            <option value="HealthCenter">
+                                Health Center
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="report-filter">
+                        <label for="facility-report-ownership">
+                            Ownership
+                        </label>
+
+                        <select id="facility-report-ownership">
+                            <option value="">
+                                All Ownerships
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="report-filter">
+                        <label for="facility-report-locality">
+                            City / Municipality
+                        </label>
+
+                        <select id="facility-report-locality">
+                            <option value="">
+                                All Cities / Municipalities
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="report-filter">
+                        <label for="facility-report-disease">
+                            Disease
+                        </label>
+
+                        <select id="facility-report-disease">
+                            <option value="">
+                                All Diseases
+                            </option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="generate-report-button" id="generate-facility-report">
+                        <i data-lucide="file-chart-column"></i>
+                        Generate Report
+                    </button>
+
+                </div>
+
+                <p id="facility-report-error" class="report-error" hidden></p>
+            </form>
+
+            <div class="report-toolbar">
+
+                <div class="table-search-container">
+                    <img src="icons/search_icon.svg" alt="Search">
+                    <input
+                        type="text"
+                        id="facility-report-search"
+                        placeholder="Search facility reference or name..."
+                    >
+                </div>
+
+                <button
+                    type="button"
+                    class="reset-report-button"
+                    id="reset-facility-report"
+                >
+                    <img class="table-control-icon" src="icons/refresh.svg" alt="">
+                    Reset Filters
+                </button>
+
+            </div>
+
+            <p id="facility-report-empty" class="report-empty-message" hidden>
+                No reporting facilities match the selected facility filters.
+            </p>
+
+            <div class="table-scroll-container report-table-scroll">
+                <table class="report-table">
                     <thead>
                         <tr>
                             <th>Reference</th>
-                            <th>Name</th>
+                            <th>Facility Name</th>
                             <th>Type</th>
                             <th>Ownership</th>
-                            <th>Municipality / City</th>
-                            <th>Status</th>
+                            <th>City / Municipality</th>
+                            <th>Reported Case Count</th>
+                            <th>Distinct Patient Count</th>
                         </tr>
                     </thead>
-                    <tbody id="facility-body"></tbody>
+                    <tbody id="facility-report-body"></tbody>
                 </table>
-                <p id="facility-empty" class="facility-empty" hidden></p>
+            </div>
+
+            <div class="table-footer">
+                <span id="facility-report-count">
+                    0 facility records
+                </span>
+
+                <span>
+                    Scroll to view more records
+                </span>
             </div>
         </div>
 
-        <aside id="facility-panel" class="facility-panel" aria-hidden="true" aria-labelledby="facility-panel-title">
-            <div class="facility-panel-inner">
-                <div class="panel-header">
-                    <div class="panel-heading">
-                        <p id="panel-ref" class="panel-eyebrow"></p>
-                        <h3 id="facility-panel-title" class="panel-title"></h3>
-                    </div>
-                    <button type="button" id="panel-close" class="panel-close" aria-label="Close facility details">&times;</button>
-                </div>
-                <div id="panel-body" class="panel-body"></div>
-            </div>
-        </aside>
     </div>
-
-    <dialog id="facility-popup" class="facility-popup" aria-labelledby="facility-popup-title">
-        <form id="facility-popup-form">
-            <div class="panel-header">
-                <div class="panel-heading">
-                    <h3 id="facility-popup-title" class="panel-title"></h3>
-                </div>
-                <button type="button" id="facility-popup-close" class="panel-close" aria-label="Close dialog">
-                    &times;
-                </button>
-            </div>
-            <div id="facility-popup-body" class="facility-popup-body"></div>
-            <p id="facility-popup-error" class="filter-error" role="alert" hidden></p>
-        </form>
-    </dialog>
-
-    <p id="facility-count" class="facility-count"></p>
-
-    <div class="facility-charts-row">
-        <!-- Clustered Bar Chart -->
-        <div class="facility-chart-card">
-            <div class="facility-chart-header">
-                <h3 class="facility-chart-title">Facility Status by Type</h3>
-                <p class="facility-chart-subtitle">Active, suspended, and closed counts per facility type</p>
-            </div>
-            <div class="facility-chart-canvas-wrap">
-                <canvas id="facilityTypeStatusChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Pie Chart -->
-        <div class="facility-chart-card">
-            <div class="facility-chart-header">
-                <h3 class="facility-chart-title">Overall Facility Status</h3>
-                <p class="facility-chart-subtitle">Distribution across all facilities</p>
-            </div>
-            <div class="facility-chart-canvas-wrap">
-                <canvas id="facilityOverallStatusChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Choropleth Map -->
-        <div class="facility-chart-card map-container">
-            <p class="map-title">Geographical Distribution of Cases</p>
-
-            <div id="map"></div>
-
-            <div class="map-legend">
-                <!-- Keep your existing map legend HTML here -->
-            </div>
-        </div>
-    </div>
-
-    <p id="facility-chart-error" class="filter-error" role="alert" hidden></p>
-
-    <!-- Report Breakdown Table-->
-    <div class="report-container">
-        <div class="report-header">
-            <div class="distribution-icon cases-icon">
-                <img src="icons/cases.svg" alt="">
-            </div>
-
-            <div>
-                <p class="distribution-title">
-                    Reporting-Facility Activity
-                </p>
-
-                <p class="distribution-description">
-                    Notification activity submitted by hospitals and health centers
-                </p>
-            </div>
-        </div>
-
-        <form id="facility-report-form">
-
-            <div class="report-filter-container">
-
-                <div class="report-filter">
-                    <label for="facility-report-start-date">
-                        Start Date
-                    </label>
-
-                    <input
-                        type="date"
-                        id="facility-report-start-date"
-                        required
-                    >
-                </div>
-
-                <div class="report-filter">
-                    <label for="facility-report-end-date">
-                        End Date
-                    </label>
-
-                    <input
-                        type="date"
-                        id="facility-report-end-date"
-                        required
-                    >
-                </div>
-
-                <div class="report-filter">
-                    <label for="facility-report-type">
-                        Facility Type
-                    </label>
-
-                    <select id="facility-report-type">
-                        <option value="">
-                            All Reporting Types
-                        </option>
-                        <option value="Hospital">
-                            Hospital
-                        </option>
-                        <option value="HealthCenter">
-                            Health Center
-                        </option>
-                    </select>
-                </div>
-
-                <div class="report-filter">
-                    <label for="facility-report-ownership">
-                        Ownership
-                    </label>
-
-                    <select id="facility-report-ownership">
-                        <option value="">
-                            All Ownerships
-                        </option>
-                    </select>
-                </div>
-
-                <div class="report-filter">
-                    <label for="facility-report-locality">
-                        City / Municipality
-                    </label>
-
-                    <select id="facility-report-locality">
-                        <option value="">
-                            All Cities / Municipalities
-                        </option>
-                    </select>
-                </div>
-
-                <div class="report-filter">
-                    <label for="facility-report-disease">
-                        Disease
-                    </label>
-
-                    <select id="facility-report-disease">
-                        <option value="">
-                            All Diseases
-                        </option>
-                    </select>
-                </div>
-
-                <button type="submit" class="generate-report-button" id="generate-facility-report">
-                    <i data-lucide="file-chart-column"></i>
-                    Generate Report
-                </button>
-
-            </div>
-
-            <p id="facility-report-error" class="report-error" hidden></p>
-        </form>
-
-        <div class="report-toolbar">
-
-            <div class="table-search-container">
-                <i data-lucide="search"></i>
-                <input
-                    type="text"
-                    id="facility-report-search"
-                    placeholder="Search facility reference or name..."
-                >
-            </div>
-
-            <button
-                type="button"
-                class="reset-report-button"
-                id="reset-facility-report"
-            >
-                <img class="table-control-icon" src="icons/refresh.svg" alt="">
-                Reset Filters
-            </button>
-
-        </div>
-
-        <p id="facility-report-empty" class="report-empty-message" hidden>
-            No reporting facilities match the selected facility filters.
-        </p>
-
-        <div class="table-scroll-container report-table-scroll">
-            <table class="report-table">
-                <thead>
-                    <tr>
-                        <th>Reference</th>
-                        <th>Facility Name</th>
-                        <th>Type</th>
-                        <th>Ownership</th>
-                        <th>City / Municipality</th>
-                        <th>Reported Case Count</th>
-                        <th>Distinct Patient Count</th>
-                    </tr>
-                </thead>
-                <tbody id="facility-report-body"></tbody>
-            </table>
-        </div>
-
-        <div class="table-footer">
-            <span id="facility-report-count">
-                0 facility records
-            </span>
-
-            <span>
-                Scroll to view more records
-            </span>
-        </div>
-    </div>
-
-</div>
