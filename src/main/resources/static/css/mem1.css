@@ -1511,3 +1511,263 @@ body {
     color: #687f76;
     background-color: #ffffff;
 }
+
+/* PATIENT DETAILS PANEL */
+.patient-layout {
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.patient-layout .table-scroll-container {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 0;
+}
+
+.patient-layout.panel-open {
+    align-items: stretch;
+}
+
+/* fixed inner width prevents content reflow during animation */
+.patient-panel {
+    flex: 0 0 auto;
+    width: 0;
+    margin-left: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: width 0.3s ease, margin-left 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.patient-layout.panel-open .patient-panel {
+    width: min(320px, 52%);
+    margin-left: 16px;
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+.patient-panel-inner {
+    width: 320px;
+    max-width: 100%;
+    max-height: 492px;
+    overflow-y: auto;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border: 1px solid #dce9e3;
+    border-radius: 8px;
+}
+
+.patient-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid #dce9e3;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #ffffff;
+}
+
+#patient-panel-ref {
+    margin: 0px 0px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #42796b;
+}
+
+.patient-panel-header h3 {
+    margin: 0;
+    font-size: 17px;
+    color: #183e40;
+}
+
+#patient-panel-close,
+#patient-popup-close {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border: 1px solid #dce9e3;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #183e40;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+#patient-panel-close:hover,
+#patient-popup-close:hover {
+    background-color: #ddefe8;
+}
+
+#patient-panel-body,
+#patient-popup-body {
+    padding: 4px 16px 16px;
+}
+
+.patient-panel-section {
+    padding-top: 14px;
+}
+
+.patient-panel-section + .patient-panel-section {
+    margin-top: 14px;
+    border-top: 1px solid #dce9e3;
+}
+
+.patient-panel-section h4 {
+    margin: 0px 0px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #42796b;
+}
+
+.patient-panel-section dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(90px, 1fr) minmax(0, 1.4fr);
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.patient-panel-section dt {
+    color: #687f76;
+}
+
+.patient-panel-section dd {
+    margin: 0;
+    color: #183e40;
+    overflow-wrap: anywhere;
+}
+
+.patient-panel-section dt img {
+    width: 12px;
+    height: 12px;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+.patient-panel-section input,
+.patient-panel-section select {
+    width: 100%;
+    min-width: 0;
+    padding: 7px;
+    box-sizing: border-box;
+    background-color: #f0f7f4;
+    border: 1px solid #7bb9a8;
+    border-radius: 5px;
+    font: inherit;
+    color: #183e40;
+    outline: none;
+}
+
+.patient-panel-section input:focus,
+.patient-panel-section select:focus {
+    border-color: #42796b;
+    background-color: #ffffff;
+}
+
+.patient-table tbody tr[data-patient-no] {
+    cursor: pointer;
+}
+
+/* separate from checkbox selection */
+.patient-table tbody tr.detail-selected {
+    --row-background: #cce5da;
+}
+
+/* PATIENT FORM BUTTONS */
+.patient-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.patient-form-actions button {
+    padding: 9px 12px;
+    background-color: #ffffff;
+    border: 1px solid #dce9e3;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #183e40;
+    cursor: pointer;
+}
+
+.patient-form-actions button:hover {
+    background-color: #f0f7f4;
+}
+
+.patient-form-actions .patient-primary {
+    background-color: #42796b;
+    color: #ffffff;
+}
+
+.patient-form-actions .patient-primary:hover {
+    background-color: #356457;
+}
+
+.patient-form-actions .patient-danger {
+    background-color: #c03939;
+    color: #ffffff;
+}
+
+.patient-form-actions .patient-danger:hover {
+    background-color: #a52e2e;
+}
+
+/* PATIENT POPUPS */
+.patient-popup {
+    width: min(480px, 90vw);
+    max-height: 85vh;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid #dce9e3;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #183e40;
+}
+
+.patient-popup::backdrop {
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+.patient-popup p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.patient-preview-note {
+    font-size: 11px;
+    color: #687f76;
+}
+
+@media screen and (max-width: 1100px) {
+    .patient-layout {
+        flex-direction: column;
+    }
+
+    .patient-layout .table-scroll-container {
+        width: 100%;
+    }
+
+    .patient-layout .patient-panel {
+        width: 100%;
+        max-height: 0;
+        margin: 0;
+    }
+
+    .patient-layout.panel-open .patient-panel {
+        width: 100%;
+        max-height: 650px;
+        margin: 12px 0px 0px;
+    }
+
+    .patient-panel-inner {
+        width: 100%;
+    }
+}

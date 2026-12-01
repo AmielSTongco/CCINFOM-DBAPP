@@ -168,21 +168,25 @@
         console.log("Total patients:", data.length);
         console.log("Column names:", Object.keys(data[0] ?? {}));
 
-        let patients = data.map(patient => ({
-            PAT_NO: patient.pat_no,
-            LASTNAME: patient.last_name,
-            FNAME: patient.first_name,
-            MNAME: patient.middle_name,
-            BIRTHDT: patient.birth_date,
-            SEX: patient.sex,
-            REGDATE: patient.reg_date,
-            PHONE: patient.phone,
-            ADDRESS: patient.address,
-            BRGYCODE: patient.brgy_code,
-            BRGYNAME: patient.brgy_name,
-            CITYCODE: patient.city_code,
-            CITYNAME: patient.city_name
-        }));
+        function mapPatient(patient) {
+            return {
+                PAT_NO: patient.pat_no,
+                LASTNAME: patient.last_name,
+                FNAME: patient.first_name,
+                MNAME: patient.middle_name,
+                BIRTHDT: patient.birth_date,
+                SEX: patient.sex,
+                REGDATE: patient.reg_date,
+                PHONE: patient.phone,
+                ADDRESS: patient.address,
+                BRGYCODE: patient.brgy_code,
+                BRGYNAME: patient.brgy_name,
+                CITYCODE: patient.city_code,
+                CITYNAME: patient.city_name
+            };
+        }
+
+        let patients = data.map(mapPatient);
 
         const tableBody = document.getElementById("patient-table-body");
         const searchInput = document.getElementById("patient-search");
@@ -321,6 +325,8 @@
                 const row = document.createElement("tr");
                 const patientNo = String(patient.PAT_NO);
                 row.dataset.patientNo = patientNo;
+                row.tabIndex = 0;
+                row.classList.toggle("detail-selected", activePatient?.PAT_NO === patient.PAT_NO);
 
                 const selectionCell = row.insertCell();
                 const checkbox = document.createElement("input");
@@ -483,36 +489,540 @@
         });
 
         // PATIENT ACTIONS
-        tableBody.addEventListener("click", event => {
-            const button = event.target.closest(".patient-action-button");
 
-            if(!button) {
+        const els = {
+            layout: document.querySelector(".patient-layout"),
+            panel: document.getElementById("patient-panel"),
+            panelRef: document.getElementById("patient-panel-ref"),
+            panelTitle: document.getElementById("patient-panel-title"),
+            panelBody: document.getElementById("patient-panel-body"),
+            panelForm: document.getElementById("patient-panel-form"),
+            popup: document.getElementById("patient-popup"),
+            popupForm: document.getElementById("patient-popup-form"),
+            popupTitle: document.getElementById("patient-popup-title"),
+            popupBody: document.getElementById("patient-popup-body")
+        };
+
+        let activePatient = null;
+        let lastClickedRow = null;
+        let popupAction = null;
+
+        async function patientRequest(path = "", method = "GET", body = null) {
+            const options = {method};
+
+            if(body !== null) {
+                options.headers = {"Content-Type": "application/json"};
+                options.body = JSON.stringify(body);
+            }
+
+            const response = await fetch(`/api/patients${path}`, options);
+
+            if(!response.ok) {  
+                const error = await response.json().catch(() => ({}));
+                throw new Error(error.message || `Request failed (${response.status}).`);
+            }
+
+            if(response.status === 204) {
+                return null;
+            }
+
+            return response.json();
+        }
+
+        const sections = [
+            ["General Information", [
+                ["Patient Number", "PAT_NO"],
+                ["Last Name", "LASTNAME"],
+                ["First Name", "FNAME"],
+                ["Middle Name", "MNAME"],
+                ["Birth Date", "BIRTHDT"],
+                ["Sex", "SEX"],
+                ["Registration Date", "REGDATE"]
+            ]],
+            ["Contact Information", [
+                ["Phone", "PHONE"]
+            ]],
+            ["Residence Information", [
+                ["Address", "ADDRESS"],
+                ["Locality", "LOCALITY"],
+                ["Barangay Code", "BRGYCODE"],
+                ["Barangay", "BRGYNAME"],
+                ["City Code", "CITYCODE"],
+                ["City", "CITYNAME"]
+            ]]
+        ];
+
+        const editable = new Set([
+            "LASTNAME", "FNAME", "MNAME", "BIRTHDT",
+            "SEX", "PHONE", "ADDRESS", "LOCALITY"
+        ]);
+
+        // load localities from the database
+        const localities = new Map();
+        const localityData = await patientRequest("/localities");
+
+        localityData.forEach(p => {
+            const locality = {
+                BRGYCODE: p.brgy_code,
+                BRGYNAME: p.brgy_name,
+                CITYCODE: p.city_code,
+                CITYNAME: p.city_name
+            };
+
+            localities.set(localityKey(locality), locality);
+        });
+
+        function localityKey(p) {
+            return JSON.stringify([String(p.CITYCODE), String(p.BRGYCODE)]);
+        }
+
+        function todayDate() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+
+        // PATIENT DETAILS PANEL
+        function buildSection(title, contentNode) {
+            const section = document.createElement("section");
+            section.className = "patient-panel-section";
+
+            const h = document.createElement("h4");
+            h.textContent = title;
+
+            section.append(h, contentNode);
+            return section;
+        }
+
+        function buildDl(pairs, mode = "view") {
+            const dl = document.createElement("dl");
+
+            pairs.forEach(([label, value, key]) => {
+                const dt = document.createElement("dt");
+                const dd = document.createElement("dd");
+
+                dt.textContent = label;
+
+                if(mode !== "view" && editable.has(key)) {
+                    const input = document.createElement(
+                        ["SEX", "LOCALITY"].includes(key) ? "select" : "input"
+                    );
+
+                    input.name = key;
+                    input.setAttribute("aria-label", label);
+                    input.required = ["LASTNAME", "FNAME", "SEX", "ADDRESS", "LOCALITY"].includes(key);
+
+                    if(key === "SEX") {
+                        input.add(new Option("Select sex", ""));
+                        input.add(new Option("Male", "Male"));
+                        input.add(new Option("Female", "Female"));
+                        input.add(new Option("Unknown", "Unknown"));
+                    }
+                    else if(key === "LOCALITY") {
+                        input.add(new Option("Select locality", ""));
+
+                        [...localities.entries()].sort((a, b) => {
+                            return `${a[1].CITYNAME} ${a[1].BRGYNAME}`.localeCompare(`${b[1].CITYNAME} ${b[1].BRGYNAME}`);
+                        }).forEach(([code, p]) => {
+                            input.add(new Option(`${p.BRGYNAME}, ${p.CITYNAME}`, code));
+                        });
+                    }
+                    else {
+                        input.type = key === "BIRTHDT" ? "date" : key === "PHONE" ? "tel" : "text";
+
+                        if(key === "BIRTHDT") {
+                            input.max = todayDate();
+                        }
+                    }
+
+                    input.value = value ?? "";
+
+                    const pencil = document.createElement("img");
+                    pencil.src = "icons/edit.svg";
+                    pencil.alt = "Editable";
+                    pencil.title = "Editable field";
+
+                    dt.appendChild(pencil);
+                    dd.appendChild(input);
+                }
+                else {
+                    dd.textContent = value == null || value === "" ? "—" : value;
+                }
+
+                dl.append(dt, dd);
+            });
+
+            return dl;
+        }
+
+        function renderFields(container, patient, mode) {
+            sections.forEach(([title, fields]) => {
+                const pairs = fields.filter(([, key]) => {
+                    if(mode === "view") {
+                        return key !== "LOCALITY";
+                    }
+
+                    return editable.has(key) || (mode === "edit" && ["PAT_NO", "REGDATE"].includes(key));
+                }).map(([label, key]) => [
+                    label,
+                    key === "LOCALITY" ? localityKey(patient) : patient[key],
+                    key
+                ]);
+
+                container.appendChild(buildSection(title, buildDl(pairs, mode)));
+            });
+        }
+
+        function addButtons(container, label, cancel, danger = false) {
+            const footer = document.createElement("div");
+            footer.className = "patient-form-actions";
+
+            const back = document.createElement("button");
+            back.type = "button";
+            back.textContent = "Cancel";
+            back.onclick = cancel;
+
+            const submit = document.createElement("button");
+            submit.type = "submit";
+            submit.textContent = label;
+            submit.className = danger ? "patient-danger" : "patient-primary";
+
+            footer.append(back, submit);
+            container.appendChild(footer);
+        }
+
+        function showPatientError(container, message) {
+            let error = container.querySelector(".patient-form-error");
+
+            if(!error) {
+                error = document.createElement("p");
+                error.className = "patient-form-error";
+                error.style.color = "#c03939";
+                error.style.fontSize = "12px";
+                error.setAttribute("role", "alert");
+                container.appendChild(error);
+            }
+
+            error.textContent = message;
+        }
+
+        function renderPanel(patient, mode = "view") {
+            els.panelRef.textContent = `Patient ${patient.PAT_NO}`;
+            els.panelTitle.textContent = `${patient.FNAME ?? ""} ${patient.LASTNAME ?? ""}`;
+            els.panelBody.replaceChildren();
+
+            renderFields(els.panelBody, patient, mode);
+
+            if(mode === "edit") {
+                addButtons(els.panelBody, "Save Changes", () => renderPanel(patient));
+            }
+
+            els.panelForm.onsubmit = async event => {
+                event.preventDefault();
+
+                if(mode !== "edit") {
+                    return;
+                }
+
+                const submit = els.panelForm.querySelector("button[type='submit']");
+
+                if(submit.disabled) {
+                    return;
+                }
+
+                submit.disabled = true;
+
+                try {
+                    const saved = await patientRequest(
+                        `/${encodeURIComponent(patient.PAT_NO)}`,
+                        "PUT",
+                        readFields(els.panelForm)
+                    );
+
+                    const updated = mapPatient(saved);
+
+                    if(activePatient === patient) {
+                        activePatient = updated;
+                        renderPanel(updated);
+                    }
+
+                    try {
+                        await refreshPatients();
+                    }
+                    catch(error) {
+                        console.error(error);
+                        alert("Changes saved. Reload the module to refresh the table.");
+                    }
+                }
+                catch(error) {
+                    if(activePatient === patient) {
+                        showPatientError(els.panelBody, error.message);
+                    }
+                }
+                finally {
+                    submit.disabled = false;
+                }
+            };
+        }
+
+        function openPanel() {
+            els.layout.classList.add("panel-open");
+            els.panel.setAttribute("aria-hidden", "false");
+            els.panel.inert = false;
+        }
+
+        function closePanel() {
+            if(lastClickedRow?.isConnected) {
+                lastClickedRow.focus();
+            }
+
+            els.layout.classList.remove("panel-open");
+            els.panel.setAttribute("aria-hidden", "true");
+            els.panel.inert = true;
+
+            tableBody.querySelectorAll("tr.detail-selected").forEach(row => {
+                row.classList.remove("detail-selected");
+            });
+
+            activePatient = null;
+            lastClickedRow = null;
+        }
+
+        async function selectPatient(patient, row, mode = "view") {
+            activePatient = patient;
+            lastClickedRow = row;
+
+            tableBody.querySelectorAll("tr.detail-selected").forEach(row => {
+                row.classList.remove("detail-selected");
+            });
+
+            row.classList.add("detail-selected");
+
+            els.panelRef.textContent = `Patient ${patient.PAT_NO}`;
+            els.panelTitle.textContent = "Loading patient...";
+            els.panelBody.replaceChildren();
+            els.panelForm.onsubmit = event => event.preventDefault();
+
+            openPanel();
+
+            try {
+                const saved = await patientRequest(`/${encodeURIComponent(patient.PAT_NO)}`);
+
+                if(activePatient !== patient || lastClickedRow !== row) {
+                    return;
+                }
+
+                const updated = mapPatient(saved);
+                activePatient = updated;
+                renderPanel(updated, mode);
+            }
+            catch(error) {
+                if(activePatient === patient) {
+                    showPatientError(els.panelBody, error.message);
+                }
+            }
+        }
+
+        function readFields(form) {
+            const values = Object.fromEntries(new FormData(form));
+            const locality = localities.get(values.LOCALITY);
+
+            if(!locality) {
+                throw new Error("Please select a valid locality.");
+            }
+
+            return {
+                lastName: values.LASTNAME.trim(),
+                firstName: values.FNAME.trim(),
+                middleName: values.MNAME.trim() || null,
+                birthDate: values.BIRTHDT || null,
+                sex: values.SEX,
+                phone: values.PHONE.trim() || null,
+                address: values.ADDRESS.trim(),
+                brgyCode: locality.BRGYCODE
+            };
+        }
+
+        // refresh table, filters, and information cards after local changes
+        async function refreshPatients() {
+            const city = cityFilter.value;
+            const barangay = barangayFilter.value;
+
+            const data = await patientRequest();
+            patients = data.map(mapPatient);
+
+            const patientNumbers = new Set(patients.map(p => String(p.PAT_NO)));
+
+            selectedPatients.forEach(patientNo => {
+                if(!patientNumbers.has(patientNo)) {
+                    selectedPatients.delete(patientNo);
+                }
+            });
+
+            if(activePatient && !patientNumbers.has(String(activePatient.PAT_NO))) {
+                closePanel();
+            }
+
+            populateCityFilters();
+            cityFilter.value = [...cityFilter.options].some(o => o.value === city) ? city : "";
+
+            populateBarangayFilters();
+            barangayFilter.value = [...barangayFilter.options].some(o => o.value === barangay) ? barangay : "";
+
+            updateFilterAppearance();
+            renderPatients();
+            updatePatientAnalytics();
+
+            if(activePatient) {
+                lastClickedRow = [...tableBody.querySelectorAll("tr[data-patient-no]")].find(
+                    row => row.dataset.patientNo === String(activePatient.PAT_NO)
+                ) ?? null;
+            }
+        }
+
+        // PATIENT POPUPS
+        function openPopup(mode, patient = null) {
+            els.popupBody.replaceChildren();
+            els.popupTitle.textContent = mode === "delete" ? "Delete Patient?" : "Register New Patient";
+
+            if(mode === "delete") {
+                const message = document.createElement("p");
+                message.textContent = `Are you sure you want to delete ${patient.FNAME} ${patient.LASTNAME} (${patient.PAT_NO})?`;
+
+                els.popupBody.appendChild(message);
+
+                popupAction = async () => {
+                    await patientRequest(
+                        `/${encodeURIComponent(patient.PAT_NO)}`,
+                        "DELETE"
+                    );
+
+                    if(activePatient?.PAT_NO === patient.PAT_NO) {
+                        closePanel();
+                    }
+
+                    selectedPatients.delete(String(patient.PAT_NO));
+                };
+            }
+            else {
+                renderFields(els.popupBody, {}, "add");
+
+                popupAction = async () => {
+                    await patientRequest(
+                        "",
+                        "POST",
+                        readFields(els.popupForm)
+                    );
+                };
+            }
+
+            addButtons(
+                els.popupBody,
+                mode === "delete" ? "Delete Patient" : "Register Patient",
+                () => els.popup.close(),
+                mode === "delete"
+            );
+
+            els.popup.showModal();
+        }
+
+        els.popupForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const submit = els.popupForm.querySelector("button[type='submit']");
+
+            if(submit.disabled) {
                 return;
             }
 
-            const row = button.closest("tr");
-            const patientNo = row.dataset.patientNo;
-            const patient = patients.find(patient => String(patient.PAT_NO) === patientNo);
+            submit.disabled = true;
+
+            try {
+                await popupAction();
+                els.popup.close();
+
+                try {
+                    await refreshPatients();
+                }
+                catch(error) {
+                    console.error(error);
+                    alert("Changes saved. Reload the module to refresh the table.");
+                }
+            }
+            catch(error) {
+                showPatientError(els.popupBody, error.message);
+            }
+            finally {
+                submit.disabled = false;
+            }
+        });
+
+        document.getElementById("patient-popup-close").addEventListener("click", () => {
+            els.popup.close();
+        });
+
+        document.getElementById("patient-panel-close").addEventListener("click", closePanel);
+
+        // close detail panel using escape
+        const escapeHandler = event => {
+            if(!els.layout.isConnected) {
+                document.removeEventListener("keydown", escapeHandler);
+                return;
+            }
+
+            if(event.key === "Escape" && !els.popup.open && els.layout.classList.contains("panel-open")) {
+                closePanel();
+            }
+        };
+
+        document.addEventListener("keydown", escapeHandler);
+
+        // ignore checkbox clicks when opening patient details
+        tableBody.addEventListener("click", event => {
+            if(event.target.closest("input, td:first-child")) {
+                return;
+            }
+
+            const row = event.target.closest("tr[data-patient-no]");
+
+            if(!row) {
+                return;
+            }
+
+            const patient = patients.find(p => String(p.PAT_NO) === row.dataset.patientNo);
 
             if(!patient) {
                 return;
             }
 
-            // placeholders for now
-            if(button.classList.contains("view")) {
-                console.log("View patient:", patientNo);
+            const button = event.target.closest(".patient-action-button");
+
+            if(button?.classList.contains("delete")) {
+                openPopup("delete", patient);
             }
-            if(button.classList.contains("edit")) {
-                console.log("Edit patient:", patientNo);
+            else if(button?.classList.contains("edit")) {
+                selectPatient(patient, row, "edit");
             }
-            if(button.classList.contains("delete")) {
-                console.log("Delete patient:", patientNo);
+            else {
+                selectPatient(patient, row, "view");
+            }
+        });
+
+        tableBody.addEventListener("keydown", event => {
+            if(!event.target.matches("tr[data-patient-no]")) {
+                return;
+            }
+
+            if(event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                event.target.click();
             }
         });
 
         addPatientButton.addEventListener("click", () => {
-            console.log("Add new patient");
+            openPopup("add");
         });
+
+
 
         // PATIENT ANALYTICS
         function getPatientAge(birthDate) {
@@ -588,8 +1098,8 @@
                 }
             });
 
-            const femaleCount = patients.filter(patient => patient.SEX === "F").length;
-            const maleCount = patients.filter(patient => patient.SEX === "M").length;
+            const femaleCount = patients.filter(patient => patient.SEX === "Female").length;
+            const maleCount = patients.filter(patient => patient.SEX === "Male").length;
             const femaleMaleRatio = maleCount > 0 ? `${(femaleCount / maleCount).toFixed(2)} : 1` : femaleCount > 0 ? `${femaleCount} : 0` : "N/A";
 
             const ages = patients.map(patient => getPatientAge(patient.BIRTHDT)).filter(age => age !== null);

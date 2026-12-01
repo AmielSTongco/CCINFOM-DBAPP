@@ -1,540 +1,577 @@
-<div class = "body-header">
-    <div class = "body-header-container">
-        <img class = "mem1-logo" src = "icons/mem1-logo.svg">
-        <p class = "mem1-title">
-            Patient Registration and Residence Reporting
-        </p>
-    </div>
-</div>
-
-<div class = "important-info-container">
-
-    <div class = "info-card">
-        <div class = "info-icon">
-            <img src = "icons/total_patients.svg">
+    <div class = "body-header">
+        <div class = "body-header-container">
+            <img class = "mem1-logo" src = "icons/mem1-logo.svg">
+            <p class = "mem1-title">
+                Patient Registration and Residence Reporting
+            </p>
         </div>
-
-        <p class = "info-value" id = "total-patients">
-            0
-        </p>
-
-        <p class = "info-label">
-            Total Registered Patients
-        </p>
     </div>
 
-    <div class = "info-card">
-        <div class = "info-icon">
-            <img src = "icons/new_registrations.svg">
-        </div>
+    <div class = "important-info-container">
 
-        <p class = "info-value" id = "monthly-registrations">
-            0
-        </p>
-
-        <p class = "info-label">
-            New Registrations This Month
-        </p>
-    </div>
-
-    <div class = "info-card">
-        <div class = "info-icon">
-            <img src = "icons/barangays.svg">
-        </div>
-        
-        <p class = "info-value" id = "barangays-represented">
-            0
-        </p>
-
-        <p class = "info-label">
-            Barangays Represented
-        </p>
-    </div>
-
-    <div class = "info-card">
-        <div class = "info-icon">
-            <img src = "icons/male_to_female.svg">
-        </div>
-        <p class = "info-value" id = "female-male-ratio">
-            0 : 0
-        </p>
-        <p class = "info-label">
-            Female-to-Male Ratio
-        </p>
-    </div>
-
-    <div class = "info-card">
-        <div class = "info-icon">
-            <img src = "icons/avg_age.svg">
-        </div>
-
-        <p class = "info-value" id = "average-age">
-            0
-        </p>
-
-        <p class = "info-label">
-            Average Patient Age
-        </p>
-    </div>
-
-    <div class = "info-card">
-        <div class = "info-icon">
-            <img src = "icons/city_most_registered.svg">
-        </div>
-
-        <p class = "info-value info-value-text" id = "most-registered-city">
-            N/A
-        </p>
-
-        <p class = "info-label">
-            Most Registered City
-        </p>
-    </div>
-
-</div>
-
-<div class = "table-and-map-container">
-
-    <div class = "table-container">
-
-        <p class = "table-title">
-            Patient Records
-        </p>
-
-        <div class = "table-toolbar">
-
-            <div class = "table-search-container">
-                <img src = "icons/search_icon.svg" alt = "Search">
-                <input
-                    type = "text"
-                    id = "patient-search"
-                    placeholder = "Search patients..."
-                >
+        <div class = "info-card">
+            <div class = "info-icon">
+                <img src = "icons/total_patients.svg">
             </div>
 
-            <div class = "table-controls">
-                <label for = "patient-sort">
-                    Sort by:
-                </label>
+            <p class = "info-value" id = "total-patients">
+                0
+            </p>
 
-                <select id = "patient-sort">
-                    <option value = "LASTNAME">
-                        Lastname
+            <p class = "info-label">
+                Total Registered Patients
+            </p>
+        </div>
+
+        <div class = "info-card">
+            <div class = "info-icon">
+                <img src = "icons/new_registrations.svg">
+            </div>
+
+            <p class = "info-value" id = "monthly-registrations">
+                0
+            </p>
+
+            <p class = "info-label">
+                New Registrations This Month
+            </p>
+        </div>
+
+        <div class = "info-card">
+            <div class = "info-icon">
+                <img src = "icons/barangays.svg">
+            </div>
+            
+            <p class = "info-value" id = "barangays-represented">
+                0
+            </p>
+
+            <p class = "info-label">
+                Barangays Represented
+            </p>
+        </div>
+
+        <div class = "info-card">
+            <div class = "info-icon">
+                <img src = "icons/male_to_female.svg">
+            </div>
+            <p class = "info-value" id = "female-male-ratio">
+                0 : 0
+            </p>
+            <p class = "info-label">
+                Female-to-Male Ratio
+            </p>
+        </div>
+
+        <div class = "info-card">
+            <div class = "info-icon">
+                <img src = "icons/avg_age.svg">
+            </div>
+
+            <p class = "info-value" id = "average-age">
+                0
+            </p>
+
+            <p class = "info-label">
+                Average Patient Age
+            </p>
+        </div>
+
+        <div class = "info-card">
+            <div class = "info-icon">
+                <img src = "icons/city_most_registered.svg">
+            </div>
+
+            <p class = "info-value info-value-text" id = "most-registered-city">
+                N/A
+            </p>
+
+            <p class = "info-label">
+                Most Registered City
+            </p>
+        </div>
+
+    </div>
+
+    <div class = "table-and-map-container">
+
+        <div class = "table-container">
+
+            <p class = "table-title">
+                Patient Records
+            </p>
+
+            <div class = "table-toolbar">
+
+                <div class = "table-search-container">
+                    <img src = "icons/search_icon.svg" alt = "Search">
+                    <input
+                        type = "text"
+                        id = "patient-search"
+                        placeholder = "Search patients..."
+                    >
+                </div>
+
+                <div class = "table-controls">
+                    <label for = "patient-sort">
+                        Sort by:
+                    </label>
+
+                    <select id = "patient-sort">
+                        <option value = "LASTNAME">
+                            Lastname
+                        </option>
+
+                        <option value = "BRGYNAME">
+                            Barangay Name
+                        </option>
+
+                        <option value = "CITYNAME">
+                            City Name
+                        </option>
+                    </select>
+
+                    <button
+                        type = "button"
+                        class = "sort-order-button"
+                        id = "sort-order"
+                        title = "Ascending"
+                    >
+                        <img class = "table-control-icon" src = "icons/sort.svg">
+                    </button>
+
+                    <button
+                        type = "button"
+                        class = "add-patient-button"
+                    >
+                        <img src = "icons/add_patient.svg" alt = "">
+                        Add New Patient
+                    </button>
+                </div>
+            </div>
+
+            <div class = "patient-filter-container">
+                <div class = "patient-filter-label">
+                    <img class = "table-control-icon" src = "icons/filter.svg">
+                    <span>
+                        Filter by:
+                    </span>
+                </div>
+
+                <select id = "patient-filter-sex" aria-label = "Filter by sex">
+                    <option value = "">
+                        All Sexes
                     </option>
 
-                    <option value = "BRGYNAME">
-                        Barangay Name
+                    <option value = "Male">
+                        Male
                     </option>
 
-                    <option value = "CITYNAME">
-                        City Name
+                    <option value = "Female">
+                        Female
+                    </option>
+                    
+                    <option value = "Unknown">
+                        Unknown
                     </option>
                 </select>
 
-                <button
-                    type = "button"
-                    class = "sort-order-button"
-                    id = "sort-order"
-                    title = "Ascending"
-                >
-                    <img class = "table-control-icon" src = "icons/sort.svg">
-                </button>
-
-                <button
-                    type = "button"
-                    class = "add-patient-button"
-                >
-                    <img src = "icons/add_patient.svg" alt = "">
-                    Add New Patient
-                </button>
-            </div>
-        </div>
-
-        <div class = "patient-filter-container">
-            <div class = "patient-filter-label">
-                <img class = "table-control-icon" src = "icons/filter.svg">
-                <span>
-                    Filter by:
-                </span>
-            </div>
-
-            <select id = "patient-filter-sex" aria-label = "Filter by sex">
-                <option value = "">
-                    All Sexes
-                </option>
-
-                <option value = "M">
-                    Male
-                </option>
-
-                <option value = "F">
-                    Female
-                </option>
-            </select>
-
-            <select id = "patient-filter-city" aria-label = "Filter by city">
-                <option value = "">
-                    All Cities
-                </option>
-            </select>
-
-            <select id = "patient-filter-barangay" aria-label = "Filter by barangay">
-                <option value = "">
-                    All Barangays
-                </option>
-            </select>
-
-            <select id = "patient-filter-age" aria-label = "Filter by age">
-                <option value = "">All Ages</option>
-                <option value = "0-12">0-12 years</option>
-                <option value = "13-17">13-17 years</option>
-                <option value = "18-24">18-24 years</option>
-                <option value = "25-34">25-34 years</option>
-                <option value = "35-44">35-44 years</option>
-                <option value = "45-54">45-54 years</option>
-                <option value = "55-64">55-64 years</option>
-                <option value = "65-999">65+ years</option>
-            </select>
-
-            <button
-                type = "button"
-                id = "reset-patient-filters"
-                class = "reset-patient-filters"
-            >
-                <img class = "table-control-icon" src = "icons/refresh.svg">
-                Reset
-            </button>
-
-        </div>
-
-        <div class = "table-scroll-container">
-            <table class = "patient-table">
-                <thead>
-                    <tr>
-                        <th>
-                            <input
-                                type = "checkbox"
-                                id = "select-all-patients"
-                                aria-label = "Select all patients"
-                            >
-                        </th>
-                        <th>PAT_NO</th>
-                        <th>LASTNAME</th>
-                        <th>FNAME</th>
-                        <th>MNAME</th>
-                        <th>BIRTHDT</th>
-                        <th>SEX</th>
-                        <th>REGDATE</th>
-                        <th>PHONE</th>
-                        <th>ADDRESS</th>
-                        <th>BRGYCODE</th>
-                        <th>BRGYNAME</th>
-                        <th>CITYCODE</th>
-                        <th>CITYNAME</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody id = "patient-table-body"></tbody>
-            </table>
-        </div>
-
-        <div class = "table-footer">
-            <span id = "patient-record-count">
-                0 records
-            </span>
-            
-            <span>
-                Scroll to view more records
-            </span>
-        </div>
-    </div>
-
-    <div class = "map-container">
-
-        <p class = "map-title">
-            Geographical Distribution of Confirmed Cases
-        </p>
-
-        <div id = "map"></div>
-
-        <div class = "map-legend">
-
-            <p class = "map-legend-title">
-                Share of Confirmed Cases (%)
-            </p>
-
-            <div class = "map-legend-scale">
-
-                <div class = "map-legend-item">
-                    <div style = "background-color: #FFEDA0;"></div>
-                    <span>0%</span>
-                </div>
-
-                <div class = "map-legend-item">
-                    <div style = "background-color: #FEB24C;"></div>
-                    <span>0-1%</span>
-                </div>
-
-                <div class = "map-legend-item">
-                    <div style = "background-color: #FD8D3C;"></div>
-                    <span>1-2.5%</span>
-                </div>
-
-                <div class = "map-legend-item">
-                    <div style = "background-color: #FC4E2A;"></div>
-                    <span>2.5-5%</span>
-                </div>
-
-                <div class = "map-legend-item">
-                    <div style = "background-color: #E31A1C;"></div>
-                    <span>5-10%</span>
-                </div>
-
-                <div class = "map-legend-item">
-                    <div style = "background-color: #BD0026;"></div>
-                    <span>10-20%</span>
-                </div>
-
-                <div class = "map-legend-item">
-                    <div style = "background-color: #800026;"></div>
-                    <span>>20%</span>
-                </div>
-
-            </div>
-
-            <p class = "map-legend-description">
-                Hover over a city to view its case count.
-            </p>
-        </div>
-    </div>
-</div>
-
-<div class = "distribution-container">
-
-    <div class = "distribution-card">
-
-        <div class = "distribution-header">
-            <div class = "distribution-icon age-icon">
-                <img src = "icons/age_dist.svg">
-            </div>
-
-            <div>
-                <p class = "distribution-title">
-                    Age Distribution
-                </p>
-
-                <p class = "distribution-description">
-                    Registered patients by age group
-                </p>
-            </div>
-        </div>
-
-        <div class = "distribution-column-header">
-            <span>
-                AGE GROUP
-            </span>
-            <span>
-                PATIENTS · SHARE
-            </span>
-        </div>
-
-        <div class = "distribution-content" id = "age-distribution"></div>
-    </div>
-
-    <div class = "distribution-card">
-
-        <div class = "distribution-header">
-            <div class = "distribution-icon city-icon">
-                <img src = "icons/city_dist.svg">
-            </div>  
-
-            <div>
-                <p class = "distribution-title">
-                    City Distribution
-                </p>
-
-                <p class = "distribution-description">
-                    Registered patients by city
-                </p>
-            </div>
-        </div>
-
-        <div class = "distribution-column-header">
-            <span>
-                CITY
-            </span>
-            <span>
-                PATIENTS · SHARE
-            </span>
-        </div>
-
-        <div class = "distribution-content" id = "city-distribution"></div>
-    </div>
-</div>
-
-<div class = "report-container">
-
-    <div class = "report-header">
-        <div class = "distribution-icon cases-icon">
-            <img src = "icons/cases.svg">
-        </div>
-
-        <div>
-            <p class = "distribution-title">
-                Cases by Recorded Residence
-            </p>
-
-            <p class = "distribution-description">
-                Reported cases grouped by locality and disease
-            </p>
-        </div>
-    </div>
-
-    <form id = "report-filter-form">
-
-        <div class = "report-filter-container">
-
-            <div class = "report-filter">
-                <label for = "report-start-date">
-                    Start Date
-                </label>
-
-                <input
-                    type = "date"
-                    id = "report-start-date"
-                    required
-                >
-            </div>
-
-            <div class = "report-filter">
-                <label for = "report-end-date">
-                    End Date
-                </label>
-
-                <input
-                    type = "date"
-                    id = "report-end-date"
-                    required
-                >
-            </div>
-
-            <div class = "report-filter">
-                <label for = "report-city">
-                    City / Municipality
-                </label>
-
-                <select id = "report-city">
+                <select id = "patient-filter-city" aria-label = "Filter by city">
                     <option value = "">
                         All Cities
                     </option>
                 </select>
-            </div>
 
-            <div class = "report-filter">
-                <label for = "report-barangay">
-                    Barangay
-                </label>
-
-                <select id = "report-barangay">
+                <select id = "patient-filter-barangay" aria-label = "Filter by barangay">
                     <option value = "">
                         All Barangays
                     </option>
                 </select>
-            </div>
 
-            <div class = "report-filter">
-                <label for = "report-disease">
-                    Disease
-                </label>
-
-                <select id = "report-disease">
-                    <option value = "">
-                        All Diseases
-                    </option>
+                <select id = "patient-filter-age" aria-label = "Filter by age">
+                    <option value = "">All Ages</option>
+                    <option value = "0-12">0-12 years</option>
+                    <option value = "13-17">13-17 years</option>
+                    <option value = "18-24">18-24 years</option>
+                    <option value = "25-34">25-34 years</option>
+                    <option value = "35-44">35-44 years</option>
+                    <option value = "45-54">45-54 years</option>
+                    <option value = "55-64">55-64 years</option>
+                    <option value = "65-999">65+ years</option>
                 </select>
+
+                <button
+                    type = "button"
+                    id = "reset-patient-filters"
+                    class = "reset-patient-filters"
+                >
+                    <img class = "table-control-icon" src = "icons/refresh.svg">
+                    Reset
+                </button>
+
             </div>
 
-            <div class = "report-filter">
-                <label for = "report-classification">
-                    Classification
-                </label>
+            <div class = "patient-layout">
+                <div class = "table-scroll-container">
+                    <table class = "patient-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input
+                                        type = "checkbox"
+                                        id = "select-all-patients"
+                                        aria-label = "Select all patients"
+                                    >
+                                </th>
+                                <th>PAT_NO</th>
+                                <th>LASTNAME</th>
+                                <th>FNAME</th>
+                                <th>MNAME</th>
+                                <th>BIRTHDT</th>
+                                <th>SEX</th>
+                                <th>REGDATE</th>
+                                <th>PHONE</th>
+                                <th>ADDRESS</th>
+                                <th>BRGYCODE</th>
+                                <th>BRGYNAME</th>
+                                <th>CITYCODE</th>
+                                <th>CITYNAME</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
 
-                <select id = "report-classification">
-                    <option value = "">
-                        All Classifications
-                    </option>
-                </select>
+                        <tbody id = "patient-table-body"></tbody>
+                    </table>
+                </div>
+
+                <aside class = "patient-panel" id = "patient-panel" aria-hidden = "true" inert>
+                    <div class = "patient-panel-inner">
+                        <div class = "patient-panel-header">
+                            <div>
+                                <p id = "patient-panel-ref"></p>
+                                <h3 id = "patient-panel-title"></h3>
+                            </div>
+                            <button type = "button" id = "patient-panel-close" aria-label = "Close patient details">
+                                &times;
+                            </button>
+                        </div>
+
+                        <form id = "patient-panel-form">
+                            <div id = "patient-panel-body"></div>
+                        </form>
+                    </div>
+                </aside>
             </div>
 
-            <div class = "report-filter">
-                <label for = "report-outcome">
-                    Outcome
-                </label>
+            <dialog id = "patient-popup" class = "patient-popup">
+                <form id = "patient-popup-form">
+                    <div class = "patient-panel-header">
+                        <h3 id = "patient-popup-title"></h3>
+                        <button type = "button" id = "patient-popup-close" aria-label = "Close">
+                            &times;
+                        </button>
+                    </div>
 
-                <select id = "report-outcome">
-                    <option value = "">
-                        All Outcomes
-                    </option>
-                </select>
+                    <div id = "patient-popup-body"></div>
+                </form>
+            </dialog>
+            
+            <div class = "table-footer">
+                <span id = "patient-record-count">
+                    0 records
+                </span>
+                
+                <span>
+                    Scroll to view more records
+                </span>
+            </div>
+        </div>
+
+        <div class = "map-container">
+
+            <p class = "map-title">
+                Geographical Distribution of Confirmed Cases
+            </p>
+
+            <div id = "map"></div>
+
+            <div class = "map-legend">
+
+                <p class = "map-legend-title">
+                    Share of Confirmed Cases (%)
+                </p>
+
+                <div class = "map-legend-scale">
+
+                    <div class = "map-legend-item">
+                        <div style = "background-color: #FFEDA0;"></div>
+                        <span>0%</span>
+                    </div>
+
+                    <div class = "map-legend-item">
+                        <div style = "background-color: #FEB24C;"></div>
+                        <span>0-1%</span>
+                    </div>
+
+                    <div class = "map-legend-item">
+                        <div style = "background-color: #FD8D3C;"></div>
+                        <span>1-2.5%</span>
+                    </div>
+
+                    <div class = "map-legend-item">
+                        <div style = "background-color: #FC4E2A;"></div>
+                        <span>2.5-5%</span>
+                    </div>
+
+                    <div class = "map-legend-item">
+                        <div style = "background-color: #E31A1C;"></div>
+                        <span>5-10%</span>
+                    </div>
+
+                    <div class = "map-legend-item">
+                        <div style = "background-color: #BD0026;"></div>
+                        <span>10-20%</span>
+                    </div>
+
+                    <div class = "map-legend-item">
+                        <div style = "background-color: #800026;"></div>
+                        <span>>20%</span>
+                    </div>
+
+                </div>
+
+                <p class = "map-legend-description">
+                    Hover over a city to view its case count.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class = "distribution-container">
+
+        <div class = "distribution-card">
+
+            <div class = "distribution-header">
+                <div class = "distribution-icon age-icon">
+                    <img src = "icons/age_dist.svg">
+                </div>
+
+                <div>
+                    <p class = "distribution-title">
+                        Age Distribution
+                    </p>
+
+                    <p class = "distribution-description">
+                        Registered patients by age group
+                    </p>
+                </div>
             </div>
 
-            <button type = "submit" class = "generate-report-button">
-                <i data-lucide = "file-chart-column"></i>
-                Generate Report
+            <div class = "distribution-column-header">
+                <span>
+                    AGE GROUP
+                </span>
+                <span>
+                    PATIENTS · SHARE
+                </span>
+            </div>
+
+            <div class = "distribution-content" id = "age-distribution"></div>
+        </div>
+
+        <div class = "distribution-card">
+
+            <div class = "distribution-header">
+                <div class = "distribution-icon city-icon">
+                    <img src = "icons/city_dist.svg">
+                </div>  
+
+                <div>
+                    <p class = "distribution-title">
+                        City Distribution
+                    </p>
+
+                    <p class = "distribution-description">
+                        Registered patients by city
+                    </p>
+                </div>
+            </div>
+
+            <div class = "distribution-column-header">
+                <span>
+                    CITY
+                </span>
+                <span>
+                    PATIENTS · SHARE
+                </span>
+            </div>
+
+            <div class = "distribution-content" id = "city-distribution"></div>
+        </div>
+    </div>
+
+    <div class = "report-container">
+
+        <div class = "report-header">
+            <div class = "distribution-icon cases-icon">
+                <img src = "icons/cases.svg">
+            </div>
+
+            <div>
+                <p class = "distribution-title">
+                    Cases by Recorded Residence
+                </p>
+
+                <p class = "distribution-description">
+                    Reported cases grouped by locality and disease
+                </p>
+            </div>
+        </div>
+
+        <form id = "report-filter-form">
+
+            <div class = "report-filter-container">
+
+                <div class = "report-filter">
+                    <label for = "report-start-date">
+                        Start Date
+                    </label>
+
+                    <input
+                        type = "date"
+                        id = "report-start-date"
+                        required
+                    >
+                </div>
+
+                <div class = "report-filter">
+                    <label for = "report-end-date">
+                        End Date
+                    </label>
+
+                    <input
+                        type = "date"
+                        id = "report-end-date"
+                        required
+                    >
+                </div>
+
+                <div class = "report-filter">
+                    <label for = "report-city">
+                        City / Municipality
+                    </label>
+
+                    <select id = "report-city">
+                        <option value = "">
+                            All Cities
+                        </option>
+                    </select>
+                </div>
+
+                <div class = "report-filter">
+                    <label for = "report-barangay">
+                        Barangay
+                    </label>
+
+                    <select id = "report-barangay">
+                        <option value = "">
+                            All Barangays
+                        </option>
+                    </select>
+                </div>
+
+                <div class = "report-filter">
+                    <label for = "report-disease">
+                        Disease
+                    </label>
+
+                    <select id = "report-disease">
+                        <option value = "">
+                            All Diseases
+                        </option>
+                    </select>
+                </div>
+
+                <div class = "report-filter">
+                    <label for = "report-classification">
+                        Classification
+                    </label>
+
+                    <select id = "report-classification">
+                        <option value = "">
+                            All Classifications
+                        </option>
+                    </select>
+                </div>
+
+                <div class = "report-filter">
+                    <label for = "report-outcome">
+                        Outcome
+                    </label>
+
+                    <select id = "report-outcome">
+                        <option value = "">
+                            All Outcomes
+                        </option>
+                    </select>
+                </div>
+
+                <button type = "submit" class = "generate-report-button">
+                    <i data-lucide = "file-chart-column"></i>
+                    Generate Report
+                </button>
+
+            </div>
+
+            <p id = "report-error" class = "report-error"></p>
+        </form>
+
+        <div class = "report-toolbar">
+
+            <div class = "table-search-container">
+                <i data-lucide = "search"></i>
+                <input
+                    type = "text"
+                    id = "report-search"
+                    placeholder = "Search report..."
+                >
+            </div>
+
+            <button
+                type = "button"
+                class = "reset-report-button"
+                id = "reset-report"
+            >
+                <img class = "table-control-icon" src = "icons/refresh.svg">
+                Reset Filters
             </button>
 
         </div>
 
-        <p id = "report-error" class = "report-error"></p>
-    </form>
-
-    <div class = "report-toolbar">
-
-        <div class = "table-search-container">
-            <i data-lucide = "search"></i>
-            <input
-                type = "text"
-                id = "report-search"
-                placeholder = "Search report..."
-            >
+        <div class = "table-scroll-container report-table-scroll">
+            <table class = "report-table">
+                <thead>
+                    <tr>
+                        <th>City / Municipality</th>
+                        <th>Barangay</th>
+                        <th>Disease</th>
+                        <th>Case Count</th>
+                        <th>Distinct Patients</th>
+                        <th>Confirmed Cases</th>
+                    </tr>
+                </thead>
+                <tbody id = "report-table-body"></tbody>
+            </table>
         </div>
 
-        <button
-            type = "button"
-            class = "reset-report-button"
-            id = "reset-report"
-        >
-            <img class = "table-control-icon" src = "icons/refresh.svg">
-            Reset Filters
-        </button>
+        <div class = "table-footer">
+            <span id = "report-record-count">
+                0 report records
+            </span>
+
+            <span>
+                Scroll to view more records
+            </span>
+        </div>
 
     </div>
-
-    <div class = "table-scroll-container report-table-scroll">
-        <table class = "report-table">
-            <thead>
-                <tr>
-                    <th>City / Municipality</th>
-                    <th>Barangay</th>
-                    <th>Disease</th>
-                    <th>Case Count</th>
-                    <th>Distinct Patients</th>
-                    <th>Confirmed Cases</th>
-                </tr>
-            </thead>
-            <tbody id = "report-table-body"></tbody>
-        </table>
-    </div>
-
-    <div class = "table-footer">
-        <span id = "report-record-count">
-            0 report records
-        </span>
-
-        <span>
-            Scroll to view more records
-        </span>
-    </div>
-
-</div>
