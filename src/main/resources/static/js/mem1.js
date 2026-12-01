@@ -171,12 +171,16 @@
             console.log("Column names:", Object.keys(data[0] ?? {}));
 
             function mapPatient(patient) {
+                const birthDate = Object.entries(patient).find(([field]) =>
+                    ["birth_date", "birthdt", "birthdate"].includes(field.toLowerCase())
+                )?.[1] ?? null;
+
                 return {
                     PAT_NO: patient.pat_no,
                     LASTNAME: patient.last_name,
                     FNAME: patient.first_name,
                     MNAME: patient.middle_name,
-                    BIRTHDT: patient.birth_date,
+                    BIRTHDT: birthDate,
                     SEX: patient.sex,
                     REGDATE: patient.reg_date,
                     PHONE: patient.phone,
@@ -1022,7 +1026,10 @@
                     return null;
                 }
 
-                const birth = new Date(birthDate + "T00:00:00");
+                const normalizedBirthDate = String(birthDate);
+                const birth = /^\d{4}-\d{2}-\d{2}$/.test(normalizedBirthDate)
+                    ? new Date(`${normalizedBirthDate}T00:00:00`)
+                    : new Date(normalizedBirthDate);
                 const today = new Date();
 
                 if(Number.isNaN(birth.getTime()) || birth > today) {
@@ -1095,7 +1102,9 @@
                 const femaleMaleRatio = maleCount > 0 ? `${(femaleCount / maleCount).toFixed(2)} : 1` : femaleCount > 0 ? `${femaleCount} : 0` : "N/A";
 
                 const ages = patients.map(patient => getPatientAge(patient.BIRTHDT)).filter(age => age !== null);
-                const averageAge = ages.length > 0 ? ages.reduce((sum, age) => sum + age, 0) / ages.length : 0;
+                const averageAge = ages.length > 0
+                    ? (ages.reduce((sum, age) => sum + age, 0) / ages.length).toFixed(1)
+                    : "N/A";
 
                 const cityCounts = getCityCounts();
                 const sortedCities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]);
@@ -1105,7 +1114,7 @@
                 document.getElementById("monthly-registrations").textContent = monthlyRegistrations.toLocaleString();
                 document.getElementById("barangays-represented").textContent = barangays.size.toLocaleString();
                 document.getElementById("female-male-ratio").textContent = femaleMaleRatio;
-                document.getElementById("average-age").textContent = averageAge.toFixed(1);
+                document.getElementById("average-age").textContent = averageAge;
                 document.getElementById("most-registered-city").textContent = mostRegisteredCity;
             }
 
