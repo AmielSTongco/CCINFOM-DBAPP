@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -30,7 +31,9 @@ public class CaseRepository {
                    c.out_date, c.location_id, c.remarks,
                    CONCAT(p.last_name, ', ', CONCAT_WS(' ', p.first_name, NULLIF(p.middle_name, ''))) AS patient_name,
                    f.fac_name AS facility_name, l.address,
-                   CONCAT(b.brgy_name, ', ', city.city_name) AS locality, b.brgy_code AS locality_code
+                   CONCAT(b.brgy_name, ', ', city.city_name) AS locality, b.brgy_code AS locality_code,
+                   b.brgy_code AS barangay_code, b.brgy_name AS barangay_name,
+                   city.city_code, city.city_name
             FROM cases c
             JOIN patients p ON p.pat_no = c.pat_no
             JOIN facilities f ON f.fac_no = c.fac_no
@@ -96,7 +99,9 @@ public class CaseRepository {
         return jdbc.query("""
                 SELECT p.pat_no AS patNo, p.location_id AS locationId,
                        CONCAT(p.last_name, ', ', CONCAT_WS(' ', p.first_name, NULLIF(p.middle_name, ''))) AS patientName,
-                       CONCAT(b.brgy_name, ', ', c.city_name) AS locality
+                       CONCAT(b.brgy_name, ', ', c.city_name) AS locality, l.address,
+                       b.brgy_code AS barangay_code, b.brgy_name AS barangay_name,
+                       c.city_code, c.city_name
                 FROM patients p
                 JOIN locations l ON l.location_id = p.location_id
                 JOIN barangays b ON b.brgy_code = l.brgy_code
@@ -104,13 +109,17 @@ public class CaseRepository {
                 WHERE p.pat_no = :patNo
                 """, Map.of("patNo", patNo), (rs, row) -> Map.<String, Object>of(
                         "patNo", rs.getString("patNo"), "locationId", rs.getInt("locationId"),
-                        "patientName", rs.getString("patientName"), "locality", rs.getString("locality")))
+                        "patientName", rs.getString("patientName"), "locality", rs.getString("locality"),
+                        "address", rs.getString("address"), "barangayCode", rs.getString("barangay_code"),
+                        "barangayName", rs.getString("barangay_name"), "cityCode", rs.getString("city_code"),
+                        "cityName", rs.getString("city_name")))
                 .stream().findFirst();
     }
 
     public List<Map<String, Object>> facilities() {
-        return jdbc.query("SELECT fac_no, fac_name FROM facilities ORDER BY fac_name, fac_no",
-                Map.of(), (rs, row) -> Map.of("facNo", rs.getString("fac_no"), "facName", rs.getString("fac_name")));
+        return jdbc.query("SELECT fac_no, fac_name, fac_type FROM facilities ORDER BY fac_name, fac_no",
+                Map.of(), (rs, row) -> Map.of("facNo", rs.getString("fac_no"),
+                        "facName", rs.getString("fac_name"), "facType", rs.getString("fac_type")));
     }
 
     public List<Map<String, Object>> localities() {
@@ -124,6 +133,34 @@ public class CaseRepository {
     public boolean facilityExists(String facNo) {
         return jdbc.queryForObject("SELECT COUNT(*) FROM facilities WHERE fac_no = :facNo",
                 Map.of("facNo", facNo), Integer.class) > 0;
+    }
+
+    public boolean followUpFacilityExists(String facNo) {
+        return jdbc.queryForObject("""
+                SELECT COUNT(*) FROM facilities
+                WHERE fac_no = :facNo AND fac_type IN ('Hospital', 'HealthCenter')
+                """, Map.of("facNo", facNo), Integer.class) > 0;
+    }
+
+    public int copyEpisodeResidence(int locationId) {
+        long nextId = jdbc.queryForObject("SELECT COALESCE(MAX(location_id), 0) FROM locations",
+                Map.of(), Long.class) + 1;
+        // Location ids are assigned manually; the primary key guards concurrent allocations.
+        for (int attempt = 0; attempt < 10 && nextId <= Integer.MAX_VALUE; attempt++, nextId++) {
+            try {
+                int inserted = jdbc.update("""
+                        INSERT INTO locations (location_id, address, brgy_code)
+                        SELECT :newId, address, brgy_code FROM locations WHERE location_id = :locationId
+                        """, Map.of("newId", nextId, "locationId", locationId));
+                if (inserted == 0) {
+                    throw new IllegalArgumentException("Episode residence not found.");
+                }
+                return (int) nextId;
+            } catch (DuplicateKeyException exception) {
+                // Retry with the next id when another registration reserved this one first.
+            }
+        }
+        throw new IllegalArgumentException("Unable to reserve an episode residence. Please retry registration.");
     }
 
     public boolean notificationExists(String facNo, String localRef) {

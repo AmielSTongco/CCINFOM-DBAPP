@@ -79,8 +79,8 @@ public class FollowUpService {
 
     private FollowUpRecord validated(Activity request, CaseRecord parent) {
         String facNo = CaseValidation.required(request.facNo(), "Activity facility", 20);
-        if (!cases.facilityExists(facNo)) {
-            throw new IllegalArgumentException("Activity facility not found.");
+        if (!cases.followUpFacilityExists(facNo)) {
+            throw new IllegalArgumentException("The activity facility must be a registered hospital or health center.");
         }
         CaseValidation.option(request.method(), List.of("Phone", "HomeVisit", "FacilityVisit"), "follow-up method");
         CaseValidation.option(request.contact(), List.of("Reached", "NotReached", "Declined"), "contact result");
@@ -91,10 +91,12 @@ public class FollowUpService {
         if (request.nextDate() != null && request.nextDate().isBefore(request.attemptDate().toLocalDate())) {
             throw new IllegalArgumentException("Next follow-up date cannot be before the attempt date.");
         }
+        String finding = null;
         if ("Reached".equals(request.contact())) {
-            CaseValidation.required(request.finding(), "Finding for a reached contact", 600);
+            finding = CaseValidation.required(request.finding(), "Finding for a reached contact", 600);
+        } else if (request.finding() != null && !request.finding().isBlank()) {
+            throw new IllegalArgumentException("Only a reached contact can have findings. Use remarks for an unsuccessful or declined attempt.");
         }
-        CaseValidation.length(request.finding(), "Finding", 600);
         CaseValidation.length(request.remarks(), "Remarks", 600);
         FollowUpRecord activity = new FollowUpRecord();
         activity.setCaseNo(parent.getCaseNo());
@@ -102,7 +104,7 @@ public class FollowUpService {
         activity.setAttemptDate(request.attemptDate());
         activity.setMethod(request.method());
         activity.setContact(request.contact());
-        activity.setFinding(request.finding());
+        activity.setFinding(finding);
         activity.setNextDate(request.nextDate());
         activity.setStaff(CaseValidation.required(request.staff(), "Staff name", 120));
         activity.setRemarks(request.remarks());
