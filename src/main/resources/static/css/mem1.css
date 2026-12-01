@@ -1127,3 +1127,398 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* MODULE HEADER */
+.body-header {
+    position: sticky;
+    top: var(--page-pad-y);
+    z-index: 1000;
+    background-color: #7bb9a8;
+}
+
+/* hide content scrolling above the header */
+.body-header::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--page-pad-y));
+    left: 0px;
+    right: 0px;
+    height: var(--page-pad-y);
+    background-color: #eff7f4;
+    pointer-events: none;
+}
+
+.body-header-container {
+    background-color: transparent;
+}
+
+.mem1-title {
+    color: #183e40;
+}
+
+.mem1-logo {
+    filter: brightness(0) saturate(100%) invert(19%)
+        sepia(24%) saturate(1100%) hue-rotate(135deg)
+        brightness(94%) contrast(92%);
+}
+
+/* INFORMATION CARDS */
+.info-value {
+    color: #183e40;
+}
+
+.info-label {
+    color: #687f76;
+}
+
+.info-card {
+    border-color: #dce9e3;
+}
+
+/* TABLE AND MAP CONTAINERS */
+.table-container,
+.map-container,
+.distribution-card,
+.report-container {
+    border-color: #dce9e3;
+}
+
+.table-title,
+.map-title,
+.distribution-title {
+    color: #183e40;
+}
+
+/* TABLE OF RECORDS DESIGNS */
+.table-search-container {
+    background-color: #f0f7f4;
+    border-color: #dce9e3;
+    color: #687f76;
+}
+
+.table-search-container input {
+    color: #183e40;
+}
+
+.table-search-container:focus-within {
+    border-color: #7bb9a8;
+}
+
+.table-controls {
+    color: #183e40;
+}
+
+.table-controls select,
+.sort-order-button {
+    background-color: #f0f7f4;
+    border-color: #dce9e3;
+    color: #183e40;
+}
+
+.table-controls select:focus {
+    border-color: #7bb9a8;
+    outline: none;
+}
+
+.sort-order-button:hover {
+    background-color: #e2efe9;
+}
+
+.add-patient-button {
+    background-color: #42796b;
+    color: #ffffff;
+}
+
+.add-patient-button:hover {
+    background-color: #356457;
+}
+
+/* PATIENT TABLE FILTERS */
+.patient-filter-container {
+    border-color: #dce9e3;
+}
+
+.patient-filter-label {
+    color: #183e40;
+}
+
+.patient-filter-container select {
+    background-color: #f0f7f4;
+    border-color: #dce9e3;
+    color: #183e40;
+}
+
+.patient-filter-container select:hover {
+    background-color: #e2efe9;
+}
+
+.patient-filter-container select:focus {
+    border-color: #7bb9a8;
+}
+
+.patient-filter-container select.active-filter {
+    background-color: #ddefe8;
+    border-color: #7bb9a8;
+}
+
+.reset-patient-filters {
+    color: #687f76;
+}
+
+.reset-patient-filters:hover {
+    background-color: #e2efe9;
+    color: #183e40;
+}
+
+/* TABLE PROPER + SCROLL BAR */
+.patient-table {
+    color: #183e40;
+}
+
+.patient-table thead th {
+    background-color: #42796b;
+    color: #ffffff;
+}
+
+.patient-table tbody tr:nth-child(odd) {
+    --row-background: #ffffff;
+}
+
+.patient-table tbody tr:nth-child(even) {
+    --row-background: #f0f7f4;
+}
+
+.patient-table tbody tr:hover {
+    --row-background: #ddefe8;
+}
+
+.patient-table tbody tr.selected {
+    --row-background: #cce5da;
+}
+
+.patient-table th:first-child,
+.patient-table td:first-child,
+.patient-table th:last-child,
+.patient-table td:last-child {
+    border-color: #dce9e3;
+}
+
+.patient-table thead th:first-child,
+.patient-table thead th:last-child {
+    border-color: #589582;
+}
+
+.patient-table input[type = "checkbox"] {
+    accent-color: #42796b;
+}
+
+/* view, edit, and delete buttons */
+.patient-action-button {
+    color: #183e40;
+}
+
+.patient-action-button:hover {
+    background-color: #ddefe8;
+}
+
+.patient-action-button.view {
+    color: #42796b;
+}
+
+.patient-action-button.view:hover {
+    background-color: #ddefe8;
+}
+
+.patient-action-button.view img {
+    filter: brightness(0) saturate(100%) invert(41%)
+        sepia(19%) saturate(831%) hue-rotate(115deg)
+        brightness(95%) contrast(87%);
+}
+
+.patient-action-button.edit {
+    color: #bd8b35;
+}
+
+.patient-action-button.edit:hover {
+    background-color: #fef3c7;
+}
+
+.patient-action-button.delete {
+    color: #ce526c;
+}
+
+.patient-action-button.delete:hover {
+    background-color: #fce4e9;
+    color: #ce526c;
+}
+
+.patient-table tbody td.empty-table-message {
+    color: #687f76;
+}
+
+/* custom scrollbars (webkit browsers) */
+.table-scroll-container::-webkit-scrollbar-track {
+    background-color: #edf5f1;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background-color: #a3c7b9;
+    border-color: #edf5f1;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background-color: #589582;
+}
+
+.table-footer {
+    color: #687f76;
+}
+
+/* MAP CONTAINER */
+#map {
+    isolation: isolate;
+}
+
+#map .leaflet-tooltip {
+    background-color: #42796b;
+    color: #ffffff;
+}
+
+/* color the tooltip arrows */
+#map .leaflet-tooltip-top::before {
+    border-top-color: #42796b;
+}
+
+#map .leaflet-tooltip-bottom::before {
+    border-bottom-color: #42796b;
+}
+
+#map .leaflet-tooltip-left::before {
+    border-left-color: #42796b;
+}
+
+#map .leaflet-tooltip-right::before {
+    border-right-color: #42796b;
+}
+
+/* MAP LEGEND */
+.map-legend {
+    border-color: #dce9e3;
+}
+
+.map-legend-title {
+    color: #183e40;
+}
+
+.map-legend-item span,
+.map-legend-description {
+    color: #687f76;
+}
+
+/* DISTRIBUTION CHARTS */
+.distribution-icon {
+    background-color: #ddefe8;
+    color: #42796b;
+}
+
+.distribution-title,
+.distribution-name,
+.distribution-value {
+    color: #183e40;
+}
+
+.distribution-description,
+.distribution-percentage,
+.distribution-column-header {
+    color: #687f76;
+}
+
+.distribution-column-header {
+    border-color: #dce9e3;
+}
+
+.distribution-track {
+    background-color: #e3efe9;
+}
+
+.distribution-bar {
+    background-color: #589582;
+}
+
+.distribution-row:hover .distribution-bar {
+    background-color: #42796b;
+}
+
+.distribution-content::-webkit-scrollbar-thumb {
+    background-color: #a3c7b9;
+}
+
+.distribution-content::-webkit-scrollbar-thumb:hover {
+    background-color: #589582;
+}
+
+/* CASES BY RECORDED RESIDENCE REPORT */
+.report-filter label {
+    color: #183e40;
+}
+
+.report-filter input,
+.report-filter select {
+    background-color: #f0f7f4;
+    border-color: #dce9e3;
+    color: #183e40;
+}
+
+.report-filter input:focus,
+.report-filter select:focus {
+    border-color: #7bb9a8;
+}
+
+.generate-report-button {
+    background-color: #42796b;
+    color: #ffffff;
+}
+
+.generate-report-button:hover {
+    background-color: #356457;
+}
+
+.report-toolbar {
+    border-color: #dce9e3;
+}
+
+.reset-report-button {
+    border-color: #dce9e3;
+    color: #687f76;
+}
+
+.reset-report-button:hover {
+    background-color: #e2efe9;
+    color: #183e40;
+}
+
+.report-table {
+    color: #183e40;
+}
+
+.report-table thead th {
+    background-color: #42796b;
+    color: #ffffff;
+}
+
+.report-table tbody tr:nth-child(odd) td {
+    background-color: #ffffff;
+}
+
+.report-table tbody tr:nth-child(even) td {
+    background-color: #f0f7f4;
+}
+
+.report-table tbody tr:hover td {
+    background-color: #ddefe8;
+}
+
+.report-table tbody td.report-empty-message {
+    color: #687f76;
+    background-color: #ffffff;
+}
