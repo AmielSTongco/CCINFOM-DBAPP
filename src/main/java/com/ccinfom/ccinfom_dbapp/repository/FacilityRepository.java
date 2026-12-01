@@ -21,9 +21,7 @@ public class FacilityRepository {
         this.jdbc = jdbc;
     }
 
-    /* ---------- row mappers ---------- */
-
-    // General + locality
+    //general inputs + location details
     private RowMapper<Facility> facilityRowMapper() {
         return (rs, rowNum) -> {
             Facility f = new Facility();
@@ -44,7 +42,7 @@ public class FacilityRepository {
         };
     }
 
-    // General + locality + type-specific
+    //general inputs + location details + specialized deets
     private RowMapper<Facility> facilityDetailRowMapper() {
         RowMapper<Facility> base = facilityRowMapper();
         return (rs, rowNum) -> {
@@ -59,8 +57,7 @@ public class FacilityRepository {
         };
     }
 
-    /* ---------- queries ---------- */
-
+    //SQL QUERIES
     public List<Facility> getAllFacilities(String facType, String owner, String locality, String facStat) {
         return jdbc.query("""
             SELECT      F.fac_no,
@@ -108,13 +105,18 @@ public class FacilityRepository {
                     HC.rhu_no,
                     LB.lab_lic,
                     LB.biosafe
-            FROM    facilities F
-                    LEFT JOIN locations L       ON F.location_id = L.location_id
-                    LEFT JOIN barangays B       ON L.brgy_code = B.brgy_code
-                    LEFT JOIN cities C          ON B.city_code = C.city_code
-                    LEFT JOIN hospitals H       ON H.hosp_no = F.fac_no
-                    LEFT JOIN healthcenters HC  ON HC.hc_no = F.fac_no
-                    LEFT JOIN laboratories LB   ON LB.lab_no = F.fac_no
+                    FROM    facilities F        LEFT JOIN locations L
+                                                ON F.location_id = L.location_id
+                                                LEFT JOIN barangays B
+                                                ON L.brgy_code = B.brgy_code
+                                                LEFT JOIN cities C
+                                                ON B.city_code = C.city_code
+                                                LEFT JOIN hospitals H
+                                                ON H.hosp_no = F.fac_no
+                                                LEFT JOIN healthcenters HC
+                                                ON HC.hc_no = F.fac_no
+                                                LEFT JOIN laboratories LB
+                                                ON LB.lab_no = F.fac_no
             WHERE   F.fac_no = ?
             """, facilityDetailRowMapper(), facNo);
 
@@ -143,9 +145,10 @@ public class FacilityRepository {
                         L.address AS Address,
                         B.brgy_name AS Barangay,
                         C.city_name AS Locality
-            FROM        locations L
-                        JOIN barangays B ON B.brgy_code = L.brgy_code
-                        JOIN cities C ON C.city_code = B.city_code
+            FROM        locations L     JOIN barangays B
+                                        ON B.brgy_code = L.brgy_code
+                                        JOIN cities C
+                                        ON C.city_code = B.city_code
             ORDER BY    C.city_name, B.brgy_name, L.address, L.location_id
             """);
     }
@@ -239,7 +242,8 @@ public class FacilityRepository {
     }
 
     private void saveTypeDetails(Facility f) {
-        switch (f.getFacType()) {
+        switch(f.getFacType())
+        {
             case "Hospital" -> jdbc.update("""
                 INSERT INTO hospitals (hosp_no, bed_count, emerg_svc)
                 VALUES (?, ?, ?)
@@ -250,6 +254,7 @@ public class FacilityRepository {
                 f.getFacNo(),
                 toNullableLong(f.getBedCount()),
                 f.getEmergSvc());
+
             case "HealthCenter" -> jdbc.update("""
                 INSERT INTO healthcenters (hc_no, catch_pop, rhu_no)
                 VALUES (?, ?, ?)
@@ -260,6 +265,7 @@ public class FacilityRepository {
                 f.getFacNo(),
                 toNullableLong(f.getCatchPop()),
                 f.getRhuNo());
+
             case "Laboratory" -> jdbc.update("""
                 INSERT INTO laboratories (lab_no, lab_lic, biosafe)
                 VALUES (?, ?, ?)
@@ -270,6 +276,7 @@ public class FacilityRepository {
                 f.getFacNo(),
                 f.getLabLic(),
                 f.getBiosafe());
+
             default -> throw new IllegalArgumentException("Invalid facility type.");
         }
     }
@@ -327,13 +334,12 @@ public class FacilityRepository {
             SELECT      c.city_code,
                         c.city_name,
                         COUNT(f.fac_no) AS FacilityCount
-            FROM        facilities f
-            JOIN        locations l
-                        ON f.location_id = l.location_id
-            JOIN        barangays b
-                        ON l.brgy_code = b.brgy_code
-            JOIN        cities c
-                        ON c.city_code = b.city_code
+            FROM        facilities f    JOIN    locations l
+                                        ON      f.location_id = l.location_id
+                                        JOIN    barangays b
+                                        ON      l.brgy_code = b.brgy_code
+                                        JOIN    cities c
+                                        ON      c.city_code = b.city_code
             GROUP BY    c.city_code, c.city_name
             """);
     }
