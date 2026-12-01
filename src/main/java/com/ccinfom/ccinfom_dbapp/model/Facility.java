@@ -39,78 +39,64 @@ public class Facility {
     @Column(name = "fac_stat", nullable = false)
     private String facStat = "Active";
 
-    public Facility() {
-    }
+     // location (joined from cities)
+    private String locality;
 
-    public String getFacNo() {
-        return facNo;
-    }
+    // type-specific (joined from the type tables, null when not applicable)
+    private String bedCount;     // Hospital
+    private String emergSvc;     // Hospital
+    private String catchPop;     // HealthCenter
+    private String rhuNo;        // HealthCenter
+    private String labLic;       // Laboratory
+    private String biosafe;      // Laboratory
 
-    public void setFacNo(String facNo) {
-        this.facNo = facNo;
-    }
+    public Facility() {}
 
-    public String getFacName() {
-        return facName;
-    }
+    public String getFacNo() { return facNo; }
+    public void setFacNo(String facNo) { this.facNo = facNo; }
 
-    public void setFacName(String facName) {
-        this.facName = facName;
-    }
+    public String getFacName() { return facName; }
+    public void setFacName(String facName) { this.facName = facName; }
 
-    public String getFacType() {
-        return facType;
-    }
+    public String getFacType() { return facType; }
+    public void setFacType(String facType) { this.facType = facType; }
 
-    public void setFacType(String facType) {
-        this.facType = facType;
-    }
+    public String getOwner() { return owner; }
+    public void setOwner(String owner) { this.owner = owner; }
 
-    public String getOwner() {
-        return owner;
-    }
+    public int getLocationId() { return locationId; }
+    public void setLocationId(int locationId) { this.locationId = locationId; }
 
-    public void setOwner(String owner) {
-        this.owner = owner;
-    }
+    public String getContact() { return contact; }
+    public void setContact(String contact) { this.contact = contact; }
 
-    public int getLocationId() {
-        return locationId;
-    }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
 
-    public void setLocationId(int locationId) {
-        this.locationId = locationId;
-    }
+    public LocalDate getRegDate() { return regDate; }
+    public void setRegDate(LocalDate regDate) { this.regDate = regDate; }
 
-    public String getContact() {
-        return contact;
-    }
+    public String getFacStat() { return facStat; }
+    public void setFacStat(String facStat) { this.facStat = facStat; }
 
-    public void setContact(String contact) {
-        this.contact = contact;
-    }
+    public String getLocality() { return locality; }
+    public void setLocality(String locality) { this.locality = locality; }
 
-    public String getPhone() {
-        return phone;
-    }
+    public String getBedCount() { return bedCount; }
+    public void setBedCount(String bedCount) { this.bedCount = bedCount; }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
+    public String getEmergSvc() { return emergSvc; }
+    public void setEmergSvc(String emergSvc) { this.emergSvc = emergSvc; }
 
-    public LocalDate getRegDate() {
-        return regDate;
-    }
+    public String getCatchPop() { return catchPop; }
+    public void setCatchPop(String catchPop) { this.catchPop = catchPop; }
 
-    public void setRegDate(LocalDate regDate) {
-        this.regDate = regDate;
-    }
+    public String getRhuNo() { return rhuNo; }
+    public void setRhuNo(String rhuNo) { this.rhuNo = rhuNo; }
 
-    public String getFacStat() {
-        return facStat;
-    }
+    public String getLabLic() { return labLic; }
+    public void setLabLic(String labLic) { this.labLic = labLic; }
 
-    public void setFacStat(String facStat) {
-        this.facStat = facStat;
-    }
+    public String getBiosafe() { return biosafe; }
+    public void setBiosafe(String biosafe) { this.biosafe = biosafe; }
 }

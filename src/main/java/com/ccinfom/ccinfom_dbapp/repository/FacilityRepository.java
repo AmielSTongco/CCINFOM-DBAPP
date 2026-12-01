@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 import com.ccinfom.ccinfom_dbapp.model.Facility;
 
 @Repository
-public class FacilityRepository{
+public class FacilityRepository {
 
     private final JdbcTemplate jdbc;
 
@@ -19,6 +19,9 @@ public class FacilityRepository{
         this.jdbc = jdbc;
     }
 
+    /* ---------- row mappers ---------- */
+
+    // General + locality
     private RowMapper<Facility> facilityRowMapper() {
         return (rs, rowNum) -> {
             Facility f = new Facility();
@@ -32,9 +35,27 @@ public class FacilityRepository{
             Date regDate = rs.getDate("reg_date");
             f.setRegDate(regDate != null ? regDate.toLocalDate() : null);
             f.setFacStat(rs.getString("fac_stat"));
+            f.setLocality(rs.getString("locality"));
             return f;
         };
     }
+
+    // General + locality + type-specific
+    private RowMapper<Facility> facilityDetailRowMapper() {
+        RowMapper<Facility> base = facilityRowMapper();
+        return (rs, rowNum) -> {
+            Facility f = base.mapRow(rs, rowNum);
+            f.setBedCount(rs.getString("bed_count"));
+            f.setEmergSvc(rs.getString("emerg_svc"));
+            f.setCatchPop(rs.getString("catch_pop"));
+            f.setRhuNo(rs.getString("rhu_no"));
+            f.setLabLic(rs.getString("lab_lic"));
+            f.setBiosafe(rs.getString("biosafe"));
+            return f;
+        };
+    }
+
+    /* ---------- queries ---------- */
 
     public List<Facility> getAllFacilities(String facType, String owner, String locality, String facStat) {
         return jdbc.query("""
@@ -46,58 +67,50 @@ public class FacilityRepository{
                         F.contact,
                         F.phone,
                         F.reg_date,
-                        F.fac_stat
+                        F.fac_stat,
+                        C.city_name AS locality
             FROM        facilities F
-                        JOIN locations L ON F.location_id = L.location_id
-                        JOIN barangays B ON L.brgy_code = B.brgy_code
-                        JOIN cities C ON B.city_code = C.city_code
+                        LEFT JOIN locations L ON F.location_id = L.location_id
+                        LEFT JOIN barangays B ON L.brgy_code = B.brgy_code
+                        LEFT JOIN cities C    ON B.city_code = C.city_code
             WHERE       (? IS NULL OR F.fac_type = ?)
             AND         (? IS NULL OR F.owner = ?)
             AND         (? IS NULL OR C.city_name = ? OR C.city_code = ?)
             AND         (? IS NULL OR F.fac_stat = ?)
-            ORDER BY    F.fac_name
-            """, facilityRowMapper(), facType, facType, owner, owner, locality, locality, locality, facStat, facStat);
+            ORDER BY    F.fac_name, F.fac_no
+            """, facilityRowMapper(),
+            facType, facType, owner, owner, locality, locality, locality, facStat, facStat);
     }
 
     public Facility getFacilityByNo(String facNo) {
         List<Facility> results = jdbc.query("""
-            SELECT      F.fac_no,
-                        F.fac_name,
-                        F.fac_type,
-                        F.owner,
-                        F.location_id,
-                        F.contact,
-                        F.phone,
-                        F.reg_date,
-                        F.fac_stat
-            FROM        facilities F
-            WHERE       F.fac_no = ?
-            """, facilityRowMapper(), facNo);
+            SELECT     F.fac_no,
+                    F.fac_name,
+                    F.fac_type,
+                    F.owner,
+                    F.location_id,
+                    F.contact,
+                    F.phone,
+                    F.reg_date,
+                    F.fac_stat,
+                    C.city_name AS locality,
+                    H.bed_count,
+                    H.emerg_svc,
+                    HC.catch_pop,
+                    HC.rhu_no,
+                    LB.lab_lic,
+                    LB.biosafe
+            FROM    facilities F
+                    LEFT JOIN locations L       ON F.location_id = L.location_id
+                    LEFT JOIN barangays B       ON L.brgy_code = B.brgy_code
+                    LEFT JOIN cities C          ON B.city_code = C.city_code
+                    LEFT JOIN hospitals H       ON H.hosp_no = F.fac_no
+                    LEFT JOIN healthcenters HC  ON HC.hc_no = F.fac_no
+                    LEFT JOIN laboratories LB   ON LB.lab_no = F.fac_no
+            WHERE   F.fac_no = ?
+            """, facilityDetailRowMapper(), facNo);
 
         return results.isEmpty() ? null : results.get(0);
-    }
-
-    public List<Map<String, Object>> getFacilitySummaryByType() {
-        return jdbc.queryForList("""
-            SELECT      F.fac_type,
-                        COUNT(F.fac_no) AS TotalFacilities,
-                        SUM(CASE WHEN F.fac_stat = 'Active' THEN 1 ELSE 0 END) AS ActiveCount,
-                        SUM(CASE WHEN F.fac_stat = 'Suspended' THEN 1 ELSE 0 END) AS SuspendedCount,
-                        SUM(CASE WHEN F.fac_stat = 'Closed' THEN 1 ELSE 0 END) AS ClosedCount
-            FROM        facilities F
-            GROUP BY    F.fac_type
-            ORDER BY    F.fac_type
-            """);
-    }
-
-    public List<Map<String, Object>> getFacilityStatusCounts() {
-        return jdbc.queryForList("""
-            SELECT      F.fac_stat,
-                        COUNT(F.fac_no) AS FacilityCount
-            FROM        facilities F
-            GROUP BY    F.fac_stat
-            ORDER BY    FacilityCount DESC
-            """);
     }
 
     public Facility save(Facility f) {
@@ -126,5 +139,28 @@ public class FacilityRepository{
             f.getFacStat());
 
         return getFacilityByNo(f.getFacNo());
+    }
+
+    public List<Map<String, Object>> getFacilitySummaryByType() {
+        return jdbc.queryForList("""
+            SELECT      F.fac_type,
+                        COUNT(F.fac_no) AS TotalFacilities,
+                        SUM(CASE WHEN F.fac_stat = 'Active' THEN 1 ELSE 0 END) AS ActiveCount,
+                        SUM(CASE WHEN F.fac_stat = 'Suspended' THEN 1 ELSE 0 END) AS SuspendedCount,
+                        SUM(CASE WHEN F.fac_stat = 'Closed' THEN 1 ELSE 0 END) AS ClosedCount
+            FROM        facilities F
+            GROUP BY    F.fac_type
+            ORDER BY    F.fac_type
+            """);
+    }
+
+    public List<Map<String, Object>> getFacilityStatusCounts() {
+        return jdbc.queryForList("""
+            SELECT      F.fac_stat,
+                        COUNT(F.fac_no) AS FacilityCount
+            FROM        facilities F
+            GROUP BY    F.fac_stat
+            ORDER BY    FacilityCount DESC
+            """);
     }
 }

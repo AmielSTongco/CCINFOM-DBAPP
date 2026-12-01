@@ -1,220 +1,54 @@
 (function () {
     const API_BASE = "/api/facility";
 
-    window.facilitiesMapState = window.facilitiesMapState || {
-        map: null,
-        ncrLayer: null,
-        cityStats: {}
-    };
-    const facilitiesMapState = window.facilitiesMapState;
-
-    function normalizeNcrCityName(rawName) {
-        return String(rawName ?? "")
-            .trim()
-            .replace(/^City of /i, "")
-            .replace(/ City$/i, "")
-            .replace(/^Municipality of /i, "")
-            .replace(/^Quezon$/i, "Quezon City")
-            .trim();
-    }
-
-    function getFacilityMapColor(count) {
-        if (count > 400) return "#800026";
-        if (count > 300) return "#BD0026";
-        if (count > 200) return "#E31A1C";
-        if (count > 100) return "#FC4E2A";
-        if (count > 50)  return "#FD8D3C";
-        if (count > 0)   return "#FEB24C";
-        return "#FFEDA0";
-    }
-
-    function aggregateCityCaseRows(cityRows) {
-        const totals = {};
-
-        for (const row of cityRows) {
-            const city = normalizeNcrCityName(row.cityName ?? row.locality);
-            if (!city) continue;
-
-            if (!totals[city]) {
-                totals[city] = { cases: 0, facilities: 0 };
-            }
-            const caseCount = Number(row.caseCount ?? row.reportedCases ?? row.cases) || 0;
-            const facCount = Number(row.facilities) || 0;
-            totals[city].cases += caseCount;
-            totals[city].facilities += facCount;
+    // Panel layout: each section lists [label, key] pairs
+    const PANEL_SECTIONS = [
+        {
+            title: "General information",
+            fields: [
+                ["Reference", "facNo"],
+                ["Name", "facName"],
+                ["Facility type", "facType"],
+                ["Ownership", "owner"]
+            ]
+        },
+        {
+            title: "Location information",
+            fields: [
+                ["Municipality / City", "locality"],
+                ["Location ID", "locationId"]
+            ]
+        },
+        {
+            title: "Contact information",
+            fields: [
+                ["Contact person", "contact"],
+                ["Phone", "phone"]
+            ]
+        },
+        {
+            title: "Registration information",
+            fields: [
+                ["Registration date", "regDate", "date"]
+            ]
         }
+    ];
 
-        return totals;
-    }
-
-    function formatCityTooltip(city, stats) {
-        const caseLabel = stats.cases === 1 ? "case" : "cases";
-        if (stats.facilities > 0) {
-            const facLabel = stats.facilities === 1 ? "facility" : "facilities";
-            return `${city}: ${stats.cases.toLocaleString()} ${caseLabel} (${stats.facilities.toLocaleString()} ${facLabel})`;
-        }
-        return `${city}: ${stats.cases.toLocaleString()} ${caseLabel}`;
-    }
-
-    function updateMem2Map(cityRows) {
-        facilitiesMapState.cityStats = aggregateCityCaseRows(cityRows);
-
-        const ncrLayer = facilitiesMapState.ncrLayer;
-        if (!ncrLayer) return;
-
-        ncrLayer.eachLayer(layer => {
-            const city = normalizeNcrCityName(layer.feature?.properties?.adm3_en);
-            const stats = facilitiesMapState.cityStats[city] ?? { cases: 0, facilities: 0 };
-
-            layer.setStyle({
-                fillColor: getFacilityMapColor(stats.cases),
-                fillOpacity: 1,
-                color: "#ffffff",
-                weight: 1.5
-            });
-
-            layer.setTooltipContent(formatCityTooltip(city, stats));
-        });
-    }
-
-    function initMem2Map(initialCityRows = []) {
-        const mapElement = document.getElementById("map");
-
-        if (!mapElement) {
-            return;
-        }
-
-        if (facilitiesMapState.map) {
-            updateMem2Map(initialCityRows);
-            return;
-        }
-
-        const map = L.map(mapElement, {
-            zoomControl: false,
-            dragging: false,
-            scrollWheelZoom: false,
-            doubleClickZoom: false,
-            touchZoom: false,
-            boxZoom: false,
-            keyboard: false,
-            tapHold: false,
-            zoomSnap: 0.1
-        });
-
-        facilitiesMapState.map = map;
-        facilitiesMapState.cityStats = aggregateCityCaseRows(initialCityRows);
-
-        mapElement.removeAttribute("tabindex");
-        mapElement.addEventListener("mousedown", event => event.preventDefault());
-        mapElement.addEventListener("contextmenu", event => event.preventDefault());
-
-        function getCityNameFromFeature(feature) {
-            return normalizeNcrCityName(feature.properties?.adm3_en);
-        }
-
-        fetch("ncr.geojson")
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Failed to load NCR GeoJSON.");
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (!mapElement.isConnected) {
-                    map.remove();
-                    facilitiesMapState.map = null;
-                    return;
-                }
-
-                const ncrLayer = L.geoJSON(data, {
-                    style: function (feature) {
-                        const city = getCityNameFromFeature(feature);
-                        const count = facilitiesMapState.cityStats[city]?.cases ?? 0;
-
-                        return {
-                            fillColor: getFacilityMapColor(count),
-                            fillOpacity: 1,
-                            color: "#ffffff",
-                            weight: 1.5
-                        };
-                    },
-                    onEachFeature: function (feature, layer) {
-                        const city = getCityNameFromFeature(feature);
-                        const stats = facilitiesMapState.cityStats[city] ?? { cases: 0, facilities: 0 };
-
-                        layer.bindTooltip(formatCityTooltip(city, stats), {
-                            sticky: true,
-                            direction: "top",
-                            opacity: 1,
-                            interactive: false
-                        });
-
-                        layer.on({
-                            mouseover: function () {
-                                layer.setStyle({
-                                    fillOpacity: 0.75,
-                                    color: "#ffffff",
-                                    weight: 2
-                                });
-                                layer.bringToFront();
-                            },
-                            mouseout: function () {
-                                ncrLayer.resetStyle(layer);
-                            }
-                        });
-
-                        layer.off("click");
-                        layer.on("add", function () {
-                            const element = layer.getElement();
-                            if (element) {
-                                element.removeAttribute("tabindex");
-                                element.setAttribute("focusable", "false");
-                            }
-                        });
-                    }
-                }).addTo(map);
-
-                facilitiesMapState.ncrLayer = ncrLayer;
-
-                function fitMap() {
-                    if (!mapElement.isConnected) {
-                        return;
-                    }
-
-                    map.invalidateSize({ animate: false, pan: false });
-
-                    const bounds = ncrLayer.getBounds();
-                    const size = map.getSize();
-
-                    if (bounds.isValid() && size.x > 40 && size.y > 40) {
-                        map.fitBounds(bounds, { padding: [20, 20], animate: false });
-                    }
-                }
-
-                requestAnimationFrame(fitMap);
-
-                const resizeObserver = new ResizeObserver(() => {
-                    if (!mapElement.isConnected) {
-                        resizeObserver.disconnect();
-                        map.remove();
-                        facilitiesMapState.map = null;
-                        facilitiesMapState.ncrLayer = null;
-                        return;
-                    }
-                    fitMap();
-                });
-
-                resizeObserver.observe(mapElement);
-            })
-            .catch(error => {
-                console.error("Failed to initialize NCR map:", error);
-            });
-    }
-
-    function setTextIfExists(id, value) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = value;
-    }
+    // Anything the API returns beyond these keys is shown under "Type-specific information"
+    const TYPE_SPECIFIC = {
+        Hospital: [
+            ["Bed count", "bedCount", "number"],
+            ["Emergency services", "emergSvc", "yesno"]
+        ],
+        HealthCenter: [
+            ["Catchment population", "catchPop", "number"],
+            ["RHU number", "rhuNo"]
+        ],
+        Laboratory: [
+            ["Laboratory license", "labLic"],
+            ["Biosafety level", "biosafe"]
+        ]
+    };  
 
     async function apiGet(path, params = {}) {
         const url = new URL(`${API_BASE}${path}`, window.location.origin);
@@ -226,74 +60,79 @@
 
         const response = await fetch(url.toString());
         if (!response.ok) {
-            let message = `Request failed (${response.status})`;
-            try {
-                const errBody = await response.json();
-                if (errBody && errBody.message) {
-                    message = errBody.message;
-                }
-            } catch (_) {
-                // ignore non-JSON error body
-            }
-            alert(message);
-            throw new Error(message);
+            throw new Error(`Request failed (${response.status})`);
         }
-
         return response.json();
     }
 
-    function renderFacilityKpis(kpiData) {
-        const totalFacilities = Number(kpiData.totalFacilities) || 0;
-        const activeFacilities = Number(kpiData.activeFacilities) || 0;
-        const closedFacilities = Number(kpiData.closedFacilities) || 0;
-        const localitiesRepresented = Number(kpiData.localitiesRepresented) || 0;
-        const totalReportedCases = Number(kpiData.totalReportedCases) || 0;
-        const topFacilityName = kpiData.mostActiveFacility || "—";
-        const topFacilityCases = Number(kpiData.mostActiveFacilityCases) || 0;
-
-        setTextIfExists("kpi-total-facilities", totalFacilities.toLocaleString());
-        setTextIfExists("kpi-active-facilities", activeFacilities.toLocaleString());
-        setTextIfExists("kpi-closed-facilities", closedFacilities.toLocaleString());
-        setTextIfExists("kpi-localities-count", localitiesRepresented.toLocaleString());
-        setTextIfExists("kpi-reported-cases", totalReportedCases.toLocaleString());
-
-        const topEl = document.getElementById("kpi-top-facility");
-        if (topEl) {
-            topEl.textContent = topFacilityCases > 0 ? topFacilityName : "—";
-            topEl.title = topFacilityCases > 0
-                ? `${topFacilityName} (${topFacilityCases.toLocaleString()} cases)`
-                : "No reported cases";
-        }
+    function isBlank(v) {
+        return v === null || v === undefined || v === "";
     }
 
-    function initFacilityActivity() {
+    function formatDate(v) {
+        if (isBlank(v)) return "";
+        // Jackson sends LocalDate as "YYYY-MM-DD", or [y, m, d] if timestamps are enabled
+        let y, m, d;
+        if (Array.isArray(v)) {
+            [y, m, d] = v;
+        } else {
+            [y, m, d] = String(v).slice(0, 10).split("-").map(Number);
+        }
+        if (!y || !m || !d) return String(v);
+        return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+            year: "numeric", month: "long", day: "numeric"
+        });
+    }
+
+    function formatTypeValue(value, kind) {
+        if (isBlank(value)) return "";
+        if (kind === "number" && !isNaN(Number(value))) {
+            return Number(value).toLocaleString();
+        }
+        if (kind === "yesno") {
+            const v = String(value).trim().toLowerCase();
+            if (["1", "true", "y", "yes"].includes(v)) return "Yes";
+            if (["0", "false", "n", "no"].includes(v)) return "No";
+        }
+        return value;
+    }
+
+    function init() {
         const els = {
-            from: document.getElementById("date-from"),
-            to: document.getElementById("date-to"),
+            search: document.getElementById("facility-search"),
             type: document.getElementById("filter-type"),
             ownership: document.getElementById("filter-ownership"),
             locality: document.getElementById("filter-locality"),
-            disease: document.getElementById("filter-disease"),
-            search: document.getElementById("facility-search"),
+            status: document.getElementById("filter-status"),
             apply: document.getElementById("apply-btn"),
             reset: document.getElementById("reset-btn"),
             error: document.getElementById("filter-error"),
             body: document.getElementById("facility-body"),
             empty: document.getElementById("facility-empty"),
             count: document.getElementById("facility-count"),
-            localityBody: document.getElementById("locality-report-body"),
-            localityEmpty: document.getElementById("locality-report-empty")
+            layout: document.getElementById("facility-layout"),
+            panel: document.getElementById("facility-panel"),
+            panelRef: document.getElementById("panel-ref"),
+            panelTitle: document.getElementById("facility-panel-title"),
+            panelBody: document.getElementById("panel-body"),
+            panelClose: document.getElementById("panel-close")
         };
 
-        if (!els.body) return Promise.resolve([]);
+        if (!els.body) return;
 
-        const defaults = {
-            from: els.from ? els.from.value : "",
-            to: els.to ? els.to.value : ""
-        };
+        let selectedFacNo = null;
+        let lastClickedRow = null;
+
+        /* ---------- helpers ---------- */
+
+        function showError(msg) {
+            if (!els.error) return;
+            els.error.textContent = msg;
+            els.error.hidden = !msg;
+        }
 
         function fillSelect(select, values) {
-            if (!select || !Array.isArray(values)) return;
+            if (!select) return;
             [...new Set(values.filter(Boolean))].sort().forEach(v => {
                 const opt = document.createElement("option");
                 opt.value = v;
@@ -302,192 +141,293 @@
             });
         }
 
-        function showError(msg) {
-            if (!els.error) return;
-            els.error.textContent = msg;
-            els.error.hidden = false;
+        function hasActiveFilters() {
+            return Boolean(
+                (els.search && els.search.value.trim()) ||
+                (els.type && els.type.value) ||
+                (els.ownership && els.ownership.value) ||
+                (els.locality && els.locality.value) ||
+                (els.status && els.status.value)
+            );
         }
 
-        function currentParams() {
-            return {
-                dateFrom: els.from ? els.from.value : "",
-                dateTo: els.to ? els.to.value : "",
-                type: els.type ? els.type.value : "",
-                ownership: els.ownership ? els.ownership.value : "",
-                locality: els.locality ? els.locality.value : "",
-                disease: els.disease ? els.disease.value : "",
-                search: els.search ? els.search.value.trim() : ""
+        function showEmptyMessage(show, message) {
+            if (!els.empty) return;
+            els.empty.textContent = message || "";
+            els.empty.hidden = !show;
+        }
+
+        /* ---------- kpi ---------- */
+        function renderKpis(rows) {
+            const set = (id, value) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = value;
             };
+
+            const total = rows.length;
+            const active = rows.filter(f => f.facStat === "Active").length;
+            const closed = rows.filter(f => f.facStat === "Closed").length;
+            const localities = new Set(rows.map(f => f.locality).filter(Boolean)).size;
+
+            set("kpi-total-facilities", total.toLocaleString());
+            set("kpi-active-facilities", active.toLocaleString());
+            set("kpi-closed-facilities", closed.toLocaleString());
+            set("kpi-localities-count", localities.toLocaleString());
+            // Total reported cases and most active facility need case data (see below)
         }
 
-        function renderActivityTable(rows) {
-            els.body.innerHTML = "";
-            if (els.empty) {
-                els.empty.hidden = rows.length > 0;
+        /* ---------- detail panel ---------- */
+
+        function buildSection(title, contentNode) {
+            const section = document.createElement("section");
+            section.className = "panel-section";
+            const h = document.createElement("h4");
+            h.textContent = title;
+            section.append(h, contentNode);
+            return section;
+        }
+
+        function buildDl(pairs) {
+            const dl = document.createElement("dl");
+            pairs.forEach(([label, value]) => {
+                const dt = document.createElement("dt");
+                dt.textContent = label;
+                const dd = document.createElement("dd");
+                dd.textContent = isBlank(value) ? "—" : value;
+                dl.append(dt, dd);
+            });
+            return dl;
+        }
+
+        function renderPanel(f) {
+            els.panelRef.textContent = f.facNo ? `Facility ${f.facNo}` : "Facility";
+            els.panelTitle.textContent = f.facName || "Facility details";
+            els.panelBody.innerHTML = "";
+
+            // General, location, contact, registration
+            PANEL_SECTIONS.forEach(({ title, fields }) => {
+                const pairs = fields.map(([label, key, kind]) => [
+                    label,
+                    kind === "date" ? formatDate(f[key]) : f[key]
+                ]);
+                els.panelBody.appendChild(buildSection(title, buildDl(pairs)));
+            });
+
+            // Type-specific
+            const fields = TYPE_SPECIFIC[f.facType];
+            let typeContent;
+            if (fields) {
+                typeContent = buildDl(fields.map(([label, key, kind]) => [
+                    label,
+                    formatTypeValue(f[key], kind)
+                ]));
+            } else {
+                typeContent = document.createElement("p");
+                typeContent.className = "panel-note";
+                typeContent.textContent = "No type-specific details for this facility type.";
             }
+            els.panelBody.appendChild(buildSection("Type-specific information", typeContent));
+
+            // Current status
+            const badge = document.createElement("span");
+            badge.className = "status-badge";
+            if (f.facStat) {
+                badge.classList.add("status-" + String(f.facStat).toLowerCase().replace(/\s+/g, "-"));
+            }
+            badge.textContent = f.facStat || "—";
+            els.panelBody.appendChild(buildSection("Current facility status", badge));
+        }
+
+        function openPanel() {
+            els.layout.classList.add("panel-open");
+            els.panel.setAttribute("aria-hidden", "false");
+        }
+
+        function closePanel() {
+            els.layout.classList.remove("panel-open");
+            els.panel.setAttribute("aria-hidden", "true");
+            els.body.querySelectorAll("tr.selected")
+                .forEach(r => r.classList.remove("selected"));
+            selectedFacNo = null;
+
+            // Return focus to the row that opened the panel, if it's still on screen
+            if (lastClickedRow && lastClickedRow.isConnected) lastClickedRow.focus();
+            lastClickedRow = null;
+        }
+
+        async function selectFacility(row, tr) {
+            selectedFacNo = row.facNo;
+            lastClickedRow = tr;
+            els.body.querySelectorAll("tr.selected")
+                .forEach(r => r.classList.remove("selected"));
+            tr.classList.add("selected");
+
+            try {
+                showError("");
+                const saved = await apiGet(`/${encodeURIComponent(row.facNo)}`);
+
+                // the user may have closed the panel or picked another row while loading
+                if (selectedFacNo !== row.facNo)
+                    return;
+
+                if (!saved) {
+                    showError(`No saved record found for facility ${row.facNo}.`);
+                    closePanel();
+                    return;
+                }
+
+                renderPanel({ locality: row.locality, ...saved });
+                openPanel();
+            } catch (err) {
+                console.error("Failed to load facility details:", err);
+                showError("Could not load the facility's saved details. Please try again.");
+                closePanel();
+            }
+        }
+
+        /* ---------- table ---------- */
+
+        function renderTable(rows) {
+            els.body.innerHTML = "";
+
             if (els.count) {
                 els.count.textContent = rows.length
-                    ? rows.length + (rows.length === 1 ? " facility shown" : " facilities shown")
+                    ? `${rows.length} ${rows.length === 1 ? "facility" : "facilities"} shown`
                     : "";
             }
 
-            rows.forEach(r => {
-                const ref = r.facNo ?? r.ref ?? "";
-                const name = r.facName ?? r.name ?? "";
-                const type = r.facType ?? r.type ?? "";
-                const owner = r.owner ?? r.ownership ?? "";
-                const locality = r.locality ?? "";
-                const cases = Number(r.reportedCases ?? r.cases) || 0;
-                const patients = Number(r.distinctPatients ?? r.patients) || 0;
+            // Close the panel if its facility is no longer in the results
+            if (selectedFacNo && !rows.some(r => r.facNo === selectedFacNo)) {
+                closePanel();
+            }
 
+            if (rows.length === 0) {
+                showEmptyMessage(
+                    true,
+                    hasActiveFilters()
+                        ? "No facilities match your search or filters. Check the reference or name, or reset the filters."
+                        : "No facilities have been registered yet."
+                );
+                return;
+            }
+            showEmptyMessage(false);
+
+            rows.forEach(r => {
                 const tr = document.createElement("tr");
-                const cells = [ref, name, type, owner, locality, cases, patients];
-                cells.forEach((value, i) => {
+                tr.tabIndex = 0;
+                if (r.facStat === "Closed")
+                    tr.classList.add("closed");
+
+                if (r.facNo === selectedFacNo) {
+                    tr.classList.add("selected");
+                    lastClickedRow = tr;
+                }
+
+                [r.facNo, r.facName, r.facType, r.owner, r.locality, r.facStat].forEach(value => {
                     const td = document.createElement("td");
-                    td.textContent = value;
-                    if (i >= 5) {
-                        td.classList.add("num");
-                        if (value === 0) td.classList.add("zero");
-                    }
+                    td.textContent = value ?? "";
                     tr.appendChild(td);
                 });
+
+                tr.addEventListener("click", () => selectFacility(r, tr));
+                tr.addEventListener("keydown", e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        selectFacility(r, tr);
+                    }
+                });
+
                 els.body.appendChild(tr);
             });
         }
 
-        function renderLocalityReport(rows) {
-            if (!els.localityBody) return;
-            els.localityBody.innerHTML = "";
-            if (els.localityEmpty) {
-                els.localityEmpty.hidden = rows.length > 0;
-            }
-
-            rows.forEach(r => {
-                const locality = r.locality ?? r.cityName ?? "";
-                const facilities = Number(r.facilities) || 0;
-                const reportedCases = Number(r.reportedCases) || 0;
-                const distinctPatients = Number(r.distinctPatients) || 0;
-                const admissions = Number(r.admissions) || 0;
-                const followups = Number(r.followups) || 0;
-                const labTests = Number(r.labTests) || 0;
-
-                const tr = document.createElement("tr");
-                const cells = [
-                    locality,
-                    facilities,
-                    reportedCases,
-                    distinctPatients,
-                    admissions,
-                    followups,
-                    labTests
-                ];
-                cells.forEach((value, i) => {
-                    const td = document.createElement("td");
-                    td.textContent = value;
-                    if (i >= 1) {
-                        td.classList.add("num");
-                        if (value === 0) td.classList.add("zero");
-                    }
-                    tr.appendChild(td);
-                });
-                els.localityBody.appendChild(tr);
-            });
-        }
+        /* ---------- data loading ---------- */
 
         async function loadFilterOptions() {
             try {
                 const all = await apiGet("");
                 fillSelect(els.type, all.map(f => f.facType));
                 fillSelect(els.ownership, all.map(f => f.owner));
+                fillSelect(els.status, all.map(f => f.facStat));
             } catch (err) {
                 console.error("Failed to load filter options:", err);
             }
         }
 
-        async function runReport() {
-            if (els.error) els.error.hidden = true;
-
-            const params = currentParams();
+        async function runSearch() {
+            showError("");
 
             try {
-                // Backend params: facType, owner, locality, facStat
                 const facilities = await apiGet("", {
-                    facType: params.type,
-                    owner: params.ownership,
-                    locality: params.locality
+                    facType: els.type ? els.type.value : "",
+                    owner: els.ownership ? els.ownership.value : "",
+                    locality: els.locality ? els.locality.value : "",
+                    facStat: els.status ? els.status.value : ""
                 });
 
-                // The backend has no text search, so filter client-side
-                const q = params.search.toLowerCase();
+                const q = els.search ? els.search.value.trim().toLowerCase() : "";
                 const filtered = (facilities || []).filter(f =>
                     !q ||
-                    String(f.facName ?? "").toLowerCase().includes(q) ||
-                    String(f.facNo ?? "").toLowerCase().includes(q)
+                    String(f.facNo ?? "").toLowerCase().includes(q) ||
+                    String(f.facName ?? "").toLowerCase().includes(q)
                 );
 
-                const rows = filtered
-                    .map(f => ({
-                        facNo: f.facNo,
-                        facName: f.facName,
-                        facType: f.facType,
-                        owner: f.owner,
-                        locality: "",          // not in the Facility model yet
-                        reportedCases: 0,      // no backing data yet
-                        distinctPatients: 0
-                    }))
-                    .sort((a, b) =>
-                        String(a.facName).localeCompare(String(b.facName)) ||
-                        String(a.facNo).localeCompare(String(b.facNo)));
+                // sort by name, then reference
+                filtered.sort((a, b) =>
+                    String(a.facName ?? "").localeCompare(String(b.facName ?? "")) ||
+                    String(a.facNo ?? "").localeCompare(String(b.facNo ?? "")));
 
-                renderActivityTable(rows);
-
-                setTextIfExists("kpi-total-facilities", filtered.length.toLocaleString());
-                setTextIfExists("kpi-active-facilities",
-                    filtered.filter(f => f.facStat === "Active").length.toLocaleString());
-                setTextIfExists("kpi-closed-facilities",
-                    filtered.filter(f => f.facStat === "Closed").length.toLocaleString());
-
-                updateMem2Map([]);
-                renderLocalityReport([]);
-                return [];
+                renderKpis(filtered);
+                renderTable(filtered);
             } catch (err) {
-                console.error("Failed to load facility dashboard data:", err);
-                return [];
+                console.error("Failed to load facilities:", err);
+                els.body.innerHTML = "";
+                if (els.count) els.count.textContent = "";
+                showEmptyMessage(false);
+                showError("Could not load facilities. Please try again.");
             }
         }
 
-        if (els.apply) {
-            els.apply.addEventListener("click", runReport);
-        }
+        /* ---------- events ---------- */
+
+        if (els.apply) els.apply.addEventListener("click", runSearch);
+
         if (els.search) {
             els.search.addEventListener("keydown", e => {
-                if (e.key === "Enter") runReport();
+                if (e.key === "Enter") runSearch();
             });
         }
+
+        [els.type, els.ownership, els.locality, els.status].forEach(s => {
+            if (s) s.addEventListener("change", runSearch);
+        });
+
         if (els.reset) {
             els.reset.addEventListener("click", () => {
-                if (els.from) els.from.value = defaults.from;
-                if (els.to) els.to.value = defaults.to;
-                [els.type, els.ownership, els.locality, els.disease].forEach(s => {
+                if (els.search) els.search.value = "";
+                [els.type, els.ownership, els.locality, els.status].forEach(s => {
                     if (s) s.value = "";
                 });
-                if (els.search) els.search.value = "";
-                runReport();
+                closePanel();
+                runSearch();
             });
         }
 
-        loadFilterOptions();
-        return runReport();
-    }
+        if (els.panelClose) els.panelClose.addEventListener("click", closePanel);
 
-    async function boot() {
-        const initialCityRows = await initFacilityActivity();
-        initMem2Map(initialCityRows || []);
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape" && els.layout.classList.contains("panel-open")) {
+                closePanel();
+            }
+        });
+
+        loadFilterOptions();
+        runSearch();
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", boot);
+        document.addEventListener("DOMContentLoaded", init);
     } else {
-        boot();
+        init();
     }
 })();
