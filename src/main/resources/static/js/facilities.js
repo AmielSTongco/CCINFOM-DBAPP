@@ -3,6 +3,7 @@
 
     let typeChartInstance = null;
     let statusChartInstance = null;
+    let refreshFacilityMap = null;
 
     // Panel layout
     const PANEL_SECTIONS = [
@@ -68,11 +69,29 @@
             }
         });
 
-        const response = await fetch(url.toString());
-        if (!response.ok) {
-            throw new Error(`Request failed (${response.status})`);
+        return apiRequest(url.toString(), "GET");
+    }
+
+    async function apiRequest(path, method, body) {
+        const options = { method, headers: {} };
+        if (body !== undefined) {
+            options.headers["Content-Type"] = "application/json";
+            options.body = JSON.stringify(body);
         }
-        return response.json();
+
+        const response = await fetch(path.startsWith("http") ? path : `${API_BASE}${path}`, options);
+        const responseText = await response.text();
+        if (!response.ok) {
+            let message = responseText || `Request failed (${response.status})`;
+            try {
+                const errorBody = JSON.parse(responseText);
+                message = errorBody.detail || errorBody.message || errorBody.title || message;
+            } catch (_) {
+                // Keep the response text when the server does not return JSON.
+            }
+            throw new Error(message);
+        }
+        return responseText ? JSON.parse(responseText) : null;
     }
 
     function isBlank(v) {
@@ -125,13 +144,26 @@
             panelRef: document.getElementById("panel-ref"),
             panelTitle: document.getElementById("facility-panel-title"),
             panelBody: document.getElementById("panel-body"),
-            panelClose: document.getElementById("panel-close")
+            panelClose: document.getElementById("panel-close"),
+            addButton: document.getElementById("btn-add-facility"),
+            editButton: document.getElementById("btn-edit-facility"),
+            deleteButton: document.getElementById("btn-delete-facility"),
+            popup: document.getElementById("facility-popup"),
+            popupForm: document.getElementById("facility-popup-form"),
+            popupTitle: document.getElementById("facility-popup-title"),
+            popupBody: document.getElementById("facility-popup-body"),
+            popupError: document.getElementById("facility-popup-error"),
+            popupClose: document.getElementById("facility-popup-close")
         };
 
         if (!els.body) return;
 
         let selectedFacNo = null;
         let lastClickedRow = null;
+        let selectedFacility = null;
+        let currentFacilities = [];
+        let popupAction = null;
+        let locationOptionsPromise = null;
 
         /* ---------- helpers ---------- */
 
@@ -193,6 +225,354 @@
             set("kpi-catch-population", catchPopulation.toLocaleString());
         }
 
+        function setActionButtonsEnabled(enabled) {
+            if (els.editButton) els.editButton.disabled = !enabled;
+            if (els.deleteButton) els.deleteButton.disabled = !enabled;
+        }
+
+        async function getLocationOptions() {
+            if (!locationOptionsPromise) {
+                locationOptionsPromise = apiGet("/location-options").then(rows => rows.map(row => {
+                    const locationId = row.LocationId ?? row.locationId ?? row.location_id;
+                    const address = row.Address ?? row.address ?? "";
+                    const barangay = row.Barangay ?? row.barangay ?? "";
+                    const locality = row.Locality ?? row.locality ?? "";
+                    return {
+                        locationId: Number(locationId),
+                        label: `${locality} — ${barangay}, ${address} (ID ${locationId})`
+                    };
+                }));
+            }
+
+            const locations = await locationOptionsPromise;
+            if (!locations.length) {
+                throw new Error("No saved locations are available. Add a location before registering a facility.");
+            }
+            return locations;
+        }
+
+        function appendFormField(container, labelText, name, options = {}) {
+            const label = document.createElement("label");
+            label.className = "facility-form-field";
+            label.textContent = labelText;
+
+            let input;
+            if (options.choices) {
+                input = document.createElement("select");
+                input.appendChild(new Option(options.placeholder || "Select an option", ""));
+                options.choices.forEach(choice => input.appendChild(new Option(choice.label, choice.value)));
+            } else {
+                input = document.createElement("input");
+                input.type = options.type || "text";
+                if (options.min !== undefined) input.min = String(options.min);
+                if (options.max !== undefined) input.max = String(options.max);
+                if (options.step !== undefined) input.step = String(options.step);
+                if (options.maxLength !== undefined) input.maxLength = options.maxLength;
+            }
+
+            input.name = name;
+            input.className = "facility-form-control";
+            input.value = options.value ?? "";
+            input.required = Boolean(options.required);
+            input.disabled = Boolean(options.disabled);
+            input.readOnly = Boolean(options.readOnly);
+            if (options.placeholder) input.placeholder = options.placeholder;
+            label.appendChild(input);
+            container.appendChild(label);
+            return input;
+        }
+
+        function appendTypeFields(container, facility) {
+            const fields = {
+                Hospital: [
+                    ["Bed capacity", "bedCount", { type: "number", min: 0, step: 1 }],
+                    ["Emergency services", "emergSvc", {
+                        choices: [
+                            { value: "Available", label: "Available" },
+                            { value: "Unavailable", label: "Unavailable" },
+                            { value: "Unknown", label: "Unknown" }
+                        ],
+                        placeholder: "Select service status"
+                    }]
+                ],
+                HealthCenter: [
+                    ["Catchment population", "catchPop", { type: "number", min: 0, step: 1 }],
+                    ["RHU number", "rhuNo", { maxLength: 30 }]
+                ],
+                Laboratory: [
+                    ["Laboratory license", "labLic", { maxLength: 60 }],
+                    ["Biosafety level", "biosafe", { maxLength: 60 }]
+                ]
+            };
+
+            Object.entries(fields).forEach(([type, typeFields]) => {
+                const group = document.createElement("div");
+                group.className = "facility-type-fields";
+                group.dataset.facilityType = type;
+                const heading = document.createElement("h4");
+                heading.textContent = `${type} details`;
+                group.appendChild(heading);
+                typeFields.forEach(([label, name, options]) => {
+                    appendFormField(group, label, name, {
+                        ...options,
+                        value: facility[name] ?? ""
+                    });
+                });
+                container.appendChild(group);
+            });
+        }
+
+        function updateTypeFieldVisibility(form) {
+            const selectedType = form.elements.facType.value;
+            form.querySelectorAll("[data-facility-type]").forEach(group => {
+                group.hidden = group.dataset.facilityType !== selectedType;
+            });
+        }
+
+        function renderFacilityForm(container, facility, editing, restrictions, locations) {
+            const form = editing ? document.createElement("form") : els.popupForm;
+            if (editing) form.className = "facility-edit-form";
+
+            const grid = document.createElement("div");
+            grid.className = "facility-form-grid";
+
+            if (!editing) {
+                appendFormField(grid, "Facility reference", "facNo", {
+                    required: true,
+                    maxLength: 20,
+                    value: facility.facNo
+                });
+            }
+
+            const typeInput = appendFormField(grid, "Facility type", "facType", {
+                required: true,
+                value: facility.facType || "",
+                disabled: editing && !restrictions.canChangeType,
+                choices: [
+                    { value: "Hospital", label: "Hospital" },
+                    { value: "HealthCenter", label: "Health center" },
+                    { value: "Laboratory", label: "Laboratory" }
+                ],
+                placeholder: "Select facility type"
+            });
+
+            appendFormField(grid, "Facility name", "facName", {
+                required: true,
+                maxLength: 150,
+                value: facility.facName
+            });
+            appendFormField(grid, "Ownership", "owner", {
+                required: true,
+                value: facility.owner || "",
+                choices: [
+                    { value: "Public", label: "Public" },
+                    { value: "Private", label: "Private" },
+                    { value: "Nonprofit", label: "Nonprofit" }
+                ],
+                placeholder: "Select ownership"
+            });
+            appendFormField(grid, "Facility location", "locationId", {
+                required: true,
+                value: facility.locationId === undefined ? "" : facility.locationId,
+                choices: locations.map(location => ({
+                    value: location.locationId,
+                    label: location.label
+                })),
+                placeholder: "Select an address"
+            });
+            appendFormField(grid, "Contact person", "contact", {
+                required: true,
+                maxLength: 120,
+                value: facility.contact
+            });
+            appendFormField(grid, "Phone", "phone", {
+                maxLength: 30,
+                value: facility.phone
+            });
+
+            const today = new Date();
+            const localDate = [
+                today.getFullYear(),
+                String(today.getMonth() + 1).padStart(2, "0"),
+                String(today.getDate()).padStart(2, "0")
+            ].join("-");
+            const dateInput = appendFormField(grid, "Registration date", "regDate", {
+                type: "date",
+                required: true,
+                value: facility.regDate ? String(facility.regDate).slice(0, 10) : localDate,
+                disabled: editing
+            });
+            if (editing) {
+                dateInput.title = "Registration date is preserved and cannot be edited.";
+            }
+
+            appendFormField(grid, "Current status", "facStat", {
+                required: true,
+                value: facility.facStat || (editing ? "" : "Active"),
+                choices: [
+                    { value: "Active", label: "Active" },
+                    { value: "Suspended", label: "Suspended" },
+                    { value: "Closed", label: "Closed" }
+                ],
+                placeholder: "Select current status"
+            });
+
+            appendTypeFields(grid, facility);
+
+            typeInput.addEventListener("change", () => updateTypeFieldVisibility(form));
+            if (editing) {
+                form.replaceChildren(grid);
+                if (!restrictions.canChangeType) {
+                    const note = document.createElement("p");
+                    note.className = "facility-restriction-note";
+                    note.textContent = `Facility type is locked because it has linked ${restrictions.dependencies.join(", ")}.`;
+                    form.appendChild(note);
+                }
+                container.appendChild(form);
+            } else {
+                container.replaceChildren(grid);
+            }
+            updateTypeFieldVisibility(form);
+            return form;
+        }
+
+        function readFacilityForm(form, existingFacility = null) {
+            const value = name => {
+                const field = form.elements.namedItem(name);
+                return field ? field.value.trim() : "";
+            };
+            const facility = {
+                facNo: existingFacility ? existingFacility.facNo : value("facNo"),
+                facName: value("facName"),
+                facType: value("facType"),
+                owner: value("owner"),
+                locationId: Number(value("locationId")),
+                contact: value("contact"),
+                phone: value("phone") || null,
+                regDate: existingFacility ? existingFacility.regDate : value("regDate"),
+                facStat: value("facStat")
+            };
+
+            if (facility.facType === "Hospital") {
+                facility.bedCount = value("bedCount") || null;
+                facility.emergSvc = value("emergSvc") || null;
+            } else if (facility.facType === "HealthCenter") {
+                facility.catchPop = value("catchPop") || null;
+                facility.rhuNo = value("rhuNo") || null;
+            } else if (facility.facType === "Laboratory") {
+                facility.labLic = value("labLic") || null;
+                facility.biosafe = value("biosafe") || null;
+            }
+
+            return facility;
+        }
+
+        function setPopupError(message) {
+            els.popupError.textContent = message || "";
+            els.popupError.hidden = !message;
+        }
+
+        function appendFormActions(container, submitText, cancelAction, destructive = false) {
+            const actions = document.createElement("div");
+            actions.className = "facility-form-actions";
+
+            const cancel = document.createElement("button");
+            cancel.type = "button";
+            cancel.className = "btn-secondary";
+            cancel.textContent = "Cancel";
+            cancel.addEventListener("click", cancelAction);
+
+            const submit = document.createElement("button");
+            submit.type = "submit";
+            submit.className = destructive ? "btn-danger" : "btn-primary";
+            submit.textContent = submitText;
+
+            actions.append(cancel, submit);
+            container.appendChild(actions);
+        }
+
+        async function openCreateDialog() {
+            els.popupTitle.textContent = "Register new facility";
+            setPopupError("");
+            els.popupBody.replaceChildren();
+
+            try {
+                const locations = await getLocationOptions();
+                if (!els.layout.isConnected) return;
+                renderFacilityForm(els.popupBody, {}, false, null, locations);
+                appendFormActions(els.popupBody, "Register facility", () => els.popup.close());
+                popupAction = async () => {
+                    const facility = readFacilityForm(els.popupForm);
+                    await apiRequest("", "POST", facility);
+                    await refreshAfterMutation();
+                };
+                els.popup.showModal();
+            } catch (error) {
+                setPopupError(error.message);
+                els.popupBody.replaceChildren();
+                els.popup.showModal();
+            }
+        }
+
+        async function openDeleteDialog(facility = selectedFacility) {
+            if (!facility) return;
+            els.popupTitle.textContent = "Delete facility?";
+            setPopupError("");
+            els.popupBody.replaceChildren();
+
+            const message = document.createElement("p");
+            message.textContent = `Delete ${facility.facName} (${facility.facNo})? This action cannot be undone.`;
+            els.popupBody.appendChild(message);
+
+            try {
+                const restrictions = await apiGet(`/${encodeURIComponent(facility.facNo)}/restrictions`);
+                if (!els.layout.isConnected) return;
+
+                if (!restrictions.canDelete) {
+                    const note = document.createElement("p");
+                    note.className = "facility-restriction-note";
+                    note.textContent = `This facility has linked ${restrictions.dependencies.join(", ")} and cannot be deleted. Its record must be preserved.`;
+                    els.popupBody.appendChild(note);
+                    appendFormActions(els.popupBody, "Delete facility", () => els.popup.close(), true);
+                    els.popupForm.querySelector("button[type='submit']").disabled = true;
+                    popupAction = null;
+                } else {
+                    appendFormActions(els.popupBody, "Delete facility", () => els.popup.close(), true);
+                    popupAction = async () => {
+                        await apiRequest(`/${encodeURIComponent(facility.facNo)}`, "DELETE");
+                        closePanel();
+                        await refreshAfterMutation();
+                    };
+                }
+            } catch (error) {
+                setPopupError(error.message);
+                popupAction = null;
+            }
+
+            els.popup.showModal();
+        }
+
+        els.popupForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            if (!popupAction) return;
+
+            const submit = els.popupForm.querySelector("button[type='submit']");
+            if (!submit || submit.disabled) return;
+            submit.disabled = true;
+            setPopupError("");
+
+            try {
+                await popupAction();
+                els.popup.close();
+            } catch (error) {
+                setPopupError(error.message);
+            } finally {
+                if (submit.isConnected) submit.disabled = false;
+            }
+        });
+
+        els.popupClose.addEventListener("click", () => els.popup.close());
+
         /* ---------- detail panel ---------- */
 
         function buildSection(title, contentNode) {
@@ -253,6 +633,70 @@
             }
             badge.textContent = f.facStat || "—";
             els.panelBody.appendChild(buildSection("Current facility status", badge));
+
+            const actions = document.createElement("div");
+            actions.className = "facility-panel-actions";
+            const edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "btn-primary";
+            edit.textContent = "Edit details";
+            edit.addEventListener("click", () => editSelectedFacility());
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "btn-danger";
+            remove.textContent = "Delete facility";
+            remove.addEventListener("click", () => openDeleteDialog(f));
+            actions.append(edit, remove);
+            els.panelBody.appendChild(actions);
+        }
+
+        async function editSelectedFacility() {
+            if (!selectedFacility) return;
+
+            const facilityNo = selectedFacility.facNo;
+            try {
+                const [restrictions, locations] = await Promise.all([
+                    apiGet(`/${encodeURIComponent(facilityNo)}/restrictions`),
+                    getLocationOptions()
+                ]);
+                if (selectedFacNo !== facilityNo) return;
+
+                els.panelTitle.textContent = `Edit ${selectedFacility.facName}`;
+                els.panelBody.replaceChildren();
+
+                const form = renderFacilityForm(
+                    els.panelBody,
+                    selectedFacility,
+                    true,
+                    restrictions,
+                    locations
+                );
+                appendFormActions(form, "Save changes", () => renderPanel(selectedFacility));
+                form.addEventListener("submit", async event => {
+                    event.preventDefault();
+                    const submit = form.querySelector("button[type='submit']");
+                    if (!submit || submit.disabled) return;
+                    submit.disabled = true;
+                    const error = document.createElement("p");
+                    error.className = "filter-error";
+                    error.setAttribute("role", "alert");
+                    error.hidden = true;
+                    form.appendChild(error);
+
+                    try {
+                        const updated = readFacilityForm(form, selectedFacility);
+                        await apiRequest(`/${encodeURIComponent(facilityNo)}`, "PUT", updated);
+                        await refreshAfterMutation(facilityNo);
+                    } catch (requestError) {
+                        error.textContent = requestError.message;
+                        error.hidden = false;
+                    } finally {
+                        if (submit.isConnected) submit.disabled = false;
+                    }
+                });
+            } catch (error) {
+                showError(`Could not open facility editing: ${error.message}`);
+            }
         }
 
         function openPanel() {
@@ -266,6 +710,8 @@
             els.body.querySelectorAll("tr.selected")
                 .forEach(r => r.classList.remove("selected"));
             selectedFacNo = null;
+            selectedFacility = null;
+            setActionButtonsEnabled(false);
 
             // Return focus to the row that opened the panel, if it's still on screen
             if (lastClickedRow && lastClickedRow.isConnected) lastClickedRow.focus();
@@ -278,6 +724,7 @@
             els.body.querySelectorAll("tr.selected")
                 .forEach(r => r.classList.remove("selected"));
             tr.classList.add("selected");
+            setActionButtonsEnabled(true);
 
             try {
                 showError("");
@@ -293,7 +740,8 @@
                     return;
                 }
 
-                renderPanel({ locality: row.locality, ...saved });
+                selectedFacility = { locality: row.locality, ...saved };
+                renderPanel(selectedFacility);
                 openPanel();
             } catch (err) {
                 console.error("Failed to load facility details:", err);
@@ -332,6 +780,7 @@
             rows.forEach(r => {
                 const tr = document.createElement("tr");
                 tr.tabIndex = 0;
+                tr.dataset.facilityNo = r.facNo;
                 if (r.facStat === "Closed")
                     tr.classList.add("closed");
 
@@ -462,6 +911,7 @@
 
             const map = L.map(mapElement, {
                 zoomControl: false,
+                zoomSnap: 0,
                 dragging: false,
                 scrollWheelZoom: false,
                 doubleClickZoom: false,
@@ -509,7 +959,7 @@
                         return;
                     }
 
-                    const facilityCounts = Object.fromEntries(
+                    let facilityCounts = Object.fromEntries(
                         facilityCountRows.map(row => [normalizeCityName(row.city_name), Number(row.FacilityCount)])
                     );
 
@@ -536,13 +986,33 @@
                         }
                     }).addTo(map);
 
-                    function fitMap() {
+                    refreshFacilityMap = async () => {
                         if (!mapElement.isConnected) return;
+                        const rows = await apiGet("/count-by-city");
+                        facilityCounts = Object.fromEntries(
+                            rows.map(row => [normalizeCityName(row.city_name), Number(row.FacilityCount)])
+                        );
+                        ncrLayer.setStyle(feature => ({
+                            fillColor: getColor(facilityCounts[getCityName(feature)] ?? 0),
+                            fillOpacity: 1,
+                            color: "#ffffff",
+                            weight: 1.5
+                        }));
+                        ncrLayer.eachLayer(layer => {
+                            const city = getCityName(layer.feature);
+                            const count = facilityCounts[city] ?? 0;
+                            layer.setTooltipContent(`${city}: ${count.toLocaleString()} facilities`);
+                        });
+                    };
+
+                    function fitMap() {
+                        if (!mapElement.isConnected)
+                            return;
                         map.invalidateSize({ animate: false, pan: false });
                         const bounds = ncrLayer.getBounds();
                         const size = map.getSize();
                         if (bounds.isValid() && size.x > 40 && size.y > 40) {
-                            map.fitBounds(bounds, { padding: [20, 20], animate: false });
+                            map.fitBounds(bounds, {padding: [5, 5], animate: false });
                         }
                     }
 
@@ -551,6 +1021,7 @@
                     const resizeObserver = new ResizeObserver(() => {
                         if (!mapElement.isConnected) {
                             resizeObserver.disconnect();
+                            refreshFacilityMap = null;
                             map.remove();
                             return;
                         }
@@ -619,6 +1090,7 @@
                     String(a.facNo ?? "").localeCompare(String(b.facNo ?? "")));
 
                 renderKpis(filtered);
+                currentFacilities = filtered;
                 renderTable(filtered);
             } catch (err) {
                 console.error("Failed to load facilities:", err);
@@ -626,6 +1098,26 @@
                 if (els.count) els.count.textContent = "";
                 showEmptyMessage(false);
                 showError("Could not load facilities. Please try again.");
+            }
+        }
+
+        async function refreshAfterMutation(facilityNo = null) {
+            await runSearch();
+            await loadFacilityCharts();
+            if (refreshFacilityMap) {
+                try {
+                    await refreshFacilityMap();
+                } catch (error) {
+                    console.error("Facility data saved, but the map could not be refreshed:", error);
+                }
+            }
+
+            if (!facilityNo || !selectedFacNo || selectedFacNo !== facilityNo) return;
+            const facility = currentFacilities.find(item => item.facNo === facilityNo);
+            const row = [...els.body.querySelectorAll("tr[data-facility-no]")]
+                .find(item => item.dataset.facilityNo === facilityNo);
+            if (facility && row) {
+                await selectFacility(facility, row);
             }
         }
 
@@ -656,16 +1148,164 @@
 
         if (els.panelClose) els.panelClose.addEventListener("click", closePanel);
 
-        document.addEventListener("keydown", e => {
-            if (e.key === "Escape" && els.layout.classList.contains("panel-open")) {
-                closePanel();
-            }
-        });
+        if (els.addButton) els.addButton.addEventListener("click", openCreateDialog);
+        if (els.editButton) els.editButton.addEventListener("click", editSelectedFacility);
+        if (els.deleteButton) els.deleteButton.addEventListener("click", () => openDeleteDialog());
 
         loadFilterOptions();
         runSearch();
         loadFacilityCharts();
         initFacilityMap();
+        initReportingFacilityReport();
+    }
+
+    function initReportingFacilityReport() {
+        const form = document.getElementById("facility-report-form");
+        const startInput = document.getElementById("facility-report-start-date");
+        const endInput = document.getElementById("facility-report-end-date");
+        const typeSelect = document.getElementById("facility-report-type");
+        const ownershipSelect = document.getElementById("facility-report-ownership");
+        const localitySelect = document.getElementById("facility-report-locality");
+        const diseaseSelect = document.getElementById("facility-report-disease");
+        const searchInput = document.getElementById("facility-report-search");
+        const resetButton = document.getElementById("reset-facility-report");
+        const errorElement = document.getElementById("facility-report-error");
+        const emptyElement = document.getElementById("facility-report-empty");
+        const tbody = document.getElementById("facility-report-body");
+        const countElement = document.getElementById("facility-report-count");
+
+        if (!form || !tbody) return;
+
+        function populateOptions(select, values) {
+            if (!select) return;
+
+            const currentValue = select.value;
+            const placeholder = select.options[0] ? select.options[0].cloneNode(true) : null;
+            select.innerHTML = "";
+            if (placeholder) select.appendChild(placeholder);
+
+            [...new Set(values.filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b))
+                .forEach(value => {
+                    const option = document.createElement("option");
+                    option.value = value;
+                    option.textContent = value;
+                    select.appendChild(option);
+                });
+
+            if ([...select.options].some(option => option.value === currentValue)) {
+                select.value = currentValue;
+            }
+        }
+
+        function showError(message) {
+            if (!errorElement) return;
+            errorElement.textContent = message;
+            errorElement.hidden = !message;
+        }
+
+        function renderRows(rows) {
+            tbody.innerHTML = "";
+            const list = Array.isArray(rows) ? rows : [];
+
+            if (emptyElement) emptyElement.hidden = list.length > 0;
+            if (countElement) {
+                countElement.textContent = `${list.length} ${list.length === 1 ? "facility record" : "facility records"}`;
+            }
+
+            list.forEach(row => {
+                const tr = document.createElement("tr");
+                const reportedCases = Number(row.reportedCases ?? row.reportedcases ?? 0) || 0;
+                const distinctPatients = Number(row.distinctPatients ?? row.distinctpatients ?? 0) || 0;
+                const values = [
+                    row.facNo ?? row.facno ?? "",
+                    row.facName ?? row.facname ?? "",
+                    row.facType ?? row.factype ?? "",
+                    row.owner ?? row.ownership ?? "",
+                    row.locality ?? "",
+                    reportedCases,
+                    distinctPatients
+                ];
+
+                values.forEach((value, index) => {
+                    const td = document.createElement("td");
+                    td.textContent = value;
+                    if (index >= 5) {
+                        td.classList.add("num");
+                        if (value === 0) td.classList.add("zero");
+                    }
+                    tr.appendChild(td);
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadReport(seedOptions = false) {
+            showError("");
+
+            const startDate = startInput ? startInput.value : "";
+            const endDate = endInput ? endInput.value : "";
+            if (startDate && endDate && startDate > endDate) {
+                showError("Start date must be on or before end date.");
+                return;
+            }
+
+            try {
+                const rows = await apiGet("/activity-report", {
+                    startDate,
+                    endDate,
+                    facType: typeSelect ? typeSelect.value : "",
+                    owner: ownershipSelect ? ownershipSelect.value : "",
+                    locality: localitySelect ? localitySelect.value : "",
+                    disease: diseaseSelect ? diseaseSelect.value : "",
+                    search: searchInput ? searchInput.value.trim() : ""
+                });
+
+                if (!Array.isArray(rows)) {
+                    throw new Error("The activity report returned an invalid response.");
+                }
+
+                if (seedOptions) {
+                    populateOptions(ownershipSelect, rows.map(row => row.owner ?? row.ownership));
+                    populateOptions(localitySelect, rows.map(row => row.locality));
+                }
+                renderRows(rows);
+            } catch (error) {
+                showError(error.message || "Unable to load report.");
+                renderRows([]);
+                if (emptyElement) emptyElement.hidden = true;
+            }
+        }
+
+        if (diseaseSelect) {
+            populateOptions(diseaseSelect, ["Dengue", "Measles", "Leptospirosis", "Cholera", "Typhoid"]);
+        }
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            loadReport();
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    loadReport();
+                }
+            });
+        }
+
+        if (resetButton) {
+            resetButton.addEventListener("click", () => {
+                form.reset();
+                if (searchInput) searchInput.value = "";
+                showError("");
+                loadReport();
+            });
+        }
+
+        loadReport(true);
     }
 
     if (document.readyState === "loading") {

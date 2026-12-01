@@ -1,5 +1,6 @@
 package com.ccinfom.ccinfom_dbapp.service;
 
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,17 @@ public class FacilityService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Facility not found.");
         }
         return facility;
+    }
+
+    public Map<String, Object> getFacilityRestrictions(String facNo) {
+        getFacilityDetails(facNo);
+        List<String> dependencies = facilityRepository.getFacilityDependencies(facNo);
+
+        Map<String, Object> restrictions = new LinkedHashMap<>();
+        restrictions.put("dependencies", dependencies);
+        restrictions.put("canChangeType", dependencies.isEmpty());
+        restrictions.put("canDelete", dependencies.isEmpty());
+        return restrictions;
     }
 
     @Transactional
@@ -261,5 +273,29 @@ public class FacilityService {
         kpis.put("bedCapacity", facilityRepository.getTotalBedCapacity());
         kpis.put("catchPopulation", facilityRepository.getTotalCatchmentPopulation());
         return kpis;
+    }
+
+    public List<Map<String, Object>> getReportingFacilityActivity(LocalDate startDate, LocalDate endDate, String facType,
+                                                                  String owner, String locality, String disease, String search) {
+        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Start date must be on or before end date."
+            );
+        }
+
+        return facilityRepository.getReportingFacilityActivity(
+            startDate,
+            endDate,
+            blankToNull(facType),
+            blankToNull(owner),
+            blankToNull(locality),
+            blankToNull(disease),
+            blankToNull(search)
+        );
+    }
+
+    private String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 }
