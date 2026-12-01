@@ -1,28 +1,11 @@
-/* =====================================
-   ROOT PADDINGS
-===================================== */
+/* Root paddings */
 
 :root {
     --page-pad-y: 24px;
     --page-pad-x: 26px;
-}
-
-.website-body {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-
-    height: 100vh;
-    box-sizing: border-box;
-    padding: var(--page-pad-y) var(--page-pad-x);
-
-    overflow-y: auto;
-
-    background-color: #eff7f4;
-    position: relative;
-
-    display: flex;
-    flex-direction: column;
+    --nav-width: 55px;
+    --nav-padding: 3px;
+    --nav-button-margin: 2px;
 }
 
 @media screen and (max-width: 900px) {
@@ -32,9 +15,7 @@
     }
 }
 
-/* =====================================
-   GENERAL BODY
-===================================== */
+/* General body */
 
 body {
     margin: 0;
@@ -63,23 +44,17 @@ button {
     cursor: pointer;
 }
 
-/* =====================================
-   NAVIGATION SIDEBAR
-===================================== */
+/* Navigation sidebar */
 
 .navigation-menu {
     margin: 24px 0 24px 26px;
     padding: 0;
-
-    width: 45px;
+    width: var(--nav-width);
     height: calc(100vh - 48px);
-
     box-sizing: border-box;
     flex-shrink: 0;
-
     background-color: #7bb9a8;
     border-radius: 20px;
-
     overflow: hidden;
     transition: width 0.25s ease-in-out;
 }
@@ -94,8 +69,7 @@ button {
 
 .navigation-menu-container {
     margin: 0;
-    padding: 12px 0;
-
+    padding: 16px var(--nav-padding);
     width: 100%;
     height: 100%;
 
@@ -103,13 +77,10 @@ button {
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-
     box-sizing: border-box;
 }
 
-/* =====================================
-   MENU CONTAINERS
-===================================== */
+/* Sidebar containers */
 
 .menu-container {
     display: flex;
@@ -121,12 +92,6 @@ button {
 
     padding-top: 4px;
     padding-bottom: 4px;
-
-    background-color: transparent;
-    transition: background-color 0.18s ease-in-out;
-}
-
-.menu-container:hover {
     background-color: transparent;
 }
 
@@ -183,62 +148,63 @@ button {
     justify-content: space-evenly;
 }
 
-/* =====================================
-   BUTTON IMAGES
-===================================== */
+/* Button images */
 
 .button-img {
     width: 30px;
     flex-shrink: 0;
-    margin-left: 7.5px;
+    display: block;
+    margin-left: calc(var(--nav-width) / 2 - var(--nav-padding) - var(--nav-button-margin) - 15px);
 }
 
 .button-img-2 {
     width: 35px;
     flex-shrink: 0;
-    margin-left: 5px;
+    display: block;
+    margin-left: calc(var(--nav-width) / 2 - var(--nav-padding) - 17.5px);
 }
 
-/* =====================================
-   MENU BUTTONS
-===================================== */
+.button-img,
+.menu-button .button-img-2,
+.settings-button .button-img-2 {
+    filter: brightness(0) saturate(100%) invert(19%)
+        sepia(24%) saturate(1100%) hue-rotate(135deg)
+        brightness(94%) contrast(92%);
+    transition: filter 0.12s ease-out;
+}
 
-.menu-button {
+.dashboard-button.pinned .button-img,
+.module-button.pinned .button-img {
+    filter: brightness(0) invert(1);
+}
+
+/* Navigation buttons */
+
+.menu-button,
+.settings-button {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-
-    width: 45px;
+    width: 100%;
     padding: 0;
 
     background-color: transparent;
     border: none;
+    overflow: hidden;
+}
+
+.menu-button .button-text {
+    margin-left: 9px;
+    font-size: 18px;
+    font-weight: 700;
 }
 
 .dashboard-button {
-    display: flex;
     height: 90px;
-
-    border-radius: 15px;
-    border: none;
-
-    align-items: center;
-    justify-content: flex-start;
-
-    padding: 0;
 }
 
 .module-button {
-    display: flex;
     height: 70px;
-
-    border-radius: 15px;
-    border: none;
-
-    align-items: center;
-    justify-content: flex-start;
-
-    padding: 0;
 }
 
 /* =====================================
@@ -247,54 +213,48 @@ button {
 
 .dashboard-button,
 .module-button {
-    width: calc(100% - 8px);
-
-    margin-left: 4px;
-    margin-right: 4px;
-
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: calc(100% - 2 * var(--nav-button-margin));
+    margin-left: var(--nav-button-margin);
+    margin-right: var(--nav-button-margin);
+    padding: 0;
+    border-radius: 15px;
+    border: none;
     box-sizing: border-box;
     flex-shrink: 0;
-
-    background-color: transparent;
-    box-shadow: none;
-
+    background-color: #70ad9c;
+    box-shadow: 0 1px 3px rgba(24, 62, 64, 0.35);
+    overflow: hidden;
     transition:
         height 0.2s ease-out,
         background-color 0.18s ease-out,
         transform 0.12s ease-out;
 }
 
-.dashboard-button .button-img,
-.module-button .button-img {
-    margin-left: 3.5px;
-}
-
-/* =====================================
-   HOVER EFFECT
-===================================== */
+/* Hovered buttons */
 
 .dashboard-button:hover,
 .module-button:hover {
     background-color: #92cbbb;
-    box-shadow: none;
+    box-shadow: 0 1px 5px rgba(24, 62, 64, 0.3);
 }
 
-/* =====================================
-   SELECTED TAB - ORANGE
-===================================== */
+/* Selected buttons */
 
 .dashboard-button.pinned,
 .module-button.pinned,
 .dashboard-button.pinned:hover,
 .module-button.pinned:hover {
-    background-color: #ff9c65;
-    box-shadow: none;
-    transform: none;
+    background-color: #589582;
+    box-shadow:
+        inset 1px 2px 4px rgba(24, 62, 64, 0.45),
+        inset -1px -1px 2px rgba(255, 255, 255, 0.15);
+    transform: translateY(1px);
 }
 
-/* =====================================
-   EXPANDED BUTTONS
-===================================== */
+/* Expanded buttons */
 
 .dashboard-button.expanded {
     height: 200px;
@@ -304,72 +264,37 @@ button {
     height: 150px;
 }
 
-/* =====================================
-   BUTTON TEXT
-===================================== */
+/* Button text */
 
 .button-text {
     opacity: 0;
     visibility: hidden;
-
     width: 170px;
     flex-shrink: 0;
-
-    font-size: 20px;
-    font-weight: 700;
-
+    font-size: 16px;
+    font-weight: 600;
     color: #183e40;
-
     text-align: left;
     white-space: normal;
     overflow-wrap: break-word;
-
     margin-left: 12px;
-
     transition:
         opacity 0.25s ease-in-out,
-        visibility 0.25s ease-in-out;
+        visibility 0.25s ease-in-out,
+        color 0.12s ease-out;
 }
 
-/* SHOW TEXT WHEN EXPANDED */
-
-.navigation-menu.expanded .dashboard-button.expanded .button-text,
-.navigation-menu.expanded .module-button.expanded .button-text {
+.navigation-menu.expanded .button-text {
     opacity: 1;
     visibility: visible;
 }
 
-/* SELECTED TAB TEXT */
-
 .dashboard-button.pinned .button-text,
 .module-button.pinned .button-text {
-    color: #ffffff;
+    color: #f0faf6;
 }
 
-/* =====================================
-   PREVENT OVERFLOW
-===================================== */
-
-.dashboard-button,
-.module-button {
-    overflow: hidden;
-}
-
-/* =====================================
-   SETTINGS BUTTON
-===================================== */
-
-.settings-button {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-
-    width: 45px;
-    padding: 0;
-
-    background-color: transparent;
-    border: none;
-}
+/* Main website content */
 
 /* =====================================
    MAIN WEBSITE CONTENT
@@ -379,22 +304,17 @@ button {
     flex: 1;
     min-width: 0;
     min-height: 0;
-
     height: 100vh;
     box-sizing: border-box;
-
+    padding: 0px var(--page-pad-x) var(--page-pad-y);
     overflow-y: auto;
-
     background-color: #eff7f4;
     position: relative;
-
     display: flex;
     flex-direction: column;
 }
 
-/* =====================================
-   BODY HEADER
-===================================== */
+/* Body header */
 
 .body-header,
 .laboratory-header {
@@ -402,14 +322,11 @@ button {
     height: 102px;
     min-height: 75px;
     flex-shrink: 0;
-
     background-color: #7bb9a8;
     border-radius: 21px;
-
     display: flex;
     align-items: center;
     gap: 24px;
-
     padding: 0 20px;
     box-sizing: border-box;
     margin-bottom: 21px;
@@ -421,4 +338,23 @@ button {
     align-items: center;
     justify-content: flex-start;
     margin: 0;
+}
+
+.body-header,
+.laboratory-header {
+    position: sticky;
+    top: var(--page-pad-y);
+    z-index: 1000;
+}
+
+.body-header::before,
+.laboratory-header::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--page-pad-y));
+    left: 0;
+    right: 0;
+    height: var(--page-pad-y);
+    background-color: #eff7f4;
+    pointer-events: none;
 }

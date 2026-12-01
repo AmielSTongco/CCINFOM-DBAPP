@@ -1,6 +1,7 @@
 (function () {
+    console.log("UPDATED MEM1 JS LOADED");
     // NCR HEATMAP
-    function initMem1Map() {
+    async function initMem1Map() {
         const mapElement = document.getElementById("map");
 
         if(!mapElement) {
@@ -25,34 +26,29 @@
         mapElement.addEventListener("mousedown", event => event.preventDefault());
         mapElement.addEventListener("contextmenu", event => event.preventDefault());
 
-        // sample data
-        const cases = {
-            "Caloocan": 125,
-            "Las Piñas": 80,
-            "Makati": 220,
-            "Malabon": 50,
-            "Mandaluyong": 130,
-            "Manila": 450,
-            "Marikina": 120,
-            "Muntinlupa": 75,
-            "Navotas": 40,
-            "Parañaque": 150,
-            "Pasay": 180,
-            "Pasig": 250,
-            "Pateros": 15,
-            "Quezon City": 500,
-            "San Juan": 60,
-            "Taguig": 300,
-            "Valenzuela": 190
-        };
+        const response = await fetch("/api/patients/confirmed-cases-by-city");
+
+        if(!response.ok) {
+            throw new Error("Failed to load confirmed cases.");
+        }
+
+        const data = await response.json();
+
+        const cases = Object.fromEntries(
+            data.map(city => [city.city_name, Number(city.ConfirmedCases)])
+        );
+
+        const totalCases = Object.values(cases).reduce((sum, count) => sum + count, 0);
 
         function getColor(count) {
-            if(count > 400) return "#800026";
-            if(count > 300) return "#BD0026";
-            if(count > 200) return "#E31A1C";
-            if(count > 100) return "#FC4E2A";
-            if(count > 50) return "#FD8D3C";
-            if(count > 0) return "#FEB24C";
+            const percentage = totalCases > 0 ? count / totalCases * 100 : 0;
+
+            if(percentage > 20) return "#800026";
+            if(percentage > 10) return "#BD0026";
+            if(percentage > 5) return "#E31A1C";
+            if(percentage > 2.5) return "#FC4E2A";
+            if(percentage > 1) return "#FD8D3C";
+            if(percentage > 0) return "#FEB24C";
             return "#FFEDA0";
         }
 
@@ -88,7 +84,9 @@
                     const city = getCityName(feature);
                     const count = cases[city] ?? 0;
 
-                    layer.bindTooltip(`${city}: ${count.toLocaleString()} cases`, {
+                    const percentage = totalCases > 0 ? count / totalCases * 100 : 0;
+
+                    layer.bindTooltip(`${city}: ${count.toLocaleString()} confirmed case/s (${percentage.toFixed(2)}%)`, {
                         sticky: true,
                         direction: "top",
                         opacity: 1,
@@ -156,48 +154,35 @@
     }
 
     // PATIENT RECORDS TABLE
-    function initMem1Table() {
-        // sample patient records
-        let patients = [
-            {
-                PAT_NO: "0001",
-                LASTNAME: "Santos",
-                FNAME: "Maria",
-                MNAME: "Reyes",
-                BIRTHDT: "1998-04-12",
-                SEX: "F",
-                REGDATE: "2026-11-20",
-                PHONE: "09123456789",
-                ADDRESS: "123 Sample Street",
-                BRGYCODE: "001",
-                BRGYNAME: "Barangay 1",
-                CITYCODE: "001",
-                CITYNAME: "Manila"
-            },
-            {
-                PAT_NO: "0002",
-                LASTNAME: "Reyes",
-                FNAME: "Juan",
-                MNAME: "Cruz",
-                BIRTHDT: "2001-07-23",
-                SEX: "M",
-                REGDATE: "2026-11-21",
-                PHONE: "09987654321",
-                ADDRESS: "456 Sample Street",
-                BRGYCODE: "002",
-                BRGYNAME: "Barangay 2",
-                CITYCODE: "002",
-                CITYNAME: "Quezon City"
-            }
-        ];
+    async function initMem1Table() {
 
-        // duplicate sample records with unique patient nos
-        for(let i = 3; i <= 32; i++) {
-            patients.push({
-                ...patients[(i - 3) % 2],
-                PAT_NO: String(i).padStart(4, "0")
-            });
+        const response = await fetch("/api/patients");
+
+        if(!response.ok) {
+            throw new Error("Failed to load patient records.");
         }
+
+        const data = await response.json();
+
+        console.table(data);
+        console.log("Total patients:", data.length);
+        console.log("Column names:", Object.keys(data[0] ?? {}));
+
+        let patients = data.map(patient => ({
+            PAT_NO: patient.pat_no,
+            LASTNAME: patient.last_name,
+            FNAME: patient.first_name,
+            MNAME: patient.middle_name,
+            BIRTHDT: patient.birth_date,
+            SEX: patient.sex,
+            REGDATE: patient.reg_date,
+            PHONE: patient.phone,
+            ADDRESS: patient.address,
+            BRGYCODE: patient.brgy_code,
+            BRGYNAME: patient.brgy_name,
+            CITYCODE: patient.city_code,
+            CITYNAME: patient.city_name
+        }));
 
         const tableBody = document.getElementById("patient-table-body");
         const searchInput = document.getElementById("patient-search");
@@ -226,6 +211,7 @@
         }
 
         let ascending = true;
+        sortSelect.value = "LASTNAME";
         const selectedPatients = new Set();
 
         const patientColumns = [
@@ -317,12 +303,14 @@
                 const matchesSearch = patientColumns.some(column => String(patient[column] ?? "").toLowerCase().includes(search));
                 return matchesSearch && matchesPatientFilters(patient);
             });
-
+            
+            /*
             // ignore case and sort numbers naturally
             filteredPatients.sort((a, b) => {
                 const comparison = String(a[sortBy] ?? "").localeCompare(String(b[sortBy] ?? ""), undefined, { sensitivity: "base", numeric: true });
                 return ascending ? comparison : -comparison;
             });
+            */
 
             tableBody.replaceChildren();
 
@@ -672,56 +660,18 @@
             });
         }
 
-        function renderAgeDistribution() {
-            const ageGroups = {
-                "0–12": 0,
-                "13–17": 0,
-                "18–24": 0,
-                "25–34": 0,
-                "35–44": 0,
-                "45–54": 0,
-                "55–64": 0,
-                "65+": 0
-            };
+        async function renderAgeDistribution() {
+            const response = await fetch("/api/patients/age-distribution");
 
-            let validAgeCount = 0;
+            if(!response.ok) {
+                throw new Error("Failed to load age distribution.");
+            }
 
-            patients.forEach(patient => {
-                const age = getPatientAge(patient.BIRTHDT);
+            const data = await response.json();
+            const entries = Object.entries(data);
+            const total = entries.reduce((sum, entry) => sum + entry[1], 0);
 
-                if(age === null) {
-                    return;
-                }
-
-                validAgeCount++;
-
-                if(age <= 12) {
-                    ageGroups["0–12"]++;
-                }
-                else if(age <= 17) {
-                    ageGroups["13–17"]++;
-                }
-                else if(age <= 24) {
-                    ageGroups["18–24"]++;
-                }
-                else if(age <= 34) {
-                    ageGroups["25–34"]++;
-                }
-                else if(age <= 44) {
-                    ageGroups["35–44"]++;
-                }
-                else if(age <= 54) {
-                    ageGroups["45–54"]++;
-                }
-                else if(age <= 64) {
-                    ageGroups["55–64"]++;
-                }
-                else {
-                    ageGroups["65+"]++;
-                }
-            });
-
-            renderDistribution("age-distribution", Object.entries(ageGroups), validAgeCount);
+            renderDistribution("age-distribution", entries, total);
         }
 
         function renderCityDistribution() {
@@ -734,7 +684,9 @@
 
         function updatePatientAnalytics() {
             updatePatientInformation();
-            renderAgeDistribution();
+            renderAgeDistribution().catch(error => {
+                console.error("Age distribution failed:", error);
+            });
             renderCityDistribution();
 
             if(typeof lucide !== "undefined") {
@@ -856,7 +808,7 @@
         setDefaultDates();
 
         // GENERATE REPORT
-        function generateReport() {
+        async function generateReport() {
             errorMessage.textContent = "";
 
             if(!startDate.value || !endDate.value) {
@@ -868,70 +820,41 @@
                 return;
             }
 
-            const filteredCases = cases.filter(record => {
-                // remove time component for date comparison
-                const reportedDate = record.reported_at.slice(0, 10);
-
-                return reportedDate >= startDate.value &&
-                    reportedDate <= endDate.value &&
-                    (!cityFilter.value || record.city_code === cityFilter.value) &&
-                    (!barangayFilter.value || record.brgy_code === barangayFilter.value) &&
-                    (!diseaseFilter.value || record.disease === diseaseFilter.value) &&
-                    (!classificationFilter.value || record.class === classificationFilter.value) &&
-                    (!outcomeFilter.value || record.outcome === outcomeFilter.value);
+            const params = new URLSearchParams({
+                startDate: startDate.value,
+                endDate: endDate.value
             });
 
-            // group by city, barangay, and disease
-            const groups = new Map();
+            if(cityFilter.value) params.set("cityCode", cityFilter.value);
+            if(barangayFilter.value) params.set("brgyCode", barangayFilter.value);
+            if(diseaseFilter.value) params.set("disease", diseaseFilter.value);
+            if(classificationFilter.value) params.set("classification", classificationFilter.value);
+            if(outcomeFilter.value) params.set("outcome", outcomeFilter.value);
 
-            filteredCases.forEach(record => {
-                const key = JSON.stringify([record.city_code, record.brgy_code, record.disease]);
+            try {
+                const response = await fetch(`/api/patients/residence-report?${params}`);
 
-                if(!groups.has(key)) {
-                    groups.set(key, {
-                        city_code: record.city_code,
-                        city_name: record.city_name,
-                        brgy_code: record.brgy_code,
-                        brgy_name: record.brgy_name,
-                        disease: record.disease,
-                        case_count: 0,
-                        patients: new Set(),
-                        confirmed_count: 0
-                    });
+                if(!response.ok) {
+                    throw new Error("Failed to generate report.");
                 }
 
-                const group = groups.get(key);
+                const data = await response.json();
 
-                group.case_count++;
-                group.patients.add(record.pat_no);
+                reportRows = data.map(record => ({
+                    city_name: record.city_name,
+                    brgy_name: record.brgy_name,
+                    disease: record.disease,
+                    case_count: record.CaseCount,
+                    patient_count: record.DistinctPatients,
+                    confirmed_count: record.ConfirmedCases
+                }));
 
-                if(record.class === "Confirmed") {
-                    group.confirmed_count++;
-                }
-            });
-
-            // use set size to count distinct patients
-            reportRows = [...groups.values()].map(group => ({
-                city_code: group.city_code,
-                city_name: group.city_name,
-                brgy_code: group.brgy_code,
-                brgy_name: group.brgy_name,
-                disease: group.disease,
-                case_count: group.case_count,
-                patient_count: group.patients.size,
-                confirmed_count: group.confirmed_count
-            }));
-
-            // if comparison returns 0, sort by next field
-            reportRows.sort((a, b) => {
-                return a.city_name.localeCompare(b.city_name) ||
-                    a.brgy_name.localeCompare(b.brgy_name) ||
-                    a.disease.localeCompare(b.disease) ||
-                    a.city_code.localeCompare(b.city_code) ||
-                    a.brgy_code.localeCompare(b.brgy_code);
-            });
-
-            renderReport();
+                renderReport();
+            }
+            catch(error) {
+                errorMessage.textContent = error.message;
+                console.error(error);
+            }
         }
 
         // RENDER REPORT TABLE
@@ -1005,19 +928,13 @@
     }
 
     // INITIALIZE MODULE
-    try {
-        initMem1Map();
-    }
-    catch(error) {
+    initMem1Map().catch(error => {
         console.error("Map initialization failed:", error);
-    }
+    });
 
-    try {
-        initMem1Table();
-    }
-    catch(error) {
+    initMem1Table().catch(error => {
         console.error("Table initialization failed:", error);
-    }
+    });
 
     try {
         initMem1Report();
