@@ -61,10 +61,12 @@
                 if(!response.ok) {
                     throw new Error("Failed to load NCR GeoJSON.");
                 }
+
                 return response.json();
             }).then(data => {
                 if(!mapElement.isConnected) {
                     map.remove();
+                    
                     return;
                 }
 
@@ -307,14 +309,6 @@
                     const matchesSearch = patientColumns.some(column => String(patient[column] ?? "").toLowerCase().includes(search));
                     return matchesSearch && matchesPatientFilters(patient);
                 });
-                
-                /*
-                // ignore case and sort numbers naturally
-                filteredPatients.sort((a, b) => {
-                    const comparison = String(a[sortBy] ?? "").localeCompare(String(b[sortBy] ?? ""), undefined, { sensitivity: "base", numeric: true });
-                    return ascending ? comparison : -comparison;
-                });
-                */
 
                 tableBody.replaceChildren();
 
@@ -1021,8 +1015,6 @@
             addPatientButton.addEventListener("click", () => {
                 openPopup("add");
             });
-
-
 
             // PATIENT ANALYTICS
             function getPatientAge(birthDate) {
