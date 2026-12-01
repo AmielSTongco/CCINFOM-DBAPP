@@ -3,9 +3,13 @@ package com.ccinfom.ccinfom_dbapp.controller;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -39,7 +43,7 @@ public class FacilityController {
 
     @GetMapping("/{facNo}")
     public Facility getFacilityByNo(@PathVariable String facNo) {
-        return facilityRepository.getFacilityByNo(facNo);
+        return facilityService.getFacilityDetails(facNo);
     }
 
     @GetMapping("/summary-by-type")
@@ -52,8 +56,32 @@ public class FacilityController {
         return facilityRepository.getFacilityStatusCounts();
     }
 
+    @GetMapping("/count-by-city")
+    public List<Map<String, Object>> getFacilityCountByCity() {
+        return facilityRepository.getFacilityCountByCity();
+    }
+
     @PostMapping
-    public Facility saveFacility(@RequestBody Facility facility) {
-        return facilityService.saveDetails(facility);
+    public ResponseEntity<Facility> createFacility(@RequestBody Facility facility) {
+        Facility createdFacility = facilityService.createDetails(facility);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdFacility);
+    }
+
+    @PutMapping("/{facNo}")
+    public ResponseEntity<Facility> updateFacility(
+            @PathVariable String facNo,
+            @RequestBody Facility facility) {
+        return ResponseEntity.ok(facilityService.updateDetails(facNo, facility));
+    }
+
+    @DeleteMapping("/{facNo}")
+    public ResponseEntity<Void> deleteFacility(@PathVariable String facNo) {
+        facilityService.deleteFacility(facNo);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/kpis")
+    public Map<String, Object> getFacilityKpis() {
+        return facilityService.getKpiSummary();
     }
 }

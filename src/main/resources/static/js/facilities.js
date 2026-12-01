@@ -168,22 +168,29 @@
         }
 
         /* ---------- kpi ---------- */
-        function renderKpis(rows) {
+        function renderKpis(rows = []) {
             const set = (id, value) => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = value;
             };
 
+            const statusOf = f => String(f.facStat ?? f.fac_stat ?? f.status ?? "").trim().toLowerCase();
+            const bedsOf = f => Number(f.bedCount ?? f.bed_count ?? f.bedCap ?? f.bed_cap ?? 0) || 0;
+            const catchPopOf = f => Number(f.catchPop ?? f.catch_pop ?? f.catchmentPop ?? f.catchment_pop ?? 0) || 0;
+
             const total = rows.length;
-            const active = rows.filter(f => f.facStat === "Active").length;
-            const closed = rows.filter(f => f.facStat === "Closed").length;
-            const localities = new Set(rows.map(f => f.locality).filter(Boolean)).size;
+            const active = rows.filter(f => statusOf(f) === "active").length;
+            const suspended = rows.filter(f => statusOf(f) === "suspended").length;
+            const closed = rows.filter(f => statusOf(f) === "closed").length;
+            const bedCapacity = rows.reduce((sum, f) => sum + bedsOf(f), 0);
+            const catchPopulation = rows.reduce((sum, f) => sum + catchPopOf(f), 0);
 
             set("kpi-total-facilities", total.toLocaleString());
             set("kpi-active-facilities", active.toLocaleString());
+            set("kpi-suspended-facilities", suspended.toLocaleString());
             set("kpi-closed-facilities", closed.toLocaleString());
-            set("kpi-localities-count", localities.toLocaleString());
-            // Total reported cases and most active facility need case data (see below)
+            set("kpi-bed-capacity", bedCapacity.toLocaleString());
+            set("kpi-catch-population", catchPopulation.toLocaleString());
         }
 
         /* ---------- detail panel ---------- */
@@ -463,28 +470,12 @@
                 keyboard: false
             });
 
-            const cases = {
-                "Caloocan": 125,
-                "Las Piñas": 80,
-                "Makati": 220,
-                "Malabon": 50,
-                "Mandaluyong": 130,
-                "Manila": 450,
-                "Marikina": 120,
-                "Muntinlupa": 75,
-                "Navotas": 40,
-                "Parañaque": 150,
-                "Pasay": 180,
-                "Pasig": 250,
-                "Pateros": 15,
-                "Quezon City": 500,
-                "San Juan": 60,
-                "Taguig": 300,
-                "Valenzuela": 190
-            };
-
             function getCityName(feature) {
-                return String(feature.properties?.adm3_en ?? "")
+                return normalizeCityName(feature.properties?.adm3_en);
+            }
+
+            function normalizeCityName(cityName) {
+                return String(cityName ?? "")
                     .trim()
                     .replace(/^City of /i, "")
                     .replace(/ City$/i, "")
@@ -503,30 +494,36 @@
                 return "#FFEDA0";
             }
 
-            fetch("/ncr.geojson")
-                .then(response => {
+            Promise.all([
+                fetch("/ncr.geojson").then(response => {
                     if (!response.ok) {
                         throw new Error(`Failed to load NCR GeoJSON (${response.status}).`);
                     }
                     return response.json();
-                })
-                .then(data => {
+                }),
+                apiGet("/count-by-city")
+            ])
+                .then(([data, facilityCountRows]) => {
                     if (!mapElement.isConnected) {
                         map.remove();
                         return;
                     }
 
+                    const facilityCounts = Object.fromEntries(
+                        facilityCountRows.map(row => [normalizeCityName(row.city_name), Number(row.FacilityCount)])
+                    );
+
                     const ncrLayer = L.geoJSON(data, {
                         style: feature => ({
-                            fillColor: getColor(cases[getCityName(feature)] ?? 0),
+                            fillColor: getColor(facilityCounts[getCityName(feature)] ?? 0),
                             fillOpacity: 1,
                             color: "#ffffff",
                             weight: 1.5
                         }),
                         onEachFeature: (feature, layer) => {
                             const city = getCityName(feature);
-                            const count = cases[city] ?? 0;
-                            layer.bindTooltip(`${city}: ${count.toLocaleString()} cases`, {
+                            const count = facilityCounts[city] ?? 0;
+                            layer.bindTooltip(`${city}: ${count.toLocaleString()} facilities`, {
                                 sticky: true,
                                 direction: "top",
                                 opacity: 1,
