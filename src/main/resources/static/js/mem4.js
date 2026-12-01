@@ -195,8 +195,6 @@ function initializeLaboratoryPanels() {
         }
     }
 
-    //loadInvestigationTypes();
-
     // =====================================
     // CLEAR INVESTIGATION FORM
     // =====================================
@@ -697,10 +695,6 @@ function initializeLaboratoryPanels() {
     const previousAdmissionPage = document.getElementById("previousAdmissionPage");
     const nextAdmissionPage = document.getElementById("nextAdmissionPage");
     const admissionPageInformation = document.getElementById("admissionPageInformation");
-    const transferHospitalNumber = document.getElementById("transferHospitalNumber");
-    const transferWard = document.getElementById("transferWard");
-    const transferHospitalGroup = document.getElementById("transferHospitalGroup");
-    const transferWardGroup = document.getElementById("transferWardGroup");
     const deathWarningGroup = document.getElementById("deathWarningGroup");
 
     // =====================================
@@ -708,32 +702,22 @@ function initializeLaboratoryPanels() {
     // =====================================
 
     function updateAdmissionStatusFields() {
+        const isDied = admissionStatus.value === "Died";
 
-        const status = admissionStatus.value;
-        const isTransferred = status === "Transferred";
-        const isDied = status === "Died";
-
-        transferHospitalGroup.style.display = isTransferred ? "block" : "none";
-        transferWardGroup.style.display = isTransferred ? "block" : "none";
         deathWarningGroup.style.display = isDied ? "block" : "none";
-
-        if (!isTransferred) {
-            transferHospitalNumber.value = "";
-            transferWard.value = "";
-        }
     }
 
     admissionStatus.addEventListener("change", updateAdmissionStatusFields);
     updateAdmissionStatusFields();
-    
+        
     // ---------------------------------
     // CHECK REQUIRED ELEMENTS
     // ---------------------------------
 
     if (admissionCaseReference && admissionNumber && hospitalNumber && hospitalReference && admissionDate && admissionWard && admissionStatus && dischargeDate && admissionRemarks && saveAdmissionButton && clearAdmissionButton && searchAdmissions && admissionTableBody && previousAdmissionPage && nextAdmissionPage && admissionPageInformation) {
-
         const admissionsPerPage = 5;
         let editingAdmissionIndex = null;
+        let originalAdmissionKey = null;
         let currentAdmissionPage = 1;
 
         // ---------------------------------
@@ -750,10 +734,11 @@ function initializeLaboratoryPanels() {
             admissionStatus.value = "Admitted";
             dischargeDate.value = "";
             admissionRemarks.value = "";
-            transferHospitalNumber.value = "";
-            transferWard.value = "";
+
             editingAdmissionIndex = null;
+            originalAdmissionKey = null;
             saveAdmissionButton.textContent = "Save Admission";
+
             updateAdmissionStatusFields();
         }
 
@@ -775,10 +760,54 @@ function initializeLaboratoryPanels() {
                 admissionWard: admissionWard.value.trim(),
                 admissionStatus: admissionStatus.value,
                 dischargeDate: dischargeDate.value,
-                admissionRemarks: admissionRemarks.value.trim(),
-                transferHospitalNumber: transferHospitalNumber.value.trim(),
-                transferWard: transferWard.value.trim(),
+                admissionRemarks: admissionRemarks.value.trim()
             };
+        }
+
+        // ---------------------------------
+        // LOAD ADMISSIONS FROM BACKEND
+        // ---------------------------------
+
+        async function loadAdmissions() {
+            try {
+                const response = await fetch("/api/admissions");
+
+                if (!response.ok) {
+                    throw new Error("Failed to retrieve admissions.");
+                }
+
+                const backendAdmissions = await response.json();
+
+                // Clear existing frontend records.
+                admissions.length = 0;
+
+                // Convert backend records into frontend format.
+                backendAdmissions.forEach(function (record) {
+                    admissions.push({
+                        caseReference: record.id.caseNo,
+                        admissionNumber: String(record.id.admNo),
+                        hospitalNumber: record.hospNo,
+                        hospitalReference: record.hospRef,
+                        admissionDate: record.admittedAt
+                            ? record.admittedAt.substring(0, 16)
+                            : "",
+                        dischargeDate: record.dischargeAt
+                            ? record.dischargeAt.substring(0, 16)
+                            : "",
+                        admissionWard: record.ward,
+                        admissionStatus: record.admStat,
+                        admissionRemarks: record.remarks || ""
+                    });
+                });
+
+                refreshAdmissions(true);
+
+                console.log("Admissions loaded successfully.");
+
+            } catch (error) {
+                console.error("Error loading admissions:", error);
+                alert("Unable to load admission records from the server.");
+            }
         }
 
         // ---------------------------------
@@ -877,27 +906,6 @@ function initializeLaboratoryPanels() {
                 return false;
             }
 
-            // TRANSFER VALIDATION
-            if (data.admissionStatus === "Transferred") {
-                if (!data.transferHospitalNumber) {
-                    alert("Please enter the destination hospital number.");
-                    transferHospitalNumber.focus();
-                    return false;
-                }
-
-                if (!data.transferWard) {
-                    alert("Please enter the destination ward.");
-                    transferWard.focus();
-                    return false;
-                }
-
-                if ( data.transferHospitalNumber.toLowerCase() === data.hospitalNumber.toLowerCase()) {
-                    alert("The destination hospital must be different from the current hospital.");
-                    transferHospitalNumber.focus();
-                    return false;
-                }
-            }
-
             // DEATH DISPOSITION CONFIRMATION
             if (data.admissionStatus === "Died") {
                 const confirmed = confirm("You selected Died. This requires the corresponding case outcome " + "and patient status to be updated. Do you want to continue?");
@@ -926,10 +934,8 @@ function initializeLaboratoryPanels() {
                     };
                 })
                 .filter(function (item) {
-
                     const record = item.record;
-
-                    return (record.caseReference.toLowerCase().includes(searchValue) || record.admissionNumber.toLowerCase().includes(searchValue) || record.hospitalNumber.toLowerCase().includes(searchValue) || record.hospitalReference.toLowerCase().includes(searchValue));
+                    return (String(record.caseReference || "").toLowerCase().includes(searchValue) || String(record.admissionNumber || "").toLowerCase().includes(searchValue) || String(record.hospitalNumber || "").toLowerCase().includes(searchValue) || String(record.hospitalReference || "").toLowerCase().includes(searchValue));
                 });
         }
 
@@ -969,7 +975,7 @@ function initializeLaboratoryPanels() {
                 const row = document.createElement("tr");
                 const cell = document.createElement("td");
 
-                cell.colSpan = 11;
+                cell.colSpan = 9;
                 cell.className = "empty-table";
 
                 cell.textContent = admissions.length === 0
@@ -996,19 +1002,13 @@ function initializeLaboratoryPanels() {
                         ? new Date(record.dischargeDate).toLocaleString()
                         : "N/A",
                     record.admissionWard,
-                    record.admissionStatus === "Transferred"
-                        ? record.transferHospitalNumber
-                        : "N/A",
-                    record.admissionStatus === "Transferred"
-                        ? record.transferWard
-                        : "N/A",
                     record.admissionStatus
                 ];
 
                 values.forEach(function (value, index) {
                     const cell = document.createElement("td");
 
-                    if (index === 9) {
+                    if (index === 7) {
                         const status = document.createElement("span");
                         status.className = "result-status " + String(value).toLowerCase().replace(/\s+/g, "-");
                         status.textContent = value || "N/A";
@@ -1064,7 +1064,7 @@ function initializeLaboratoryPanels() {
         // SAVE OR UPDATE ADMISSION
         // ---------------------------------
 
-        saveAdmissionButton.addEventListener("click", function () {
+        saveAdmissionButton.addEventListener("click", async function () {
             const newAdmission = getAdmissionFormData();
 
             if (!validateAdmission(newAdmission)) {
@@ -1074,42 +1074,56 @@ function initializeLaboratoryPanels() {
             // Check duplicate Case Reference + Admission Number.
             const duplicateAdmission = admissions.findIndex(
                 function (record, index) {
-                    return (record.caseReference.trim().toLowerCase() === newAdmission.caseReference.trim().toLowerCase() && String(record.admissionNumber).trim() === String(newAdmission.admissionNumber).trim() && index !== editingAdmissionIndex);
+                    return (record.caseReference.trim().toLowerCase() === newAdmission.caseReference.trim().toLowerCase() && String(record.admissionNumber).trim() ===  String(newAdmission.admissionNumber).trim() && index !== editingAdmissionIndex);
                 }
             );
 
             if (duplicateAdmission !== -1) {
-                alert("This Case Reference Number and Admission Number " + "combination already exists.");
+                alert("This Case Reference Number and Admission Number combination already exists.");
                 admissionNumber.focus();
                 return;
             }
 
-            if (duplicateCaseHospital !== -1) {
-                alert("This Case Reference Number and Hospital Number " + "combination already exists.");
-                admissionCaseReference.focus();
-                return;
-            }
+            const admissionData = {
+                id: {admNo: Number(editingAdmissionIndex === null ? newAdmission.admissionNumber : originalAdmissionKey.admissionNumber), caseNo: editingAdmissionIndex === null ? newAdmission.caseReference : originalAdmissionKey.caseReference},
+                hospNo: newAdmission.hospitalNumber,
+                hospRef: newAdmission.hospitalReference,
+                admittedAt: newAdmission.admissionDate,
+                dischargeAt: newAdmission.dischargeDate || null,
+                ward: newAdmission.admissionWard,
+                admStat: newAdmission.admissionStatus,
+                remarks: newAdmission.admissionRemarks || null
+            };
 
-            if (editingAdmissionIndex === null) {
-                admissions.push(newAdmission);
-                alert("Admission saved successfully.");
+            const isEditing = editingAdmissionIndex !== null;
+
+            const url = isEditing ? "/api/admissions/" + encodeURIComponent(originalAdmissionKey.caseReference) + "/" + encodeURIComponent(originalAdmissionKey.admissionNumber) : "/api/admissions";
+
+            try {
+                const response = await fetch(url, {method: isEditing ? "PUT" : "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(admissionData)});
+
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(errorMessage || "Unable to save admission.");
+                }
+
+                alert(isEditing ? "Admission updated successfully." : "Admission saved successfully.");
+                clearAdmissionForm();
+                await loadAdmissions();
 
             } 
             
-            else {
-                admissions[editingAdmissionIndex] = newAdmission;
-                alert("Admission updated successfully.");
+            catch (error) {
+                console.error("Error saving admission:", error);
+                alert("Unable to save admission: " + error.message);
             }
-
-            clearAdmissionForm();
-            refreshAdmissions(true);
         });
 
         // ---------------------------------
         // EDIT AND DELETE ADMISSIONS
         // ---------------------------------
 
-        admissionTableBody.addEventListener("click", function (event) {
+        admissionTableBody.addEventListener("click", async function (event) {
             const target = event.target;
 
             if (!target.matches(".edit-button, .delete-button")) {
@@ -1134,10 +1148,9 @@ function initializeLaboratoryPanels() {
                 admissionStatus.value = record.admissionStatus;
                 dischargeDate.value = record.dischargeDate;
                 admissionRemarks.value = record.admissionRemarks;
-                transferHospitalNumber.value = record.transferHospitalNumber || "";
-                transferWard.value = record.transferWard || "";
                 updateAdmissionStatusFields();
                 editingAdmissionIndex = index;
+                originalAdmissionKey = {caseReference: record.caseReference, admissionNumber: record.admissionNumber};
                 saveAdmissionButton.textContent = "Update Admission";
                 admissionCaseReference.scrollIntoView({behavior: "smooth",block: "center"});
             }
@@ -1150,18 +1163,30 @@ function initializeLaboratoryPanels() {
                     return;
                 }
 
-                admissions.splice(index, 1);
+                const record = admissions[index];
 
-                if (editingAdmissionIndex === index) {
-                    clearAdmissionForm();
+                try {
+                    const response = await fetch("/api/admissions/" + encodeURIComponent(record.caseReference) + "/" + encodeURIComponent(record.admissionNumber), {method: "DELETE"});
+
+                    if (!response.ok) {
+                        const errorMessage = await response.text();
+                        throw new Error(errorMessage || "Unable to delete admission.");
+                    }
+
+                    if (editingAdmissionIndex === index) {
+                        clearAdmissionForm();
+                    }
+
+                    alert("Admission deleted successfully.");
+
+                    await loadAdmissions();
+
                 } 
                 
-                else if (editingAdmissionIndex !== null && index < editingAdmissionIndex) {
-                    editingAdmissionIndex--;
+                catch (error) {
+                    console.error("Error deleting admission:", error);
+                    alert("Unable to delete admission: " + error.message);
                 }
-
-                refreshAdmissions(false);
-                alert("Admission deleted successfully.");
             }
         });
 
@@ -1186,7 +1211,7 @@ function initializeLaboratoryPanels() {
         });
 
         // INITIAL DISPLAY
-        refreshAdmissions(true);
+        loadAdmissions();
         console.log("Admissions functionality initialized.");
 
     } 
@@ -1523,6 +1548,7 @@ function initializeLaboratoryPanels() {
         console.warn("Some Investigation Records elements are missing. " + "The Records panel functionality was not initialized.");
     }
 
+   
     // =====================================
     // LABORATORY REPORT ELEMENTS
     // =====================================
@@ -1576,7 +1602,6 @@ function initializeLaboratoryPanels() {
                 reportLaboratory.appendChild(option);
             });
 
-            // Preserve the previous selection when possible.
             if (laboratories.includes(selectedLaboratory)) {
                 reportLaboratory.value = selectedLaboratory;
             }
@@ -1603,12 +1628,13 @@ function initializeLaboratoryPanels() {
         }
 
         // ---------------------------------
-        // GENERATE REPORT
+        // GENERATE REPORT FROM BACKEND
         // ---------------------------------
 
-        function generateLaboratoryReport() {
+        async function generateLaboratoryReport() {
             const dateFrom = reportDateFrom.value;
             const dateTo = reportDateTo.value;
+            const minimumCountValue = reportMinimumCount.value.trim();
 
             // Validate date range.
             if (dateFrom && dateTo && dateFrom > dateTo) {
@@ -1617,8 +1643,6 @@ function initializeLaboratoryPanels() {
             }
 
             // Validate minimum investigation count.
-            const minimumCountValue = reportMinimumCount.value.trim();
-
             if (minimumCountValue !== "") {
                 const minimumCount = Number(minimumCountValue);
 
@@ -1629,117 +1653,117 @@ function initializeLaboratoryPanels() {
                 }
             }
 
-            updateReportLaboratories();
+            // Build backend request parameters.
+            const params = new URLSearchParams();
 
-            // ---------------------------------
-            // APPLY FILTERS
-            // ---------------------------------
-
-            const filteredInvestigations = investigations.filter(record => {
-                const receivedDate = record.dateReceived ? String(record.dateReceived).slice(0, 10) : "";
-                const matchesDateFrom = !dateFrom || (receivedDate && receivedDate >= dateFrom);
-                const matchesDateTo = !dateTo || (receivedDate && receivedDate <= dateTo);
-                const matchesLaboratory = !reportLaboratory.value || record.laboratoryNumber === reportLaboratory.value;
-                const matchesSpecimen = !reportSpecimen.value || record.specimen === reportSpecimen.value;
-                const matchesDisease = !reportDisease.value || record.disease === reportDisease.value;
-                const matchesResult = !reportResult.value || record.result === reportResult.value;
-                return (matchesDateFrom && matchesDateTo && matchesLaboratory && matchesSpecimen && matchesDisease && matchesResult);
-            });
-
-            // ---------------------------------
-            // CALCULATE SUMMARY STATISTICS
-            // ---------------------------------
-
-            const totalInvestigations = filteredInvestigations.length;
-            const distinctCases = new Set(filteredInvestigations.map(record => record.caseReference).filter(value => value));
-            const distinctLaboratories = new Set(filteredInvestigations.map(record => record.laboratoryNumber).filter(value => value));
-            const positiveResults = filteredInvestigations.filter(record => record.result === "Positive").length;
-            reportTotalInvestigations.textContent = totalInvestigations;
-            reportDistinctCases.textContent = distinctCases.size;
-            reportTotalLaboratories.textContent = distinctLaboratories.size;
-            reportPositiveResults.textContent = positiveResults;
-
-            // ---------------------------------
-            // GROUP INVESTIGATIONS
-            // ---------------------------------
-
-            const groupedRecords = new Map();
-
-            filteredInvestigations.forEach(record => {
-
-                const groupKey = JSON.stringify([record.laboratoryNumber, record.disease, record.specimen, record.result]);
-
-                if (!groupedRecords.has(groupKey)) {
-                    groupedRecords.set(groupKey, {laboratory: record.laboratoryNumber, disease: record.disease, specimen: record.specimen, result: record.result, count: 0,cases: new Set()});
-                }
-
-                const group = groupedRecords.get(groupKey);
-                group.count++;
-                group.cases.add(record.caseReference);
-            });
-
-            // ---------------------------------
-            // DISPLAY REPORT TABLE
-            // ---------------------------------
-
-            reportTableBody.innerHTML = "";
-
-            // Apply minimum investigation count.
-            const minimumCount = minimumCountValue === "" ? 1 : Number(minimumCountValue);
-            const filteredGroups = [...groupedRecords.values()].filter(group => group.count >= minimumCount);
-
-            if (filteredGroups.length === 0) {
-                const row = document.createElement("tr");
-                const cell = document.createElement("td");
-                cell.colSpan = 6;
-                cell.className = "empty-table";
-                cell.textContent = "No investigation records match the selected filters.";
-                row.appendChild(cell);
-                reportTableBody.appendChild(row);
-
-            } 
-            
-            else {
-
-                // Sort report groups.
-                const sortedGroups = filteredGroups.sort((a, b) => {
-                    const laboratoryComparison = String(a.laboratory || "").localeCompare(String(b.laboratory || ""));
-
-                    if (laboratoryComparison !== 0) {
-                        return laboratoryComparison;
-                    }
-
-                    const diseaseComparison = String(a.disease || "").localeCompare(String(b.disease || ""));
-
-                    if (diseaseComparison !== 0) {
-                        return diseaseComparison;
-                    }
-
-                    const specimenComparison = String(a.specimen || "").localeCompare(String(b.specimen || ""));
-
-                    if (specimenComparison !== 0) {
-                        return specimenComparison;
-                    }
-
-                    return String(a.result || "").localeCompare(String(b.result || ""));
-                });
-
-                // Display report rows.
-                sortedGroups.forEach(group => {
-                    const row = document.createElement("tr");
-                    const values = [group.laboratory || "N/A",group.disease || "N/A", group.specimen || "N/A", group.result || "N/A", group.count, group.cases.size];
-
-                    values.forEach(value => {
-                        const cell = document.createElement("td");
-                        cell.textContent = value;
-                        row.appendChild(cell);
-                    });
-
-                    reportTableBody.appendChild(row);
-                });
+            if (dateFrom) {
+                params.append("dateFrom", dateFrom);
             }
 
-            reportGeneratedMessage.textContent = `Report generated successfully. ${totalInvestigations} investigation record(s) included.`;
+            if (dateTo) {
+                params.append("dateTo", dateTo);
+            }
+
+            if (reportLaboratory.value) {
+                params.append("labNo", reportLaboratory.value);
+            }
+
+            if (reportDisease.value) {
+                params.append("disease", reportDisease.value);
+            }
+
+            if (reportSpecimen.value) {
+                params.append("specimen", reportSpecimen.value);
+            }
+
+            if (reportResult.value) {
+                params.append("result", reportResult.value);
+            }
+
+            if (minimumCountValue !== "") {
+                params.append("minInvestigationCount", minimumCountValue);
+            }
+
+            try {
+                generateReportButton.disabled = true;
+                reportGeneratedMessage.textContent = "Generating report...";
+                const response = await fetch("/api/labtest-reports?" + params.toString());
+
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(errorMessage || "Unable to generate report.");
+                }
+
+                // The backend now returns an object instead of a plain array.
+                const responseData = await response.json();
+                const reportData = responseData.reports || [];
+                const totalDistinctCases = Number(responseData.totalDistinctCases || 0);
+
+                // ---------------------------------
+                // CALCULATE SUMMARY STATISTICS
+                // ---------------------------------
+
+                const totalInvestigations = reportData.reduce((total, record) => total + Number(record.investigationCount || 0), 0);
+                const distinctLaboratories = new Set(reportData.map(record => record.labNo).filter(Boolean));
+                const positiveResults = reportData.filter(record => record.result === "Positive").reduce((total, record) => total + Number(record.investigationCount || 0), 0);
+
+                // Update summary cards.
+                reportTotalInvestigations.textContent = totalInvestigations;
+                reportDistinctCases.textContent = totalDistinctCases;
+                reportTotalLaboratories.textContent = distinctLaboratories.size;
+                reportPositiveResults.textContent = positiveResults;
+
+                // ---------------------------------
+                // DISPLAY REPORT TABLE
+                // ---------------------------------
+
+                reportTableBody.innerHTML = "";
+
+                if (reportData.length === 0) {
+                    const row = document.createElement("tr");
+                    const cell = document.createElement("td");
+                    cell.colSpan = 6;
+                    cell.className = "empty-table";
+                    cell.textContent = "No investigation records match the selected filters.";
+                    row.appendChild(cell);
+                    reportTableBody.appendChild(row);
+                }
+
+                else {
+                    reportData.forEach(function (record) {
+                        const row = document.createElement("tr");
+                        const values = [
+                            record.labName || "N/A",
+                            record.disease || "N/A",
+                            record.specimen || "N/A",
+                            record.result || "N/A",
+                            record.investigationCount ?? 0,
+                            record.distinctCases ?? 0
+                        ];
+
+                        values.forEach(function (value) {
+                            const cell = document.createElement("td");
+                            cell.textContent = value;
+                            row.appendChild(cell);
+                        });
+
+                        reportTableBody.appendChild(row);
+                    });
+                }
+
+                reportGeneratedMessage.textContent = `Report generated successfully. ${totalInvestigations} investigation record(s) included.`;
+                console.log("Laboratory report generated successfully.");
+            }
+
+            catch (error) {
+                console.error("Error generating laboratory report:", error);
+                reportGeneratedMessage.textContent = "Unable to generate report.";
+                alert("Unable to generate laboratory report: " + error.message);
+            }
+
+            finally {
+                generateReportButton.disabled = false;
+            }
         }
 
         // ---------------------------------
@@ -1763,7 +1787,7 @@ function initializeLaboratoryPanels() {
         // ---------------------------------
 
         generateReportButton.addEventListener("click", generateLaboratoryReport);
-        clearReportFiltersButton.addEventListener( "click", clearReportFilters);
+        clearReportFiltersButton.addEventListener("click", clearReportFilters);
         updateReportLaboratories();
         resetReportDisplay();
     }

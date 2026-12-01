@@ -1,57 +1,23 @@
 package com.ccinfom.ccinfom_dbapp.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.IdClass;
-import jakarta.persistence.Table;
-
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "labtests")
-@IdClass(LabTestId.class)
 public class LabTest {
 
-    @Id
-    @Column(name = "case_no", length = 24)
     private String caseNo;
-
-    @Id
-    @Column(name = "test_no")
     private Integer testNo;
-
-    @Column(name = "lab_no", length = 20)
     private String labNo;
-
-    @Column(name = "lab_ref", length = 60)
     private String labRef;
-
-    @Column(name = "invest_id")
     private Integer investId;
-
-    @Column(name = "specimen")
     private String specimen;
-
-    @Column(name = "taken_at")
     private LocalDateTime takenAt;
-
-    @Column(name = "received_at", nullable = false)
     private LocalDateTime receivedAt;
-
-    @Column(name = "result")
     private String result;
-
-    @Column(name = "result_at")
     private LocalDateTime resultAt;
-
-    @Column(name = "remarks")
     private String remarks;
 
     public LabTest() {
     }
-
-    // Getters and setters
 
     public String getCaseNo() {
         return caseNo;

@@ -1,4 +1,94 @@
-<div class = "body-header">
+
+<div class="body-header">
     <h1>Dashboard</h1>
 </div>
 
+<div class="dashboard-content">
+
+    <!-- LABORATORY RESULTS CARD -->
+    <div class="dashboard-card laboratory-chart-card">
+
+        <div class="chart-card-header">
+            <h2>Laboratory Results Overview</h2>
+            <p>Summary of recorded laboratory investigations</p>
+        </div>
+
+        <div class="dashboard-counters" id="resultCounters">
+
+            <div class="counter-item">
+                <span>Positive</span>
+                <strong id="positiveCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Negative</span>
+                <strong id="negativeCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Pending</span>
+                <strong id="pendingCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Inconclusive</span>
+                <strong id="inconclusiveCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Invalid</span>
+                <strong id="invalidCount">0</strong>
+            </div>
+
+        </div>
+
+        <div class="chart-container">
+            <canvas id="laboratoryResultsChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- DISEASE DISTRIBUTION CARD -->
+    <div class="dashboard-card laboratory-chart-card">
+
+        <div class="chart-card-header">
+            <h2>Disease Distribution</h2>
+            <p>Investigations grouped by disease</p>
+        </div>
+
+        <div class="dashboard-counters" id="diseaseCounters">
+
+            <div class="counter-item">
+                <span>Dengue</span>
+                <strong id="dengueCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Measles</span>
+                <strong id="measlesCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Leptospirosis</span>
+                <strong id="leptospirosisCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Cholera</span>
+                <strong id="choleraCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Typhoid</span>
+                <strong id="typhoidCount">0</strong>
+            </div>
+
+        </div>
+
+        <div class="chart-container">
+            <canvas id="diseaseDistributionChart"></canvas>
+        </div>
+
+    </div>
+
+</div>

@@ -1,8 +1,7 @@
 package com.ccinfom.ccinfom_dbapp.service;
 
+import com.ccinfom.ccinfom_dbapp.dao.LabTestDAO;
 import com.ccinfom.ccinfom_dbapp.model.LabTest;
-import com.ccinfom.ccinfom_dbapp.model.LabTestId;
-import com.ccinfom.ccinfom_dbapp.repository.LabTestRepository;
 
 import org.springframework.stereotype.Service;
 
@@ -11,58 +10,59 @@ import java.util.Optional;
 
 @Service
 public class LabTestService {
-    private final LabTestRepository labTestRepository;
 
-    public LabTestService(LabTestRepository labTestRepository) {
-        this.labTestRepository = labTestRepository;
+    private final LabTestDAO labTestDAO;
+
+    public LabTestService(LabTestDAO labTestDAO) {
+        this.labTestDAO = labTestDAO;
     }
 
     // Retrieve all investigations
     public List<LabTest> getAllLabTests() {
-        return labTestRepository.findAll();
+        return labTestDAO.findAll();
     }
 
     // Retrieve an investigation using its composite primary key
     public Optional<LabTest> getLabTest(String caseNo, Integer testNo) {
-        LabTestId id = new LabTestId(caseNo, testNo);
-        return labTestRepository.findById(id);
+        return labTestDAO.findById(caseNo, testNo);
     }
 
     // Add an investigation
     public LabTest saveLabTest(LabTest labTest) {
         validateLabTest(labTest);
-        LabTestId id = new LabTestId(labTest.getCaseNo(), labTest.getTestNo());
 
-        if (labTestRepository.existsById(id)) {
+        if (labTestDAO.existsById(labTest.getCaseNo(), labTest.getTestNo())) {
             throw new IllegalArgumentException("This Case Reference and Test Number combination already exists.");
         }
 
-        return labTestRepository.save(labTest);
+        labTestDAO.insert(labTest);
+        return labTest;
     }
 
     // Update a Pending investigation
     public LabTest updateLabTest(LabTest labTest) {
         validateLabTest(labTest);
-        LabTestId id = new LabTestId(labTest.getCaseNo(), labTest.getTestNo());
-        LabTest existing = labTestRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Investigation record not found."));
+
+        LabTest existing = labTestDAO.findById(labTest.getCaseNo(), labTest.getTestNo()).orElseThrow(() -> new IllegalArgumentException("Investigation record not found."));
 
         if (!"Pending".equals(existing.getResult())) {
-            throw new IllegalArgumentException("Completed investigations cannot be edited.");
+            throw new IllegalArgumentException("Completed investigations cannot be edited."
+            );
         }
 
-        return labTestRepository.save(labTest);
+        labTestDAO.update(labTest);
+        return labTest;
     }
 
     // Delete a Pending investigation
     public void deleteLabTest(String caseNo, Integer testNo) {
-        LabTestId id = new LabTestId(caseNo, testNo);
-        LabTest existing = labTestRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Investigation record not found."));
+        LabTest existing = labTestDAO.findById(caseNo, testNo).orElseThrow(() -> new IllegalArgumentException("Investigation record not found."));
 
         if (!"Pending".equals(existing.getResult())) {
             throw new IllegalArgumentException("Completed investigations cannot be deleted.");
         }
 
-        labTestRepository.delete(existing);
+        labTestDAO.delete(caseNo, testNo);
     }
 
     // Validate investigation fields and chronology
@@ -83,6 +83,7 @@ public class LabTestService {
         if (labTest.getLabRef() == null || labTest.getLabRef().isBlank()) {
             throw new IllegalArgumentException("Laboratory Reference is required.");
         }
+
         if (labTest.getInvestId() == null) {
             throw new IllegalArgumentException("Test Name is required.");
         }
@@ -100,9 +101,7 @@ public class LabTestService {
         }
 
         // Valid specimen values
-        List<String> validSpecimens = List.of(
-            "Blood", "Serum", "Stool", "Urine", "Swab"
-        );
+        List<String> validSpecimens = List.of("Blood", "Serum", "Stool", "Urine", "Swab");
 
         if (!validSpecimens.contains(labTest.getSpecimen())) {
             throw new IllegalArgumentException("Invalid specimen type.");
@@ -124,7 +123,6 @@ public class LabTestService {
             if (labTest.getResultAt() != null) {
                 throw new IllegalArgumentException("Pending investigations cannot have a Result Date.");
             }
-
         } 
         
         else {
