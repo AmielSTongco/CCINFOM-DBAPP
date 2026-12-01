@@ -118,23 +118,40 @@
         </div>
     </div>
 
+    <div class="facility-actions">
+        <button type="button" id="btn-add-facility" class="btn-primary">
+            <img src="/icons/add_facility.svg" alt="" class="btn-icon" aria-hidden="true" />
+            <span>Add</span>
+        </button>
+        <button type="button" id="btn-edit-facility" class="btn-secondary" disabled>
+            <img src="/icons/edit.svg" alt="" class="btn-icon" aria-hidden="true" />
+            <span>Edit</span>
+        </button>
+        <button type="button" id="btn-delete-facility" class="btn-danger" disabled>
+            <img src="/icons/delete.svg" alt="" class="btn-icon" aria-hidden="true" />
+            <span>Delete</span>
+        </button>
+    </div>
+
     <div class="facility-layout" id="facility-layout">
         <!-- Primary Facility Activity Table -->
-        <div class="facility-table-wrapper">
-            <table class="facility-table">
-                <thead>
-                    <tr>
-                        <th>Reference</th>
-                        <th>Name</th>
-                        <th>Type</th>
-                        <th>Ownership</th>
-                        <th>Municipality / City</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody id="facility-body"></tbody>
-            </table>
-            <p id="facility-empty" class="facility-empty" hidden></p>
+        <div class="facility-table-card">
+            <div class="facility-table-wrapper">
+                <table class="facility-table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Ownership</th>
+                            <th>Municipality / City</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="facility-body"></tbody>
+                </table>
+                <p id="facility-empty" class="facility-empty" hidden></p>
+            </div>
         </div>
 
         <aside id="facility-panel" class="facility-panel" aria-hidden="true" aria-labelledby="facility-panel-title">
@@ -150,6 +167,21 @@
             </div>
         </aside>
     </div>
+
+    <dialog id="facility-popup" class="facility-popup" aria-labelledby="facility-popup-title">
+        <form id="facility-popup-form">
+            <div class="panel-header">
+                <div class="panel-heading">
+                    <h3 id="facility-popup-title" class="panel-title"></h3>
+                </div>
+                <button type="button" id="facility-popup-close" class="panel-close" aria-label="Close dialog">
+                    &times;
+                </button>
+            </div>
+            <div id="facility-popup-body" class="facility-popup-body"></div>
+            <p id="facility-popup-error" class="filter-error" role="alert" hidden></p>
+        </form>
+    </dialog>
 
     <p id="facility-count" class="facility-count"></p>
 
@@ -175,84 +207,182 @@
                 <canvas id="facilityOverallStatusChart"></canvas>
             </div>
         </div>
+
+        <!-- Choropleth Map -->
+        <div class="facility-chart-card map-container">
+            <p class="map-title">Geographical Distribution of Cases</p>
+
+            <div id="map"></div>
+
+            <div class="map-legend">
+                <!-- Keep your existing map legend HTML here -->
+            </div>
+        </div>
     </div>
+
     <p id="facility-chart-error" class="filter-error" role="alert" hidden></p>
 
-    <!-- NCR Choropleth Map -->
-    <div class="map-container">
-        <p class="map-title">
-            Geographical Distribution of Cases
-        </p>
-
-        <div id="map"></div>
-
-        <div class="map-legend">
-            <p class="map-legend-title">
-                Number of Cases
-            </p>
-
-            <div class="map-legend-scale">
-                <div class="map-legend-item">
-                    <div style="background-color: #FFEDA0;"></div>
-                    <span>0</span>
-                </div>
-                <div class="map-legend-item">
-                    <div style="background-color: #FEB24C;"></div>
-                    <span>1-50</span>
-                </div>
-                <div class="map-legend-item">
-                    <div style="background-color: #FD8D3C;"></div>
-                    <span>51-100</span>
-                </div>
-                <div class="map-legend-item">
-                    <div style="background-color: #FC4E2A;"></div>
-                    <span>101-200</span>
-                </div>
-                <div class="map-legend-item">
-                    <div style="background-color: #E31A1C;"></div>
-                    <span>201-300</span>
-                </div>
-                <div class="map-legend-item">
-                    <div style="background-color: #BD0026;"></div>
-                    <span>301-400</span>
-                </div>
-                <div class="map-legend-item">
-                    <div style="background-color: #800026;"></div>
-                    <span>401+</span>
-                </div>
+    <!-- Report Breakdown Table-->
+    <div class="report-container">
+        <div class="report-header">
+            <div class="distribution-icon cases-icon">
+                <img src="icons/cases.svg" alt="">
             </div>
 
-            <p class="map-legend-description">
-                Hover over a city to view its case count.
-            </p>
-        </div>
-    </div>
+            <div>
+                <p class="distribution-title">
+                    Reporting-Facility Activity
+                </p>
 
-    <!-- Report Breakdown Table-->
-    <div class="report-section">
-        <div class="report-header">
-            <h2 class="report-title">Report 2: Locality &amp; Activity Summary</h2>
-            <p class="report-subtitle">Aggregated case volume and participation by Municipality / City</p>
+                <p class="distribution-description">
+                    Notification activity submitted by hospitals and health centers
+                </p>
+            </div>
         </div>
 
-        <div class="facility-table-wrapper">
-            <table class="facility-table" id="locality-report-table">
+        <form id="facility-report-form">
+
+            <div class="report-filter-container">
+
+                <div class="report-filter">
+                    <label for="facility-report-start-date">
+                        Start Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="facility-report-start-date"
+                        required
+                    >
+                </div>
+
+                <div class="report-filter">
+                    <label for="facility-report-end-date">
+                        End Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="facility-report-end-date"
+                        required
+                    >
+                </div>
+
+                <div class="report-filter">
+                    <label for="facility-report-type">
+                        Facility Type
+                    </label>
+
+                    <select id="facility-report-type">
+                        <option value="">
+                            All Reporting Types
+                        </option>
+                        <option value="Hospital">
+                            Hospital
+                        </option>
+                        <option value="HealthCenter">
+                            Health Center
+                        </option>
+                    </select>
+                </div>
+
+                <div class="report-filter">
+                    <label for="facility-report-ownership">
+                        Ownership
+                    </label>
+
+                    <select id="facility-report-ownership">
+                        <option value="">
+                            All Ownerships
+                        </option>
+                    </select>
+                </div>
+
+                <div class="report-filter">
+                    <label for="facility-report-locality">
+                        City / Municipality
+                    </label>
+
+                    <select id="facility-report-locality">
+                        <option value="">
+                            All Cities / Municipalities
+                        </option>
+                    </select>
+                </div>
+
+                <div class="report-filter">
+                    <label for="facility-report-disease">
+                        Disease
+                    </label>
+
+                    <select id="facility-report-disease">
+                        <option value="">
+                            All Diseases
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit" class="generate-report-button" id="generate-facility-report">
+                    <i data-lucide="file-chart-column"></i>
+                    Generate Report
+                </button>
+
+            </div>
+
+            <p id="facility-report-error" class="report-error" hidden></p>
+        </form>
+
+        <div class="report-toolbar">
+
+            <div class="table-search-container">
+                <i data-lucide="search"></i>
+                <input
+                    type="text"
+                    id="facility-report-search"
+                    placeholder="Search facility reference or name..."
+                >
+            </div>
+
+            <button
+                type="button"
+                class="reset-report-button"
+                id="reset-facility-report"
+            >
+                <img class="table-control-icon" src="icons/refresh.svg" alt="">
+                Reset Filters
+            </button>
+
+        </div>
+
+        <p id="facility-report-empty" class="report-empty-message" hidden>
+            No reporting facilities match the selected facility filters.
+        </p>
+
+        <div class="table-scroll-container report-table-scroll">
+            <table class="report-table">
                 <thead>
                     <tr>
-                        <th>Municipality / City</th>
-                        <th class="num">Facilities</th>
-                        <th class="num">Reported cases</th>
-                        <th class="num">Distinct patients</th>
-                        <th class="num">Admissions</th>
-                        <th class="num">Follow-ups</th>
-                        <th class="num">Lab tests</th>
+                        <th>Reference</th>
+                        <th>Facility Name</th>
+                        <th>Type</th>
+                        <th>Ownership</th>
+                        <th>City / Municipality</th>
+                        <th>Reported Case Count</th>
+                        <th>Distinct Patient Count</th>
                     </tr>
                 </thead>
-                <tbody id="locality-report-body"></tbody>
+                <tbody id="facility-report-body"></tbody>
             </table>
-            <p id="locality-report-empty" class="facility-empty" hidden>
-                No locality report data available for the selected filters.
-            </p>
+        </div>
+
+        <div class="table-footer">
+            <span id="facility-report-count">
+                0 facility records
+            </span>
+
+            <span>
+                Scroll to view more records
+            </span>
         </div>
     </div>
 

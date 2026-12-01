@@ -1,8 +1,10 @@
 package com.ccinfom.ccinfom_dbapp.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -46,6 +48,11 @@ public class FacilityController {
         return facilityService.getFacilityDetails(facNo);
     }
 
+    @GetMapping("/{facNo}/restrictions")
+    public Map<String, Object> getFacilityRestrictions(@PathVariable String facNo) {
+        return facilityService.getFacilityRestrictions(facNo);
+    }
+
     @GetMapping("/summary-by-type")
     public List<Map<String, Object>> getFacilitySummaryByType() {
         return facilityRepository.getFacilitySummaryByType();
@@ -59,6 +66,11 @@ public class FacilityController {
     @GetMapping("/count-by-city")
     public List<Map<String, Object>> getFacilityCountByCity() {
         return facilityRepository.getFacilityCountByCity();
+    }
+
+    @GetMapping("/location-options")
+    public List<Map<String, Object>> getFacilityLocationOptions() {
+        return facilityRepository.getFacilityLocationOptions();
     }
 
     @PostMapping
@@ -83,5 +95,21 @@ public class FacilityController {
     @GetMapping("/kpis")
     public Map<String, Object> getFacilityKpis() {
         return facilityService.getKpiSummary();
+    }
+
+    @GetMapping("/activity-report")
+    public ResponseEntity<List<Map<String, Object>>> getReportingFacilityActivity(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam(required = false) String facType,
+            @RequestParam(required = false) String owner,
+            @RequestParam(required = false) String locality,
+            @RequestParam(required = false) String disease,
+            @RequestParam(required = false) String search
+    ) {
+        List<Map<String, Object>> rows = facilityService.getReportingFacilityActivity(
+            startDate, endDate, facType, owner, locality, disease, search
+        );
+        return ResponseEntity.ok(rows);
     }
 }
