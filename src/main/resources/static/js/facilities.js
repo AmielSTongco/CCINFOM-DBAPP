@@ -911,6 +911,7 @@
 
             const map = L.map(mapElement, {
                 zoomControl: false,
+                zoomSnap: 0,
                 dragging: false,
                 scrollWheelZoom: false,
                 doubleClickZoom: false,
@@ -1011,8 +1012,7 @@
                         const bounds = ncrLayer.getBounds();
                         const size = map.getSize();
                         if (bounds.isValid() && size.x > 40 && size.y > 40) {
-                            map.fitBounds(bounds, {padding: [20, 20],
-                                                   animate: false });
+                            map.fitBounds(bounds, {padding: [5, 5], animate: false });
                         }
                     }
 
@@ -1156,6 +1156,156 @@
         runSearch();
         loadFacilityCharts();
         initFacilityMap();
+        initReportingFacilityReport();
+    }
+
+    function initReportingFacilityReport() {
+        const form = document.getElementById("facility-report-form");
+        const startInput = document.getElementById("facility-report-start-date");
+        const endInput = document.getElementById("facility-report-end-date");
+        const typeSelect = document.getElementById("facility-report-type");
+        const ownershipSelect = document.getElementById("facility-report-ownership");
+        const localitySelect = document.getElementById("facility-report-locality");
+        const diseaseSelect = document.getElementById("facility-report-disease");
+        const searchInput = document.getElementById("facility-report-search");
+        const resetButton = document.getElementById("reset-facility-report");
+        const errorElement = document.getElementById("facility-report-error");
+        const emptyElement = document.getElementById("facility-report-empty");
+        const tbody = document.getElementById("facility-report-body");
+        const countElement = document.getElementById("facility-report-count");
+
+        if (!form || !tbody) return;
+
+        function populateOptions(select, values) {
+            if (!select) return;
+
+            const currentValue = select.value;
+            const placeholder = select.options[0] ? select.options[0].cloneNode(true) : null;
+            select.innerHTML = "";
+            if (placeholder) select.appendChild(placeholder);
+
+            [...new Set(values.filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b))
+                .forEach(value => {
+                    const option = document.createElement("option");
+                    option.value = value;
+                    option.textContent = value;
+                    select.appendChild(option);
+                });
+
+            if ([...select.options].some(option => option.value === currentValue)) {
+                select.value = currentValue;
+            }
+        }
+
+        function showError(message) {
+            if (!errorElement) return;
+            errorElement.textContent = message;
+            errorElement.hidden = !message;
+        }
+
+        function renderRows(rows) {
+            tbody.innerHTML = "";
+            const list = Array.isArray(rows) ? rows : [];
+
+            if (emptyElement) emptyElement.hidden = list.length > 0;
+            if (countElement) {
+                countElement.textContent = `${list.length} ${list.length === 1 ? "facility record" : "facility records"}`;
+            }
+
+            list.forEach(row => {
+                const tr = document.createElement("tr");
+                const reportedCases = Number(row.reportedCases ?? row.reportedcases ?? 0) || 0;
+                const distinctPatients = Number(row.distinctPatients ?? row.distinctpatients ?? 0) || 0;
+                const values = [
+                    row.facNo ?? row.facno ?? "",
+                    row.facName ?? row.facname ?? "",
+                    row.facType ?? row.factype ?? "",
+                    row.owner ?? row.ownership ?? "",
+                    row.locality ?? "",
+                    reportedCases,
+                    distinctPatients
+                ];
+
+                values.forEach((value, index) => {
+                    const td = document.createElement("td");
+                    td.textContent = value;
+                    if (index >= 5) {
+                        td.classList.add("num");
+                        if (value === 0) td.classList.add("zero");
+                    }
+                    tr.appendChild(td);
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadReport(seedOptions = false) {
+            showError("");
+
+            const startDate = startInput ? startInput.value : "";
+            const endDate = endInput ? endInput.value : "";
+            if (startDate && endDate && startDate > endDate) {
+                showError("Start date must be on or before end date.");
+                return;
+            }
+
+            try {
+                const rows = await apiGet("/activity-report", {
+                    startDate,
+                    endDate,
+                    facType: typeSelect ? typeSelect.value : "",
+                    owner: ownershipSelect ? ownershipSelect.value : "",
+                    locality: localitySelect ? localitySelect.value : "",
+                    disease: diseaseSelect ? diseaseSelect.value : "",
+                    search: searchInput ? searchInput.value.trim() : ""
+                });
+
+                if (!Array.isArray(rows)) {
+                    throw new Error("The activity report returned an invalid response.");
+                }
+
+                if (seedOptions) {
+                    populateOptions(ownershipSelect, rows.map(row => row.owner ?? row.ownership));
+                    populateOptions(localitySelect, rows.map(row => row.locality));
+                }
+                renderRows(rows);
+            } catch (error) {
+                showError(error.message || "Unable to load report.");
+                renderRows([]);
+                if (emptyElement) emptyElement.hidden = true;
+            }
+        }
+
+        if (diseaseSelect) {
+            populateOptions(diseaseSelect, ["Dengue", "Measles", "Leptospirosis", "Cholera", "Typhoid"]);
+        }
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            loadReport();
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    loadReport();
+                }
+            });
+        }
+
+        if (resetButton) {
+            resetButton.addEventListener("click", () => {
+                form.reset();
+                if (searchInput) searchInput.value = "";
+                showError("");
+                loadReport();
+            });
+        }
+
+        loadReport(true);
     }
 
     if (document.readyState === "loading") {
