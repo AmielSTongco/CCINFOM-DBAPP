@@ -9,7 +9,7 @@ import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import com.ccinfom.ccinfom_dbapp.model.FollowUp;
+import com.ccinfom.ccinfom_dbapp.model.FollowUpRecord;
 
 @Repository
 public class FollowUpRepository {
@@ -18,23 +18,23 @@ public class FollowUpRepository {
                    u.method, u.contact, u.finding, u.next_date, u.staff, u.remarks
             FROM followups u JOIN facilities f ON f.fac_no = u.fac_no
             """;
-    private static final BeanPropertyRowMapper<FollowUp> MAPPER = BeanPropertyRowMapper.newInstance(FollowUp.class);
+    private static final BeanPropertyRowMapper<FollowUpRecord> MAPPER = BeanPropertyRowMapper.newInstance(FollowUpRecord.class);
     private final NamedParameterJdbcTemplate jdbc;
 
     public FollowUpRepository(NamedParameterJdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
-    public List<FollowUp> findAll() {
+    public List<FollowUpRecord> findAll() {
         return jdbc.query(SELECT + " ORDER BY u.followup_at DESC, u.case_no, u.visit_no", Map.of(), MAPPER);
     }
 
-    public List<FollowUp> forCase(String caseNo) {
+    public List<FollowUpRecord> forCase(String caseNo) {
         return jdbc.query(SELECT + " WHERE u.case_no = :caseNo ORDER BY u.followup_at DESC, u.visit_no",
                 Map.of("caseNo", caseNo), MAPPER);
     }
 
-    public Optional<FollowUp> find(String caseNo, int visitNo) {
+    public Optional<FollowUpRecord> find(String caseNo, int visitNo) {
         return jdbc.query(SELECT + " WHERE u.case_no = :caseNo AND u.visit_no = :visitNo",
                 Map.of("caseNo", caseNo, "visitNo", visitNo), MAPPER).stream().findFirst();
     }
@@ -46,7 +46,7 @@ public class FollowUpRepository {
                 """, Map.of("caseNo", caseNo), Integer.class);
     }
 
-    public void insert(FollowUp activity) {
+    public void insert(FollowUpRecord activity) {
         jdbc.update("""
                 INSERT INTO followups (case_no, visit_no, fac_no, followup_at, method, contact,
                     finding, next_date, staff, remarks)
@@ -55,7 +55,7 @@ public class FollowUpRepository {
                 """, new BeanPropertySqlParameterSource(activity));
     }
 
-    public void update(FollowUp activity) {
+    public void update(FollowUpRecord activity) {
         jdbc.update("""
                 UPDATE followups SET fac_no = :facNo, followup_at = :attemptDate, method = :method,
                     contact = :contact, finding = :finding, next_date = :nextDate, staff = :staff, remarks = :remarks

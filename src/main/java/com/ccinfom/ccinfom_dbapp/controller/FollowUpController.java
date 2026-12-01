@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ccinfom.ccinfom_dbapp.model.CaseRequests.Activity;
 import com.ccinfom.ccinfom_dbapp.model.CaseRequests.Removal;
-import com.ccinfom.ccinfom_dbapp.model.FollowUp;
+import com.ccinfom.ccinfom_dbapp.model.FollowUpRecord;
 import com.ccinfom.ccinfom_dbapp.service.FollowUpService;
 
 @RestController
@@ -28,23 +28,23 @@ public class FollowUpController {
     }
 
     @GetMapping
-    public List<FollowUp> all() {
+    public List<FollowUpRecord> all() {
         return followups.all();
     }
 
     @GetMapping("/{caseNo}/{visitNo}")
-    public FollowUp get(@PathVariable String caseNo, @PathVariable int visitNo) {
+    public FollowUpRecord get(@PathVariable String caseNo, @PathVariable int visitNo) {
         return followups.get(caseNo, visitNo);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public FollowUp create(@RequestBody Activity request) {
+    public FollowUpRecord create(@RequestBody Activity request) {
         return followups.create(request);
     }
 
     @PutMapping("/{caseNo}/{visitNo}")
-    public FollowUp update(@PathVariable String caseNo, @PathVariable int visitNo, @RequestBody Activity request) {
+    public FollowUpRecord update(@PathVariable String caseNo, @PathVariable int visitNo, @RequestBody Activity request) {
         return followups.update(caseNo, visitNo, request);
     }
 

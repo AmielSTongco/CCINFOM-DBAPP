@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import lombok.Data;
 
 @Data
-public class FollowUp {
+public class FollowUpRecord {
     private String caseNo;
     private Integer visitNo;
     private String facNo;
