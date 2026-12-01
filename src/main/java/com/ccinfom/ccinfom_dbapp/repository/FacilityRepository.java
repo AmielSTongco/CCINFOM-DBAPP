@@ -351,24 +351,25 @@ public class FacilityRepository {
                         COALESCE(C.city_name, '')     AS locality,
                         COUNT(CR.case_no)             AS reportedCases,
                         COUNT(DISTINCT CR.pat_no)     AS distinctPatients
-            FROM        facilities F
-                        LEFT JOIN locations L  ON F.location_id = L.location_id
-                        LEFT JOIN barangays B  ON L.brgy_code = B.brgy_code
-                        LEFT JOIN cities C     ON B.city_code = C.city_code
-                        LEFT JOIN cases CR
-                            ON CR.fac_no = F.fac_no
-                            AND (? IS NULL OR DATE(CR.reported_at) >= ?)
-                            AND (? IS NULL OR DATE(CR.reported_at) <= ?)
-                            AND (? IS NULL OR CR.disease = ?)
+            FROM        facilities F        LEFT JOIN   cases CR
+                                            ON          CR.fac_no = F.fac_no
+                                            AND         (? IS NULL OR ? <= DATE(CR.reported_at))
+                                            AND         (? IS NULL OR DATE(CR.reported_at) <= ?)
+                                            AND         (? IS NULL OR CR.disease = ?)
+                                            LEFT JOIN   locations L
+                                            ON          F.location_id = L.location_id
+                                            LEFT JOIN   barangays B
+                                            ON          L.brgy_code = B.brgy_code
+                                            LEFT JOIN   cities C
+                                            ON          B.city_code = C.city_code
+                                            AND         (? IS NULL OR C.city_name = ? OR C.city_code = ?)
             WHERE       F.fac_type IN ('Hospital', 'HealthCenter')
             AND         (? IS NULL OR F.fac_type = ?)
             AND         (? IS NULL OR F.owner = ?)
-            AND         (? IS NULL OR C.city_name = ? OR C.city_code = ?)
             AND         (
                             ? IS NULL
                             OR LOWER(F.fac_no) LIKE ?
                             OR LOWER(F.fac_name) LIKE ?
-                            OR LOWER(COALESCE(C.city_name, '')) LIKE ?
                         )
             GROUP BY    F.fac_no, F.fac_name, F.fac_type, F.owner, C.city_name
             ORDER BY    F.fac_name ASC, F.fac_no ASC
@@ -376,10 +377,10 @@ public class FacilityRepository {
             startDate, startDate,
             endDate, endDate,
             disease, disease,
+            locality, locality, locality,
             facType, facType,
             owner, owner,
-            locality, locality, locality,
-            likeSearch, likeSearch, likeSearch, likeSearch
+            likeSearch, likeSearch, likeSearch
         );
     }
 }

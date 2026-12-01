@@ -557,7 +557,7 @@
                 "SEX", "PHONE", "ADDRESS", "LOCALITY"
             ]);
 
-            //loading localities from the dbs   
+            //loading localities from the dbase   
             const localities = new Map();
             const localityData = await patientRequest("/localities");
 
