@@ -10,7 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.ccinfom.ccinfom_dbapp.model.CaseRecord;
 import com.ccinfom.ccinfom_dbapp.model.CaseRequests.Activity;
 import com.ccinfom.ccinfom_dbapp.model.CaseRequests.Removal;
-import com.ccinfom.ccinfom_dbapp.model.FollowUp;
+import com.ccinfom.ccinfom_dbapp.model.FollowUpRecord;
 import com.ccinfom.ccinfom_dbapp.repository.CaseRepository;
 import com.ccinfom.ccinfom_dbapp.repository.FollowUpRepository;
 
@@ -26,25 +26,25 @@ public class FollowUpService {
         this.caseService = caseService;
     }
 
-    public List<FollowUp> all() {
+    public List<FollowUpRecord> all() {
         return followups.findAll();
     }
 
-    public List<FollowUp> forCase(String caseNo) {
+    public List<FollowUpRecord> forCase(String caseNo) {
         caseService.get(caseNo);
         return followups.forCase(caseNo);
     }
 
-    public FollowUp get(String caseNo, int visitNo) {
+    public FollowUpRecord get(String caseNo, int visitNo) {
         return followups.find(caseNo, visitNo).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Follow-up activity not found."));
     }
 
     @Transactional
-    public FollowUp create(Activity request) {
+    public FollowUpRecord create(Activity request) {
         String caseNo = CaseValidation.required(request.caseNo(), "Case reference", 24);
         CaseRecord parent = caseService.lock(caseNo);
-        FollowUp activity = validated(request, parent);
+        FollowUpRecord activity = validated(request, parent);
         int visitNo = followups.nextVisitNo(caseNo);
         if (visitNo > 65535) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This case has reached the activity number limit.");
@@ -55,13 +55,13 @@ public class FollowUpService {
     }
 
     @Transactional
-    public FollowUp update(String caseNo, int visitNo, Activity request) {
+    public FollowUpRecord update(String caseNo, int visitNo, Activity request) {
         CaseRecord parent = caseService.lock(caseNo);
         get(caseNo, visitNo);
         if (request.caseNo() != null && !caseNo.equalsIgnoreCase(request.caseNo().trim())) {
             throw new IllegalArgumentException("A follow-up cannot be moved to another case.");
         }
-        FollowUp activity = validated(request, parent);
+        FollowUpRecord activity = validated(request, parent);
         activity.setVisitNo(visitNo);
         followups.update(activity);
         return get(caseNo, visitNo);
@@ -77,7 +77,7 @@ public class FollowUpService {
         followups.delete(caseNo, visitNo);
     }
 
-    private FollowUp validated(Activity request, CaseRecord parent) {
+    private FollowUpRecord validated(Activity request, CaseRecord parent) {
         String facNo = CaseValidation.required(request.facNo(), "Activity facility", 20);
         if (!cases.facilityExists(facNo)) {
             throw new IllegalArgumentException("Activity facility not found.");
@@ -96,7 +96,7 @@ public class FollowUpService {
         }
         CaseValidation.length(request.finding(), "Finding", 600);
         CaseValidation.length(request.remarks(), "Remarks", 600);
-        FollowUp activity = new FollowUp();
+        FollowUpRecord activity = new FollowUpRecord();
         activity.setCaseNo(parent.getCaseNo());
         activity.setFacNo(facNo);
         activity.setAttemptDate(request.attemptDate());

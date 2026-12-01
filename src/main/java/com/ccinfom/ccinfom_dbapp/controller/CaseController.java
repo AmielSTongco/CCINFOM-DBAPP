@@ -21,7 +21,7 @@ import com.ccinfom.ccinfom_dbapp.model.CaseRecord;
 import com.ccinfom.ccinfom_dbapp.model.CaseRequests.Registration;
 import com.ccinfom.ccinfom_dbapp.model.CaseRequests.Review;
 import com.ccinfom.ccinfom_dbapp.model.CaseRequests.Search;
-import com.ccinfom.ccinfom_dbapp.model.FollowUp;
+import com.ccinfom.ccinfom_dbapp.model.FollowUpRecord;
 import com.ccinfom.ccinfom_dbapp.model.NotificationCheck;
 import com.ccinfom.ccinfom_dbapp.service.CaseService;
 import com.ccinfom.ccinfom_dbapp.service.FollowUpService;
@@ -72,7 +72,7 @@ public class CaseController {
     }
 
     @GetMapping("/{caseNo}/followups")
-    public List<FollowUp> activities(@PathVariable String caseNo) {
+    public List<FollowUpRecord> activities(@PathVariable String caseNo) {
         return followups.forCase(caseNo);
     }
 
