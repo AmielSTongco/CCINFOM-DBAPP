@@ -60,24 +60,18 @@ public class FacilityRepository {
     //SQL QUERIES
     public List<Facility> getAllFacilities(String facType, String owner, String locality, String facStat) {
         return jdbc.query("""
-            SELECT      F.fac_no,
-                        F.fac_name,
-                        F.fac_type,
-                        F.owner,
-                        F.location_id,
-                        F.contact,
-                        F.phone,
-                        F.reg_date,
-                        F.fac_stat,
-                        C.city_name AS locality,
-                        H.bed_count,
-                        HC.catch_pop
-            FROM        facilities F
-                        LEFT JOIN locations L ON F.location_id = L.location_id
-                        LEFT JOIN barangays B ON L.brgy_code = B.brgy_code
-                        LEFT JOIN cities C    ON B.city_code = C.city_code
-                        LEFT JOIN hospitals H ON H.hosp_no = F.fac_no
-                        LEFT JOIN healthcenters HC ON HC.hc_no = F.fac_no
+            SELECT      F.fac_no, F.fac_name, F.fac_type, F.owner, F.location_id, F.contact,
+                        F.phone, F.reg_date, F.fac_stat, C.city_name AS locality, H.bed_count, HC.catch_pop
+            FROM        facilities F        JOIN        locations L
+                                            ON          F.location_id = L.location_id
+                                            JOIN        barangays B
+                                            ON          L.brgy_code = B.brgy_code   
+                                            JOIN        cities C
+                                            ON          B.city_code = C.city_code
+                                            LEFT JOIN   hospitals H
+                                            ON          H.hosp_no = F.fac_no
+                                            LEFT JOIN   healthcenters HC
+                                            ON          HC.hc_no = F.fac_no
             WHERE       (? IS NULL OR F.fac_type = ?)
             AND         (? IS NULL OR F.owner = ?)
             AND         (? IS NULL OR C.city_name = ? OR C.city_code = ?)
@@ -89,36 +83,22 @@ public class FacilityRepository {
 
     public Facility getFacilityByNo(String facNo) {
         List<Facility> results = jdbc.query("""
-            SELECT  F.fac_no,
-                    F.fac_name,
-                    F.fac_type,
-                    F.owner,
-                    F.location_id,
-                    F.contact,
-                    F.phone,
-                    F.reg_date,
-                    F.fac_stat,
-                    C.city_name AS locality,
-                    H.bed_count,
-                    H.emerg_svc,
-                    HC.catch_pop,
-                    HC.rhu_no,
-                    LB.lab_lic,
-                    LB.biosafe
-                    FROM    facilities F        LEFT JOIN locations L
-                                                ON F.location_id = L.location_id
-                                                LEFT JOIN barangays B
-                                                ON L.brgy_code = B.brgy_code
-                                                LEFT JOIN cities C
-                                                ON B.city_code = C.city_code
-                                                LEFT JOIN hospitals H
-                                                ON H.hosp_no = F.fac_no
-                                                LEFT JOIN healthcenters HC
-                                                ON HC.hc_no = F.fac_no
-                                                LEFT JOIN laboratories LB
-                                                ON LB.lab_no = F.fac_no
+            SELECT  F.fac_no, F.fac_name, F.fac_type, F.owner, F.location_id, F.contact, F.phone, F.reg_date, F.fac_stat,
+                    C.city_name AS locality, H.bed_count, H.emerg_svc, HC.catch_pop, HC.rhu_no, LB.lab_lic, LB.biosafe
+            FROM    facilities F        JOIN        locations L
+                                        ON          F.location_id = L.location_id
+                                        JOIN        barangays B
+                                        ON          L.brgy_code = B.brgy_code
+                                        JOIN        cities C
+                                        ON          B.city_code = C.city_code
+                                        LEFT JOIN   hospitals H
+                                        ON          H.hosp_no = F.fac_no
+                                        LEFT JOIN   healthcenters HC
+                                        ON          HC.hc_no = F.fac_no
+                                        LEFT JOIN   laboratories LB
+                                        ON          LB.lab_no = F.fac_no
             WHERE   F.fac_no = ?
-            """, facilityDetailRowMapper(), facNo);
+            """, facilityDetailRowMapper(), facNo); 
 
         return results.isEmpty() ? null : results.get(0);
     }
@@ -145,10 +125,10 @@ public class FacilityRepository {
                         L.address AS Address,
                         B.brgy_name AS Barangay,
                         C.city_name AS Locality
-            FROM        locations L     JOIN barangays B
-                                        ON B.brgy_code = L.brgy_code
-                                        JOIN cities C
-                                        ON C.city_code = B.city_code
+            FROM        locations L     JOIN    barangays B
+                                        ON      B.brgy_code = L.brgy_code
+                                        JOIN    cities C
+                                        ON      C.city_code = B.city_code
             ORDER BY    C.city_name, B.brgy_name, L.address, L.location_id
             """);
     }
@@ -345,47 +325,42 @@ public class FacilityRepository {
     }
 
     // REPORT
-    public List<Map<String, Object>> getReportingFacilityActivity(LocalDate startDate, LocalDate endDate, String facType,
-                                                                  String owner, String locality, String disease, String search) {
+    public List<Map<String, Object>> getReportingFacilityActivity(LocalDate startDate, LocalDate endDate, String facType, String owner, String locality, String disease, String search) {
         String likeSearch = (search == null || search.isBlank()) ? null : "%" + search.trim().toLowerCase() + "%";
 
         return jdbc.queryForList("""
-            SELECT      F.fac_no                      AS facNo,
-                        F.fac_name                    AS facName,
-                        F.fac_type                    AS facType,
-                        F.owner                       AS owner,
-                        COALESCE(C.city_name, '')     AS locality,
-                        COUNT(CR.case_no)             AS reportedCases,
-                        COUNT(DISTINCT CR.pat_no)     AS distinctPatients
-            FROM        facilities F        LEFT JOIN   cases CR
-                                            ON          CR.fac_no = F.fac_no
+            SELECT      F.fac_no                  AS facNo,
+                        F.fac_name                AS facName,
+                        F.fac_type                AS facType,
+                        F.owner                   AS owner,
+                        C.city_name               AS locality,
+                        COUNT(CR.case_no)         AS reportedCases,
+                        COUNT(DISTINCT CR.pat_no) AS distinctPatients
+            FROM        facilities F        JOIN        locations L
+                                            ON          F.location_id = L.location_id
+                                            JOIN        barangays B
+                                            ON          L.brgy_code = B.brgy_code
+                                            JOIN        cities C
+                                            ON          B.city_code = C.city_code
+                                            LEFT JOIN   cases CR
+                                            ON          F.fac_no = CR.fac_no
                                             AND         (? IS NULL OR ? <= DATE(CR.reported_at))
                                             AND         (? IS NULL OR DATE(CR.reported_at) <= ?)
                                             AND         (? IS NULL OR CR.disease = ?)
-                                            LEFT JOIN   locations L
-                                            ON          F.location_id = L.location_id
-                                            LEFT JOIN   barangays B
-                                            ON          L.brgy_code = B.brgy_code
-                                            LEFT JOIN   cities C
-                                            ON          B.city_code = C.city_code
-                                            AND         (? IS NULL OR C.city_name = ? OR C.city_code = ?)
             WHERE       F.fac_type IN ('Hospital', 'HealthCenter')
             AND         (? IS NULL OR F.fac_type = ?)
             AND         (? IS NULL OR F.owner = ?)
-            AND         (
-                            ? IS NULL
-                            OR LOWER(F.fac_no) LIKE ?
-                            OR LOWER(F.fac_name) LIKE ?
-                        )
-            GROUP BY    F.fac_no, F.fac_name, F.fac_type, F.owner, C.city_name
+            AND         (? IS NULL OR C.city_name = ? OR C.city_code = ?)
+            AND         (? IS NULL OR LOWER(F.fac_no) LIKE ? OR LOWER(F.fac_name) LIKE ?)
+            GROUP BY    F.fac_no
             ORDER BY    F.fac_name ASC, F.fac_no ASC
             """,
             startDate, startDate,
             endDate, endDate,
-            disease, disease,
-            locality, locality, locality,
+            disease, disease,   
             facType, facType,
             owner, owner,
+            locality, locality, locality,
             likeSearch, likeSearch, likeSearch
         );
     }

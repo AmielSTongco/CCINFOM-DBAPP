@@ -69,7 +69,7 @@
         Closed: "#dc2626"
     };
 
-    // build GET requests using nonempty filters
+    //build GET requests using nonempty filters
     async function apiGet(path, params = {}) {
         const url = new URL(`${API_BASE}${path}`, window.location.origin);
         Object.entries(params).forEach(([key, val]) => {
@@ -81,7 +81,7 @@
         return apiRequest(url.toString(), "GET");
     }
 
-    // handles communication between frontend and backend
+    //handles communication between frontend and backend
     async function apiRequest(path, method, body) {
         const options = { method, headers: {} };
         if(body !== undefined)
@@ -244,7 +244,7 @@
             els.empty.hidden = !show;
         }
 
-        // compute summary metrics from the filtered records
+        //compute summary metrics from the filtered records
         function renderKpis(rows = []) {
             const set = (id, value) => {
                 const el = document.getElementById(id);
@@ -277,7 +277,7 @@
                 els.deleteButton.disabled = !enabled;
         }
 
-        // reuse saved location options instead of fetching every time
+        //reuse saved location options instead of fetching every time
         async function getLocationOptions() {
             if(!locationOptionsPromise)
             {
@@ -553,7 +553,7 @@
 
                 referenceInput.addEventListener("input", updateReference);
 
-                // prevent deletion of the reference prefix
+                //prevent deletion of the reference prefix
                 referenceInput.addEventListener("keydown", event => {
                     if(["Backspace", "Delete"].includes(event.key) && referenceInput.selectionStart <= 6 && referenceInput.selectionEnd <= 6)
                     {
@@ -616,7 +616,7 @@
             return form;
         }
 
-        // construct the request body using general and subtype-specific fields
+        //construct the request body using general and subtype-specific fields
         function readFacilityForm(form, existingFacility = null) {
             const value = name => {
                 const field = form.elements.namedItem(name);
@@ -690,7 +690,7 @@
             setTimeout(() => toast.remove(), 3000);
         }
 
-        /* Facility registration and deletion */
+        /* FACI REGISTRATION AND DELETE */
 
         async function openCreateDialog() {
             els.popupTitle.textContent = "Register new facility";
@@ -741,7 +741,7 @@
                 if(!els.layout.isConnected)
                     return;
 
-                // preserve facilities referenced by other records
+                //preserve facilities referenced by other records
                 if(!restrictions.canDelete)
                 {
                     const note = document.createElement("p");
@@ -772,7 +772,7 @@
             els.popup.showModal();
         }
 
-        // prevent duplicate submissions while the request is pending
+        //prevent duplicate submissions while the request is pending
         els.popupForm.addEventListener("submit", async event => {
             event.preventDefault();
             if(!popupAction)
@@ -802,7 +802,7 @@
 
         els.popupClose.addEventListener("click", () => els.popup.close());
 
-        /* Detail panel */
+        /* DETAIL PANEL */
 
         function buildSection(title, contentNode) {
             const section = document.createElement("section");
@@ -951,7 +951,7 @@
             selectedFacility = null;
             setActionButtonsEnabled(false);
 
-            // restore focus to the previously selected row
+            //restore focus to the previously selected row
             if(lastClickedRow && lastClickedRow.isConnected)
                 lastClickedRow.focus();
 
@@ -993,7 +993,7 @@
             }
         }
 
-        /* Facility table */
+        /* FACILITY TABLE */
 
         function renderTable(rows) {
             els.body.innerHTML = "";
@@ -1003,7 +1003,7 @@
                 els.count.textContent = rows.length ? `${rows.length} ${rows.length === 1 ? "facility" : "facilities"} shown` : "";
             }
 
-            // close the panel if the selected facility is filtered out
+            //close the panel if the selected facility is filtered out
             if(selectedFacNo && !rows.some(r => r.facNo === selectedFacNo))
                 closePanel();
 
@@ -1048,7 +1048,7 @@
             });
         }
 
-        /* Facility charts */
+        /*CHARTS*/
 
         function renderFacilityCharts(summaryByTypeRows = [], statusCountRows = []) {
             const barCanvas = document.getElementById("facilityTypeStatusChart");
@@ -1059,7 +1059,7 @@
             if(typeof Chart === "undefined")
                 throw new Error("Chart.js is not available.");
 
-            // group facility counts by type and status
+            //group facility counts by type and status
             const typeLabels = summaryByTypeRows.map(r => r.fac_type ?? "Unknown");
             const activeData = summaryByTypeRows.map(r => Number(r.ActiveCount ?? 0));
             const suspendedData = summaryByTypeRows.map(r => Number(r.SuspendedCount ?? 0));
@@ -1128,7 +1128,7 @@
                 }
             });
 
-            // overall distribution of facility statuses
+            //overall distribution of facility statuses
             const statusLabels = statusCountRows.map(r => r.fac_stat ?? "Unknown");
             const statusValues = statusCountRows.map(r => Number(r.FacilityCount ?? 0));
             const pieColors = statusLabels.map(status => STATUS_COLORS[status] ?? "#366b91");
@@ -1180,8 +1180,7 @@
             });
         }
 
-        /* Facility choropleth map */
-
+        //CHOROPLETH MAP
         function initFacilityMap() {
             const mapElement = document.getElementById("map");
             if(!mapElement)
@@ -1208,7 +1207,7 @@
                 return normalizeCityName(feature.properties?.adm3_en);
             }
 
-            // standardize city names from the database and GeoJSON
+            //standardize city names from the database and GeoJSON
             function normalizeCityName(cityName) {
                 return String(cityName ?? "").trim().replace(/^City of /i, "").replace(/ City$/i, "").replace(/^Municipality of /i, "").replace(/^Quezon$/i, "Quezon City").trim();
             }
@@ -1222,7 +1221,7 @@
                        percentage > 0 ? "#FEB24C" : "#FFEDA0";
             }
 
-            // fetch geographic boundaries and facility counts concurrently
+            //fetch geo boundaries and facility counts concurrently
             Promise.all([
                 fetch("/ncr.geojson").then(response => {
                     if(!response.ok)
@@ -1240,7 +1239,7 @@
                 let facilityCounts = {};
                 let totalFacilities = 0;
 
-                // map each city to its facility count
+                //map each city to its facility count
                 function updateCounts(rows) {
                     facilityCounts = Object.fromEntries(rows.map(row => [normalizeCityName(row.city_name), Number(row.FacilityCount) || 0]));
                     totalFacilities = Object.values(facilityCounts).reduce((sum, count) => sum + count, 0);
@@ -1359,8 +1358,7 @@
             }
         }
 
-        /* Data loading */
-
+        //LOAD DATA
         async function loadFilterOptions() {
             try
             {
@@ -1443,8 +1441,7 @@
                 await selectFacility(facility, row);
         }
 
-        /* Event listeners */
-
+        //event listeners
         if(els.apply)
             els.apply.addEventListener("click", runSearch);
 
@@ -1488,7 +1485,7 @@
         initReportingFacilityReport();
     }
 
-    /* Reporting facility activity */
+    /* REPORTING FACILITY ACTIVITY */
 
     function initReportingFacilityReport() {
         const form = document.getElementById("facility-report-form");

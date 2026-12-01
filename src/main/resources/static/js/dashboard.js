@@ -455,5 +455,108 @@ async function initializeCaseFollowupChart() {
     }
 }
 
+async function initializeFacilityActivityChart() {
+    const canvas = document.getElementById("facilityActivityChart");
+    const status = document.getElementById("facilityActivityChartStatus");
+
+    if(!canvas || !status) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/facility/activity-report", { cache: "no-store" });
+
+        if(!response.ok) {
+            throw new Error("Unable to retrieve facility activity.");
+        }
+
+        const data = await response.json();
+        const reports = Array.isArray(data) ? data : data.reports;
+
+        if(!canvas.isConnected) {
+            return;
+        }
+
+        const counts = {
+            Hospital: { cases: 0, patients: 0 },
+            HealthCenter: { cases: 0, patients: 0 }
+        };
+
+        // Aggregate report counts by facility type
+        reports.forEach(report => {
+            const type = counts[report.facType];
+
+            if(type) {
+                type.cases += Number(report.reportedCases || 0);
+                type.patients += Number(report.distinctPatients || 0);
+            }
+        });
+
+        document.getElementById("hospitalCaseCount").textContent = counts.Hospital.cases.toLocaleString();
+        document.getElementById("healthCenterCaseCount").textContent = counts.HealthCenter.cases.toLocaleString();
+
+        if(window.facilityActivityChart instanceof Chart) {
+            window.facilityActivityChart.destroy();
+        }
+
+        window.facilityActivityChart = new Chart(canvas.getContext("2d"), {
+            type: "bar",
+            data: {
+                labels: ["Hospital", "Health Center"],
+                datasets: [
+                    {
+                        label: "Reported Cases",
+                        data: [counts.Hospital.cases, counts.HealthCenter.cases],
+                        backgroundColor: "#70ad9c",
+                        borderRadius: 9,
+                        borderSkipped: false
+                    },
+                    {
+                        label: "Distinct Patients (per-facility sum)",
+                        data: [counts.Hospital.patients, counts.HealthCenter.patients],
+                        backgroundColor: "#6c9fba",
+                        borderRadius: 9,
+                        borderSkipped: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1000,
+                    easing: "easeOutQuart"
+                },
+                plugins: {
+                    legend: { position: "top" },
+                    tooltip: { mode: "index", intersect: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0, color: "#71817c" },
+                        grid: { color: "#edf2ef" },
+                        title: { display: true, text: "Count" }
+                    },
+                    x: {
+                        ticks: { color: "#71817c" },
+                        grid: { display: false },
+                        title: { display: true, text: "Facility Type" }
+                    }
+                }
+            }
+        });
+
+        status.hidden = true;
+    }
+    catch(error) {
+        console.error("Failed to load facility activity:", error);
+        status.hidden = false;
+        status.classList.add("is-error");
+        status.textContent = "Unable to load facility activity.";
+    }
+}
+
 initializeDashboard();
 initializeCaseFollowupChart();
+initializeFacilityActivityChart();
