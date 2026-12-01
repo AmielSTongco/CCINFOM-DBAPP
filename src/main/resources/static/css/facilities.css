@@ -257,6 +257,12 @@
 .facility-layout .facility-table-wrapper {
     flex: 1 1 auto;
     min-width: 0;               /* lets the table shrink and scroll inside its wrapper */
+    max-height: 608px;          /* header plus approximately 15 facility rows */
+    overflow-y: auto;
+}
+
+.facility-layout.panel-open {
+    align-items: stretch;
 }
 
 .facility-panel {
@@ -275,6 +281,11 @@
     margin-left: 16px;
     visibility: visible;
     transition-delay: 0s;
+}
+
+.facility-layout.panel-open .facility-panel-inner {
+    height: 100%;
+    max-height: min(608px, calc(100vh - 32px));
 }
 
 .facility-panel-inner {
@@ -382,7 +393,53 @@
     .facility-layout .facility-table-wrapper { width: 100%; }
     .facility-panel { width: 100%; position: static; }
     .facility-layout.panel-open .facility-panel { width: 100%; margin: 16px 0 0; }
-    .facility-panel-inner { width: 100%; max-height: none; }
+    .facility-panel-inner { width: 100%; height: auto; max-height: none; }
+}
+
+/* CHARTS */
+.facility-charts-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 16px 0 20px;
+}
+
+.facility-chart-card {
+    background: #ffffff;
+    border: 1px solid #e6ecf2;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(22, 46, 63, 0.05);
+    min-width: 0;
+}
+
+.facility-chart-header {
+    margin-bottom: 12px;
+}
+
+.facility-chart-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.facility-chart-subtitle {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    color: #64748b;
+}
+
+.facility-chart-canvas-wrap {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+@media (max-width: 900px) {
+    .facility-charts-row {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Map */

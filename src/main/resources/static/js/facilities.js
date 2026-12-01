@@ -1,7 +1,10 @@
 (function () {
     const API_BASE = "/api/facility";
 
-    // Panel layout: each section lists [label, key] pairs
+    let typeChartInstance = null;
+    let statusChartInstance = null;
+
+    // Panel layout
     const PANEL_SECTIONS = [
         {
             title: "General information",
@@ -34,7 +37,7 @@
         }
     ];
 
-    // Anything the API returns beyond these keys is shown under "Type-specific information"
+    // Type-specific information
     const TYPE_SPECIFIC = {
         Hospital: [
             ["Bed count", "bedCount", "number"],
@@ -48,7 +51,14 @@
             ["Laboratory license", "labLic"],
             ["Biosafety level", "biosafe"]
         ]
-    };  
+    };
+
+    // Graphs
+    const STATUS_COLORS = {
+        Active: "#16a34a",
+        Suspended: "#d97706",
+        Closed: "#dc2626"
+    };
 
     async function apiGet(path, params = {}) {
         const url = new URL(`${API_BASE}${path}`, window.location.origin);
@@ -341,6 +351,240 @@
             });
         }
 
+        function renderFacilityCharts(summaryByTypeRows = [], statusCountRows = []) {
+            const barCanvas = document.getElementById("facilityTypeStatusChart");
+            const pieCanvas = document.getElementById("facilityOverallStatusChart");
+            if (!barCanvas || !pieCanvas) return;
+            if (typeof Chart === "undefined") {
+                throw new Error("Chart.js is not available.");
+            }
+
+            // 1. Clustered Bar Chart (per fac_type: Active, Suspended, Closed)
+            const typeLabels = summaryByTypeRows.map(r => r.fac_type ?? "Unknown");
+            const activeData = summaryByTypeRows.map(r => Number(r.ActiveCount ?? 0));
+            const suspendedData = summaryByTypeRows.map(r => Number(r.SuspendedCount ?? 0));
+            const closedData = summaryByTypeRows.map(r => Number(r.ClosedCount ?? 0));
+
+            if (typeChartInstance) {
+                typeChartInstance.destroy();
+            }
+
+            typeChartInstance = new Chart(barCanvas.getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels: typeLabels,
+                    datasets: [
+                        {
+                            label: "Active",
+                            data: activeData,
+                            backgroundColor: STATUS_COLORS.Active,
+                            borderRadius: 4
+                        },
+                        {
+                            label: "Suspended",
+                            data: suspendedData,
+                            backgroundColor: STATUS_COLORS.Suspended,
+                            borderRadius: 4
+                        },
+                        {
+                            label: "Closed",
+                            data: closedData,
+                            backgroundColor: STATUS_COLORS.Closed,
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: "top" }
+                    }
+                }
+            });
+
+            // 2. Overall Pie Chart (from getFacilityStatusCounts())
+            const statusLabels = statusCountRows.map(r => r.fac_stat ?? "Unknown");
+            const statusValues = statusCountRows.map(r => Number(r.FacilityCount ?? 0));
+            const pieColors = statusLabels.map(
+                status => STATUS_COLORS[status] ?? "#366b91"
+            );
+
+            if (statusChartInstance) {
+                statusChartInstance.destroy();
+            }
+
+            statusChartInstance = new Chart(pieCanvas.getContext("2d"), {
+                type: "pie",
+                data: {
+                    labels: statusLabels,
+                    datasets: [
+                        {
+                            data: statusValues,
+                            backgroundColor: pieColors,
+                            borderColor: "#ffffff",
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: "right" }
+                    }
+                }
+            });
+        }
+
+        function initFacilityMap() {
+            const mapElement = document.getElementById("map");
+            if (!mapElement) return;
+            if (typeof L === "undefined") {
+                console.error("Leaflet is not available; the facility map cannot be initialized.");
+                return;
+            }
+
+            const map = L.map(mapElement, {
+                zoomControl: false,
+                dragging: false,
+                scrollWheelZoom: false,
+                doubleClickZoom: false,
+                touchZoom: false,
+                boxZoom: false,
+                keyboard: false
+            });
+
+            const cases = {
+                "Caloocan": 125,
+                "Las Piñas": 80,
+                "Makati": 220,
+                "Malabon": 50,
+                "Mandaluyong": 130,
+                "Manila": 450,
+                "Marikina": 120,
+                "Muntinlupa": 75,
+                "Navotas": 40,
+                "Parañaque": 150,
+                "Pasay": 180,
+                "Pasig": 250,
+                "Pateros": 15,
+                "Quezon City": 500,
+                "San Juan": 60,
+                "Taguig": 300,
+                "Valenzuela": 190
+            };
+
+            function getCityName(feature) {
+                return String(feature.properties?.adm3_en ?? "")
+                    .trim()
+                    .replace(/^City of /i, "")
+                    .replace(/ City$/i, "")
+                    .replace(/^Municipality of /i, "")
+                    .replace(/^Quezon$/i, "Quezon City")
+                    .trim();
+            }
+
+            function getColor(count) {
+                if (count > 400) return "#800026";
+                if (count > 300) return "#BD0026";
+                if (count > 200) return "#E31A1C";
+                if (count > 100) return "#FC4E2A";
+                if (count > 50) return "#FD8D3C";
+                if (count > 0) return "#FEB24C";
+                return "#FFEDA0";
+            }
+
+            fetch("/ncr.geojson")
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Failed to load NCR GeoJSON (${response.status}).`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (!mapElement.isConnected) {
+                        map.remove();
+                        return;
+                    }
+
+                    const ncrLayer = L.geoJSON(data, {
+                        style: feature => ({
+                            fillColor: getColor(cases[getCityName(feature)] ?? 0),
+                            fillOpacity: 1,
+                            color: "#ffffff",
+                            weight: 1.5
+                        }),
+                        onEachFeature: (feature, layer) => {
+                            const city = getCityName(feature);
+                            const count = cases[city] ?? 0;
+                            layer.bindTooltip(`${city}: ${count.toLocaleString()} cases`, {
+                                sticky: true,
+                                direction: "top",
+                                opacity: 1,
+                                interactive: false
+                            });
+                            layer.on({
+                                mouseover: () => layer.setStyle({ fillOpacity: 0.75, weight: 2 }),
+                                mouseout: () => ncrLayer.resetStyle(layer)
+                            });
+                        }
+                    }).addTo(map);
+
+                    function fitMap() {
+                        if (!mapElement.isConnected) return;
+                        map.invalidateSize({ animate: false, pan: false });
+                        const bounds = ncrLayer.getBounds();
+                        const size = map.getSize();
+                        if (bounds.isValid() && size.x > 40 && size.y > 40) {
+                            map.fitBounds(bounds, { padding: [20, 20], animate: false });
+                        }
+                    }
+
+                    requestAnimationFrame(fitMap);
+
+                    const resizeObserver = new ResizeObserver(() => {
+                        if (!mapElement.isConnected) {
+                            resizeObserver.disconnect();
+                            map.remove();
+                            return;
+                        }
+                        fitMap();
+                    });
+                    resizeObserver.observe(mapElement);
+                })
+                .catch(error => {
+                    console.error("Failed to initialize facility map:", error);
+                    if (mapElement.isConnected) map.remove();
+                });
+        }
+
+        async function loadFacilityCharts() {
+            const chartError = document.getElementById("facility-chart-error");
+            try {
+                const [summaryByTypeRows, statusCountRows] = await Promise.all([
+                    apiGet("/summary-by-type"),
+                    apiGet("/status-counts")
+                ]);
+                renderFacilityCharts(summaryByTypeRows, statusCountRows);
+                if (chartError) chartError.hidden = true;
+            } catch (err) {
+                console.error("Failed to load facility charts:", err);
+                if (chartError) {
+                    chartError.textContent = "Could not load facility charts. Please try again.";
+                    chartError.hidden = false;
+                }
+            }
+        }
+
         /* ---------- data loading ---------- */
 
         async function loadFilterOptions() {
@@ -423,6 +667,8 @@
 
         loadFilterOptions();
         runSearch();
+        loadFacilityCharts();
+        initFacilityMap();
     }
 
     if (document.readyState === "loading") {

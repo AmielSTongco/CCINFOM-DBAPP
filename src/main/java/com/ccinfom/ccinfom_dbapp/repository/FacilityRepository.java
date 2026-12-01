@@ -163,4 +163,21 @@ public class FacilityRepository {
             ORDER BY    FacilityCount DESC
             """);
     }
+
+    // KPI
+    public List<Map<String, Object>> getFacilityCountByCity() {
+        return jdbc.queryForList("""
+            SELECT      c.city_code,
+                        c.city_name,
+                        COUNT(f.fac_no) AS FacilityCount
+            FROM        facilities f
+            JOIN        locations l
+                ON      f.location_id = l.location_id
+            JOIN        barangays b
+                ON      l.brgy_code = b.brgy_code
+            JOIN        cities c
+                ON      c.city_code = b.city_code
+            GROUP BY    c.city_code, c.city_name
+            """);
+    }
 }
