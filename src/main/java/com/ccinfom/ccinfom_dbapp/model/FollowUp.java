@@ -1,0 +1,28 @@
+package com.ccinfom.ccinfom_dbapp.model;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import lombok.Data;
+
+@Data
+public class FollowUp {
+    private String caseNo;
+    private Integer visitNo;
+    private String facNo;
+    private String facilityName;
+    private LocalDateTime attemptDate;
+    private String method;
+    private String contact;
+    private String finding;
+    private LocalDate nextDate;
+    private String staff;
+    private String remarks;
+
+    public String getAttemptStatus() {
+        if ("Reached".equals(contact)) {
+            return "Completed";
+        }
+        return "Declined".equals(contact) ? "Declined" : "Unsuccessful";
+    }
+}
