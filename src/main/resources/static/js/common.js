@@ -97,6 +97,11 @@ async function loadPage(page) {
     isLoading = true;
 
     try {
+        
+        if (page === "mem2") {
+            page = "facilities";
+        }
+
         // Load HTML
         const response = await fetch(`pages/${page}.html`, { cache: "no-store" });
 
