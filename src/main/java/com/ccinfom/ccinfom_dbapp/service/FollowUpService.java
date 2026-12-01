@@ -55,9 +55,10 @@ public class FollowUpService {
     }
 
     @Transactional
-    public FollowUpRecord update(String caseNo, int visitNo, Activity request) {
+    public FollowUpRecord update(String caseNo, int visitNo, Activity request, String revision) {
         CaseRecord parent = caseService.lock(caseNo);
-        get(caseNo, visitNo);
+        FollowUpRecord saved = get(caseNo, visitNo);
+        CaseValidation.currentRevision(revision, saved.getRevision());
         if (request.caseNo() != null && !caseNo.equalsIgnoreCase(request.caseNo().trim())) {
             throw new IllegalArgumentException("A follow-up cannot be moved to another case.");
         }
@@ -68,9 +69,10 @@ public class FollowUpService {
     }
 
     @Transactional
-    public void delete(String caseNo, int visitNo, Removal request) {
+    public void delete(String caseNo, int visitNo, Removal request, String revision) {
         caseService.lock(caseNo);
-        get(caseNo, visitNo);
+        FollowUpRecord saved = get(caseNo, visitNo);
+        CaseValidation.currentRevision(revision, saved.getRevision());
         if (!"Entered in error".equals(request.reason())) {
             throw new IllegalArgumentException("Only an entry made in error can be removed. Real unsuccessful or declined attempts must remain.");
         }

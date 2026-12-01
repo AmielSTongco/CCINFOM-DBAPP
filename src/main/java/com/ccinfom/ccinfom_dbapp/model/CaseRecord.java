@@ -30,4 +30,10 @@ public class CaseRecord {
     private String cityCode;
     private String cityName;
     private String remarks;
+
+    public String getRevision() {
+        return RecordRevision.of(caseNo, patNo, facNo, localRef, disease, onsetDate, reportedAt,
+                classification, classDate, status, outcome, outDate, locationId, remarks,
+                address, barangayCode, barangayName, cityCode, cityName);
+    }
 }

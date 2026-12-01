@@ -25,6 +25,7 @@ function initializeCasePanels() {
 
     // Case registration state
     let editingCaseReference = null;
+    let editingCaseRevision = null;
     let notificationsChecked = false;
     let checkedPatientReference = "";
     let checkedDisease = "";
@@ -33,9 +34,13 @@ function initializeCasePanels() {
 
     // Case records state
     let selectedCaseReference = null;
+    let selectedCaseRevision = null;
+    let caseDetailsRequest = 0;
+    let coverageReportRequest = 0;
 
     // Follow-up state (followId of the entry being corrected or removed)
     let editingFollowId = null;
+    let editingFollowRevision = null;
     let removingFollowup = null;
 
     // =====================================
@@ -54,10 +59,12 @@ function initializeCasePanels() {
         return text ? JSON.parse(text) : null;
     }
 
-    function jsonOptions(method, data) {
+    function jsonOptions(method, data, revision) {
+        const headers = { "Content-Type": "application/json" };
+        if (revision) headers["If-Match"] = '"' + revision + '"';
         return {
             method: method,
-            headers: { "Content-Type": "application/json" },
+            headers: headers,
             body: JSON.stringify(data)
         };
     }
@@ -124,6 +131,7 @@ function initializeCasePanels() {
     function mapCase(item) {
         return {
             caseReference: item.caseNo,
+            revision: item.revision,
             patientReference: item.patNo,
             patientName: item.patientName || "",
             diseaseId: item.disease,
@@ -153,6 +161,7 @@ function initializeCasePanels() {
     function mapFollowup(item) {
         return {
             followId: JSON.stringify([item.caseNo, item.visitNo]),
+            revision: item.revision,
             visitNo: item.visitNo,
             staff: item.staff || "",
             facNo: item.facNo,
@@ -196,6 +205,8 @@ function initializeCasePanels() {
     let refreshFollowupRecords = function () {};
 
     function closeAllViews() {
+        cancelCaseDetails();
+        coverageReportRequest++;
         cards.forEach(function (card) {
             const view = document.getElementById(card.view);
 
@@ -595,6 +606,7 @@ function initializeCasePanels() {
         confirmReviewed.checked = false;
 
         editingCaseReference = null;
+        editingCaseRevision = null;
         setEditMode(false);
     }
 
@@ -603,6 +615,7 @@ function initializeCasePanels() {
     function loadCaseIntoForm(item) {
         // Switch mode first so the outcome field is enabled before it is filled.
         editingCaseReference = item.caseReference;
+        editingCaseRevision = item.revision;
         setEditMode(true);
 
         caseReference.value = item.caseReference;
@@ -737,7 +750,7 @@ function initializeCasePanels() {
                     remarks: caseRemarks.value.trim()
                 };
 
-                await requestJson("/api/cases/" + encodeURIComponent(editingCaseReference), jsonOptions("PUT", changes));
+                await requestJson("/api/cases/" + encodeURIComponent(editingCaseReference), jsonOptions("PUT", changes, editingCaseRevision));
                 alert("Case updated successfully.");
             }
 
@@ -939,19 +952,39 @@ function initializeCasePanels() {
         return wrapper;
     }
 
+    function cancelCaseDetails() {
+        caseDetailsRequest++;
+        selectedCaseReference = null;
+        selectedCaseRevision = null;
+        editSelectedCaseButton.disabled = true;
+        requestCaseDeletionButton.disabled = true;
+        caseDetailsSection.style.display = "none";
+    }
+
     async function showCaseDetails(reference) {
+        const request = ++caseDetailsRequest;
+        selectedCaseReference = null;
+        selectedCaseRevision = null;
+        editSelectedCaseButton.disabled = true;
+        requestCaseDeletionButton.disabled = true;
+        caseDetailsContent.textContent = "Loading saved case " + reference + "...";
+        caseFollowupsBody.replaceChildren(createEmptyRow(10, "Loading follow-up activities..."));
+        caseDetailsSection.style.display = "block";
+        displayCases();
         let detail = findCase(reference);
         let linked = getLinkedFollowups(reference);
 
         // Load the saved case and its follow-up records from the server.
         try {
-            const savedCase = await requestJson("/api/cases/" + encodeURIComponent(reference));
+            const [savedCase, savedFollowups] = await Promise.all([
+                requestJson("/api/cases/" + encodeURIComponent(reference)),
+                requestJson("/api/cases/" + encodeURIComponent(reference) + "/followups")
+            ]);
+            if (request !== caseDetailsRequest) return;
 
             if (savedCase) {
                 detail = mapCase(savedCase);
             }
-
-            const savedFollowups = await requestJson("/api/cases/" + encodeURIComponent(reference) + "/followups");
 
             if (Array.isArray(savedFollowups)) {
                 linked = savedFollowups.map(mapFollowup);
@@ -959,16 +992,22 @@ function initializeCasePanels() {
         }
 
         catch (error) {
+            if (request !== caseDetailsRequest) return;
+            cancelCaseDetails();
             alert(error.message || "Unable to load the saved case and linked follow-ups.");
             return;
         }
 
         if (!detail) {
+            cancelCaseDetails();
             alert("The selected case could not be found.");
             return;
         }
 
         selectedCaseReference = detail.caseReference;
+        selectedCaseRevision = detail.revision;
+        editSelectedCaseButton.disabled = false;
+        requestCaseDeletionButton.disabled = false;
         const savedIndex = cases.findIndex(item => sameReference(item.caseReference, reference));
         if (savedIndex >= 0) cases[savedIndex] = detail;
         else cases.push(detail);
@@ -1059,8 +1098,7 @@ function initializeCasePanels() {
     });
 
     closeCaseDetailsButton.addEventListener("click", function () {
-        selectedCaseReference = null;
-        caseDetailsSection.style.display = "none";
+        cancelCaseDetails();
         displayCases();
     });
 
@@ -1098,11 +1136,10 @@ function initializeCasePanels() {
         }
 
         try {
-            await requestJson("/api/cases/" + encodeURIComponent(item.caseReference), { method: "DELETE" });
+            await requestJson("/api/cases/" + encodeURIComponent(item.caseReference), jsonOptions("DELETE", undefined, selectedCaseRevision));
 
             alert("Case removed successfully.");
-            selectedCaseReference = null;
-            caseDetailsSection.style.display = "none";
+            if (sameReference(selectedCaseReference || "", item.caseReference)) cancelCaseDetails();
             await loadCases();
             displayCases();
         }
@@ -1183,6 +1220,7 @@ function initializeCasePanels() {
         followupCaseReference.disabled = false;
 
         editingFollowId = null;
+        editingFollowRevision = null;
         followupFormHeading.textContent = "Follow-up Details";
         saveFollowupButton.textContent = "Save Follow-up";
     }
@@ -1275,7 +1313,7 @@ function initializeCasePanels() {
 
             else {
                 // CORRECT EXISTING FOLLOW-UP
-                await requestJson("/api/followups/" + followPath(editingFollowId), jsonOptions("PUT", data));
+                await requestJson("/api/followups/" + followPath(editingFollowId), jsonOptions("PUT", data, editingFollowRevision));
                 alert("Follow-up activity corrected successfully.");
             }
 
@@ -1453,6 +1491,7 @@ function initializeCasePanels() {
             followupCaseReference.disabled = true;
 
             editingFollowId = item.followId;
+            editingFollowRevision = item.revision;
             followupFormHeading.textContent = "Correct Follow-up Activity";
             saveFollowupButton.textContent = "Save Correction";
             followupCaseReference.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1495,7 +1534,7 @@ function initializeCasePanels() {
         try {
             await requestJson("/api/followups/" + followPath(removingFollowup.followId), jsonOptions("DELETE", {
                 reason: "Entered in error"
-            }));
+            }, removingFollowup.revision));
 
             alert("Follow-up activity removed successfully.");
             hideRemovalSection();
@@ -1533,6 +1572,7 @@ function initializeCasePanels() {
     }
 
     function resetCoverageDisplay() {
+        coverageReportRequest++;
         reportTotalCases.textContent = "0";
         reportTotalActivities.textContent = "0";
         reportWithoutFollowup.textContent = "0";
@@ -1544,6 +1584,7 @@ function initializeCasePanels() {
     }
 
     async function generateCoverageReport() {
+        const request = ++coverageReportRequest;
         const dateFrom = reportDateFrom.value;
         const dateTo = reportDateTo.value;
 
@@ -1593,11 +1634,13 @@ function initializeCasePanels() {
         }
 
         catch (error) {
+            if (request !== coverageReportRequest) return;
             console.error("Error generating report:", error);
             alert(error.message || "Unable to generate the report.");
             return;
         }
 
+        if (request !== coverageReportRequest) return;
         const rows = report && report.rows ? report.rows : [];
 
         // ---------------------------------
