@@ -1,3 +1,819 @@
-<div class="body-header">
-    <h1>Module 3</h1>
+
+<!-- CASE MANAGEMENT DASHBOARD -->
+<section class="case-page">
+
+    <!-- Page Header -->
+    <header class="case-header body-header">
+        <div class="case-icon">
+            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <rect x="12" y="8" width="40" height="50" rx="6"
+                      fill="#e7f4f0" stroke="#183e40" stroke-width="4"/>
+                <rect x="23" y="3" width="18" height="12" rx="4"
+                      fill="#75b9a5" stroke="#183e40" stroke-width="3"/>
+                <path d="M26 31 H38 M26 40 H38 M26 49 H33"
+                      stroke="#183e40" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="19" cy="31" r="2" fill="#183e40"/>
+                <circle cx="19" cy="40" r="2" fill="#183e40"/>
+                <circle cx="19" cy="49" r="2" fill="#183e40"/>
+            </svg>
+        </div>
+
+        <h1>Case Management</h1>
+    </header>
+
+
+    <!-- DEFAULT DASHBOARD VIEW -->
+    <div class="case-dashboard" id="caseDashboard">
+
+        <!-- Case Registration -->
+        <a href="#" class="case-card registration-card" id="registrationButton">
+            <div class="card-content">
+                <h2>Case Registration</h2>
+                <p>Register and Update Cases</p>
+            </div>
+        </a>
+
+        <!-- Case Records -->
+        <a href="#" class="case-card records-card" id="caseRecordsButton">
+            <div class="card-content">
+                <h2>Case Records</h2>
+                <p>Search and Review Cases</p>
+            </div>
+        </a>
+
+        <!-- Follow-up Activities -->
+        <a href="#" class="case-card followup-card" id="followupButton">
+            <div class="card-content">
+                <h2>Follow-up Activities</h2>
+                <p>Manage Case Follow-up</p>
+            </div>
+        </a>
+
+        <!-- Coverage Report -->
+        <a href="#" class="case-card report-card" id="coverageReportButton">
+            <div class="card-content">
+                <h2>Coverage Report</h2>
+                <p>Case Follow-up Coverage</p>
+            </div>
+        </a>
+
+    </div>
+
+
+<!-- CASE REGISTRATION DETAIL -->
+<div class="detail-view" id="registrationView" style="display: none;">
+
+    <div class="detail-main registration-main-panel">
+
+        <button class="exit-panel-button" type="button">✕</button>
+
+        <h2>Case Registration</h2>
+
+        <p class="panel-description">
+            Check existing notifications first, then register a new episode or update a reviewed case.
+        </p>
+
+        <!-- STEP 1: CHECK EXISTING NOTIFICATIONS -->
+        <div class="section-container" id="notificationCheckSection">
+
+            <h3>Check Existing Notifications</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="checkPatientReference">Patient Reference</label>
+                    <input type="text" id="checkPatientReference" placeholder="Enter patient reference">
+                </div>
+
+                <div class="form-group">
+                    <label for="checkDisease">Disease</label>
+                    <select id="checkDisease">
+                        <option value="">All Diseases</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <p class="case-message">Check the full history for the patient and disease. Select an existing notification to review it and its linked activities.</p>
+
+            <div class="form-actions">
+                <button type="button" class="clear-button" id="clearNotificationCheck">
+                    Clear
+                </button>
+
+                <button type="button" class="submit-button" id="checkNotifications">
+                    Check Notifications
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="case-table">
+                    <thead>
+                        <tr>
+                            <th>Case Reference</th>
+                            <th>Patient Reference</th>
+                            <th>Disease</th>
+                            <th>Reporting Facility</th>
+                            <th>Notification</th>
+                            <th>Classification</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="existingNotificationsBody">
+                        <tr>
+                            <td colspan="7" class="empty-table">
+                                Check notifications to display existing cases.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="notificationCheckMessage" class="case-message">
+                No notification check performed yet.
+            </p>
+
+        </div>
+
+        <!-- STEP 2: CASE DETAILS -->
+        <div class="section-container">
+
+            <h3 id="caseFormHeading">Case Details</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="caseReference">Case Reference</label>
+                    <input type="text" id="caseReference" placeholder="Assigned when saved" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="patientReference">Patient Reference</label>
+                    <input type="text" id="patientReference" placeholder="Enter patient reference">
+                </div>
+
+                <div class="form-group">
+                    <label for="patientName">Patient Name</label>
+                    <input type="text" id="patientName" placeholder="Filled from patient record" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="caseDisease">Disease</label>
+                    <select id="caseDisease">
+                        <option value="">Loading diseases...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="caseFacility">Reporting Facility</label>
+                    <select id="caseFacility">
+                        <option value="">Loading facilities...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="notificationTimestamp">Notification Date and Time</label>
+                    <input type="datetime-local" id="notificationTimestamp" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="caseLocalReference">Facility Notification Reference</label>
+                    <input type="text" id="caseLocalReference" maxlength="60" placeholder="Unique reference assigned by the reporting facility">
+                </div>
+
+                <div class="form-group">
+                    <label for="onsetDate">Onset Date</label>
+                    <input type="date" id="onsetDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="caseLocality">Episode Residence (Locality)</label>
+                    <input type="text" id="caseLocality" readonly placeholder="Locality of residence at time of illness">
+                </div>
+
+                <div class="form-group">
+                    <label for="caseClassification">Classification</label>
+                    <select id="caseClassification">
+                        <option value="">Select classification</option>
+                        <option value="Suspected">Suspected</option>
+                        <option value="Probable">Probable</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Discarded">Discarded</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="classificationDate">Classification Date</label>
+                    <input type="date" id="classificationDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="caseStatus">Status</label>
+                    <select id="caseStatus">
+                        <option value="Open">Open</option>
+                        <option value="UnderReview">Under Review</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="caseOutcome">Outcome</label>
+                    <select id="caseOutcome">
+                        <option>Unknown</option>
+                        <option>Recovering</option>
+                        <option>Recovered</option>
+                        <option>Died</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="outcomeDate">Outcome Date</label>
+                    <input type="date" id="outcomeDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="caseRemarks">Remarks</label>
+                    <textarea id="caseRemarks" rows="3" maxlength="600" placeholder="Enter remarks"></textarea>
+                </div>
+
+            </div>
+
+            <!-- NEW EPISODE CONFIRMATION -->
+            <div class="checkbox-group" id="newEpisodeGroup">
+                <input type="checkbox" id="confirmNewEpisode">
+                <label for="confirmNewEpisode">
+                    I checked the existing notifications and this is a genuinely new episode.
+                </label>
+            </div>
+
+            <!-- REVIEW CONFIRMATION (EDIT MODE) -->
+            <div class="checkbox-group" id="reviewGroup" style="display: none;">
+                <input type="checkbox" id="confirmReviewed">
+                <label for="confirmReviewed">
+                    I reviewed this case and its linked follow-up activities.
+                </label>
+            </div>
+
+            <p id="editLockMessage" class="case-message" style="display: none;">
+                Reviewed changes may update classification, status, outcome, their dates, onset date, and remarks.
+                New episodes start Open with an Unknown outcome. Classification date defaults to the notification date.
+                Enter an outcome date when recording a known outcome.
+            </p>
+
+            <div class="form-actions">
+                <button type="button" class="clear-button" id="clearCase">
+                    Clear
+                </button>
+
+                <button type="button" class="submit-button" id="saveCase">
+                    Register Case
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="detail-side records-panel"></div>
+    <div class="detail-side followup-panel"></div>
+    <div class="detail-side report-panel"></div>
+
 </div>
+
+<!-- CASE RECORDS DETAIL -->
+<div class="detail-view" id="caseRecordsView" style="display: none;">
+
+    <div class="detail-main records-main-panel">
+
+        <button class="exit-panel-button" type="button">✕</button>
+
+        <h2>Case Records</h2>
+        <p>Search the case list, then select a case to read its saved information and follow-up records.</p>
+
+        <!-- SEARCH AND FILTERS -->
+        <div class="section-container">
+
+            <h3>Search and Filters</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="searchCases">Search Cases</label>
+                    <input
+                        type="text"
+                        id="searchCases"
+                        placeholder="Case reference, patient reference or name, facility reference or name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="filterFacility">Reporting Facility</label>
+                    <select id="filterFacility">
+                        <option value="">All Facilities</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filterDisease">Disease</label>
+                    <select id="filterDisease">
+                        <option value="">All Diseases</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filterClassification">Classification</label>
+                    <select id="filterClassification">
+                        <option value="">All Classifications</option>
+                        <option value="Suspected">Suspected</option>
+                        <option value="Probable">Probable</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Discarded">Discarded</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filterStatus">Status</label>
+                    <select id="filterStatus">
+                        <option value="">All Statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="UnderReview">Under Review</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filterDateFrom">Reported From</label>
+                    <input type="date" id="filterDateFrom">
+                </div>
+
+                <div class="form-group">
+                    <label for="filterDateTo">Reported Until</label>
+                    <input type="date" id="filterDateTo">
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="clearCaseFilters">
+                    Clear Filters
+                </button>
+            </div>
+
+        </div>
+
+        <!-- CASE LISTING -->
+        <div class="section-container">
+
+            <h3>Case Listing</h3>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th>Case Reference</th>
+                            <th>Patient Reference</th>
+                            <th>Disease</th>
+                            <th>Reporting Facility</th>
+                            <th>Notification</th>
+                            <th>Classification</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="caseTableBody">
+                        <!-- Cases will be generated using JavaScript -->
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="pagination-container">
+
+                <button type="button" id="casePreviousPage">
+                    Previous
+                </button>
+
+                <span id="casePageInformation">Page 1 of 1</span>
+
+                <button type="button" id="caseNextPage">
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- SELECTED CASE DETAILS -->
+        <div class="section-container" id="caseDetailsSection"
+             style="display: none;">
+
+            <h3>Case Details</h3>
+
+            <div id="caseDetailsContent">
+                <!-- Selected case details will appear here -->
+            </div>
+
+            <h3>Linked Follow-up Activities</h3>
+
+            <div class="table-wrapper">
+                <table class="case-table">
+                    <thead>
+                        <tr>
+                            <th>Activity No.</th>
+                            <th>Method</th>
+                            <th>Date and Time</th>
+                            <th>Contact</th>
+                            <th>Status</th>
+                            <th>Finding</th>
+                            <th>Next Date</th>
+                            <th>Remarks</th>
+                            <th>Activity Facility</th>
+                            <th>Staff</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="caseFollowupsBody">
+                        <tr>
+                            <td colspan="10" class="empty-table">
+                                No follow-up activities recorded.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="closeCaseDetails">
+                    Close Details
+                </button>
+
+                <button type="button" id="editSelectedCase">
+                    Edit Case
+                </button>
+
+                <button type="button" class="danger-button" id="requestCaseDeletion">
+                    Request Deletion
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SIDE PANELS -->
+    <div class="detail-side registration-panel"></div>
+    <div class="detail-side followup-panel"></div>
+    <div class="detail-side report-panel"></div>
+
+</div>
+
+<!-- FOLLOW-UP ACTIVITIES DETAIL -->
+<div class="detail-view" id="followupView" style="display: none;">
+
+    <div class="detail-main followup-main-panel">
+
+        <button class="exit-panel-button" type="button">✕</button>
+
+        <h2>Follow-up Activities</h2>
+        <p>Record, review, correct, and remove supporting follow-up activities.</p>
+
+        <!-- FOLLOW-UP DETAILS FORM -->
+        <div class="section-container">
+
+            <h3 id="followupFormHeading">Follow-up Details</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="followupCaseReference">Case Reference</label>
+                    <input type="text" id="followupCaseReference" placeholder="Enter case reference">
+                </div>
+
+                <div class="form-group">
+                    <label for="activityNumber">Activity Number</label>
+                    <input type="text" id="activityNumber" placeholder="Assigned when saved" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="activityMethod">Method</label>
+                    <select id="activityMethod">
+                        <option value="">Select method</option>
+                        <option value="Phone">Phone Call</option>
+                        <option value="HomeVisit">Home Visit</option>
+                        <option value="FacilityVisit">Facility Visit</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="activityFacility">Activity Facility</label>
+                    <select id="activityFacility"><option value="">Select activity facility</option></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="attemptDate">Attempt Date and Time</label>
+                    <input type="datetime-local" id="attemptDate" step="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="attemptStatus">Attempt Status</label>
+                    <input id="attemptStatus" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="activityContact">Contact Result</label>
+                    <select id="activityContact">
+                        <option value="">Select result</option>
+                        <option value="Reached">Reached</option>
+                        <option value="NotReached">Not Reached</option>
+                        <option value="Declined">Declined</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="activityFinding">Finding</label>
+                    <textarea id="activityFinding" rows="3" maxlength="600" placeholder="What was found during the follow-up"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="nextDate">Next Follow-up Date</label>
+                    <input type="date" id="nextDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="activityRemarks">Remarks</label>
+                    <textarea id="activityRemarks" rows="3" maxlength="600" placeholder="Enter remarks"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="activityStaff">Staff Name</label>
+                    <input type="text" id="activityStaff" maxlength="120" required>
+                </div>
+
+            </div>
+
+            <p class="case-message">
+                A completed follow-up needs the contact and the finding.
+                Unsuccessful and declined attempts are real activities, stay on the record,
+                and never change the case classification, status, or outcome.
+            </p>
+
+            <div class="form-actions">
+                <button type="button" class="clear-button" id="clearFollowup">
+                    Clear
+                </button>
+
+                <button type="button" class="submit-button" id="saveFollowup">
+                    Save Follow-up
+                </button>
+            </div>
+
+        </div>
+
+        <!-- CONTROLLED REMOVAL -->
+        <div class="section-container" id="followupRemovalSection" style="display: none;">
+
+            <h3>Remove Follow-up Activity</h3>
+
+            <p id="removalSummary" class="case-message"></p>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="removalReason">Why is this entry being removed?</label>
+                    <select id="removalReason">
+                        <option value="">Select reason</option>
+                        <option value="erroneous">The entry was made in error</option>
+                        <option value="unsuccessful">The attempt really happened but was unsuccessful or declined</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="cancelRemoval">
+                    Cancel
+                </button>
+
+                <button type="button" class="danger-button" id="confirmRemoval">
+                    Remove Entry
+                </button>
+            </div>
+
+        </div>
+
+        <!-- FOLLOW-UP RECORDS TABLE -->
+        <div class="section-container">
+
+            <h3>Follow-up Records</h3>
+
+            <div class="table-search">
+                <input
+                    type="text"
+                    id="searchFollowups"
+                    placeholder="Search case reference, method, contact, or status..."
+                >
+            </div>
+
+            <div class="table-wrapper">
+                <table class="case-table">
+                    <thead>
+                        <tr>
+                            <th>Case Reference</th>
+                            <th>Activity No.</th>
+                            <th>Method</th>
+                            <th>Date and Time</th>
+                            <th>Contact</th>
+                            <th>Status</th>
+                            <th>Next Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="followupTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="pagination-controls">
+
+                <button type="button" id="previousFollowupPage">
+                    Previous
+                </button>
+
+                <span id="followupPageInformation">Page 1 of 1</span>
+
+                <button type="button" id="nextFollowupPage">
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="detail-side registration-panel"></div>
+    <div class="detail-side records-panel"></div>
+    <div class="detail-side report-panel"></div>
+
+</div>
+
+<!-- CASE FOLLOW-UP COVERAGE REPORT -->
+<div class="detail-view" id="coverageReportView" style="display: none;">
+
+    <div class="detail-main report-main-panel">
+
+        <button class="exit-panel-button" type="button">✕</button>
+
+        <h2>Case Follow-up Coverage</h2>
+        <p>Review follow-up coverage for episodes notified during a selected period.</p>
+
+        <!-- REPORT FILTERS -->
+        <div class="section-container">
+
+            <h3>Report Filters</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="reportDateFrom">Reported From</label>
+                    <input type="date" id="reportDateFrom">
+                </div>
+
+                <div class="form-group">
+                    <label for="reportDateTo">Reported Until</label>
+                    <input type="date" id="reportDateTo">
+                </div>
+
+                <div class="form-group">
+                    <label for="reportDisease">Disease</label>
+                    <select id="reportDisease">
+                        <option value="">All Diseases</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportStatus">Status</label>
+                    <select id="reportStatus">
+                        <option value="">All Statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="UnderReview">Under Review</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportLocality">Locality</label>
+                    <select id="reportLocality">
+                        <option value="">All Localities</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportMinimumCount">Minimum Activity Count</label>
+                    <input type="number" id="reportMinimumCount" min="0" step="1" value="0" placeholder="0 keeps cases without follow-up">
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="generateCoverageReport">
+                    Generate Report
+                </button>
+
+                <button type="button" id="clearCoverageFilters">
+                    Clear Filters
+                </button>
+            </div>
+
+        </div>
+
+        <!-- REPORT SUMMARY -->
+        <div class="section-container">
+
+            <h3>Coverage Summary</h3>
+
+            <div class="report-summary-cards">
+
+                <div class="report-summary-card">
+                    <h4>Cases Listed</h4>
+                    <p id="reportTotalCases">0</p>
+                </div>
+
+                <div class="report-summary-card">
+                    <h4>Recorded Activities</h4>
+                    <p id="reportTotalActivities">0</p>
+                </div>
+
+                <div class="report-summary-card">
+                    <h4>Without Follow-up</h4>
+                    <p id="reportWithoutFollowup">0</p>
+                </div>
+
+                <div class="report-summary-card">
+                    <h4>Latest Activity</h4>
+                    <p id="reportLatestActivity">None</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- REPORT TABLE -->
+        <div class="section-container">
+
+            <h3>Report Details</h3>
+
+            <div class="table-wrapper">
+
+                <table class="case-table">
+
+                    <thead>
+                        <tr>
+                            <th>Case Reference</th>
+                            <th>Patient Reference</th>
+                            <th>Disease</th>
+                            <th>Facility Reference</th>
+                            <th>Reporting Facility</th>
+                            <th>Activity Count</th>
+                            <th>Latest Activity</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="coverageTableBody">
+                        <tr>
+                            <td colspan="7" class="empty-table">
+                                Generate a report to display follow-up coverage.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="case-message">
+                The activity count includes unsuccessful and declined attempts, so it is not
+                the number of successful patient contacts. All recorded follow-ups of each listed
+                case are counted, not only those within the reporting dates.
+            </p>
+
+            <p id="coverageGeneratedMessage" class="report-generated-message">
+                No report generated yet.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="detail-side registration-panel"></div>
+    <div class="detail-side records-panel"></div>
+    <div class="detail-side followup-panel"></div>
+
+</div>
+
+</section>
