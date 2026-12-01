@@ -4,6 +4,7 @@ public class LabTestReportDTO {
 
     private String labName;
     private String labNo;
+    private String labReference;
     private String disease;
     private String specimen;
     private String result;
@@ -28,6 +29,14 @@ public class LabTestReportDTO {
 
     public void setLabNo(String labNo) {
         this.labNo = labNo;
+    }
+
+    public String getLabReference() {
+        return labReference;
+    }
+
+    public void setLabReference(String labReference) {
+        this.labReference = labReference;
     }
 
     public String getDisease() {

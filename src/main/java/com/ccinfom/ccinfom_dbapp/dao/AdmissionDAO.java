@@ -45,6 +45,19 @@ public class AdmissionDAO {
         return results.stream().findFirst();
     }
 
+    // Retrieve all admissions belonging to one case
+    public List<Admission> findByCaseNo(String caseNo) {
+        String sql = """
+            SELECT case_no, adm_no, hosp_no, hosp_ref,
+                admitted_at, discharge_at, ward, adm_stat, remarks
+            FROM admissions
+            WHERE case_no = ?
+            ORDER BY admitted_at ASC
+            """;
+
+        return jdbc.query(sql, (rs, rowNum) -> mapAdmission(rs), caseNo);
+    }
+
     // Check whether an admission already exists
     public boolean existsById(Integer admNo, String caseNo) {
         String sql = """
@@ -102,9 +115,25 @@ public class AdmissionDAO {
         jdbc.update(sql, caseNo, admNo);
     }
 
+    // Synchronize a deceased admission with its corresponding case
+    public void updateCaseDeath(String caseNo, java.time.LocalDateTime deathDate) {
+
+        String sql = """
+            UPDATE cases
+            SET outcome = 'Died',
+                out_date = ?
+            WHERE case_no = ?
+            """;
+
+        int rowsAffected = jdbc.update(sql, java.sql.Date.valueOf(deathDate.toLocalDate()), caseNo);
+
+        if (rowsAffected != 1) {
+            throw new RuntimeException("Unable to update the case death outcome.");
+        }
+    }
+
     // Convert a database row into an Admission object
-    private Admission mapAdmission(java.sql.ResultSet rs)
-            throws java.sql.SQLException {
+    private Admission mapAdmission(java.sql.ResultSet rs) throws java.sql.SQLException {
 
         Admission admission = new Admission();
         AdmissionId id = new AdmissionId(rs.getInt("adm_no"), rs.getString("case_no"));

@@ -19,11 +19,11 @@ public class LabTestReportDAO {
     }
 
     public LabTestReportResponseDTO generateReport(LocalDate dateFrom, LocalDate dateTo, String labNo, String disease, String specimen, String result, Long minInvestigationCount) {
-
         StringBuilder baseSql = new StringBuilder("""
             SELECT
                 f.fac_name AS lab_name,
                 lt.lab_no,
+                lab.lab_lic AS lab_reference,
                 lt.case_no,
                 c.disease,
                 lt.specimen,
@@ -80,6 +80,7 @@ public class LabTestReportDAO {
                 SELECT
                     lab_name,
                     lab_no,
+                    lab_reference,
                     disease,
                     specimen,
                     result
@@ -87,6 +88,7 @@ public class LabTestReportDAO {
                 GROUP BY
                     lab_name,
                     lab_no,
+                    lab_reference,
                     disease,
                     specimen,
                     result
@@ -98,6 +100,7 @@ public class LabTestReportDAO {
             SELECT
                 f.lab_name,
                 f.lab_no,
+                f.lab_reference,
                 f.disease,
                 f.specimen,
                 f.result,
@@ -107,18 +110,20 @@ public class LabTestReportDAO {
             INNER JOIN eligible_groups g
                 ON f.lab_name = g.lab_name
                 AND f.lab_no = g.lab_no
+                AND f.lab_reference = g.lab_reference
                 AND f.disease = g.disease
                 AND f.specimen = g.specimen
                 AND f.result = g.result
             GROUP BY
                 f.lab_name,
                 f.lab_no,
+                f.lab_reference,
                 f.disease,
                 f.specimen,
                 f.result
             ORDER BY
                 f.lab_name,
-                f.lab_no,
+                f.lab_reference,
                 f.disease,
                 f.specimen,
                 f.result
@@ -133,6 +138,7 @@ public class LabTestReportDAO {
                 LabTestReportDTO report = new LabTestReportDTO();
                 report.setLabName(rs.getString("lab_name"));
                 report.setLabNo(rs.getString("lab_no"));
+                report.setLabReference(rs.getString("lab_reference"));
                 report.setDisease(rs.getString("disease"));
                 report.setSpecimen(rs.getString("specimen"));
                 report.setResult(rs.getString("result"));
@@ -149,6 +155,7 @@ public class LabTestReportDAO {
             INNER JOIN eligible_groups g
                 ON f.lab_name = g.lab_name
                 AND f.lab_no = g.lab_no
+                AND f.lab_reference = g.lab_reference
                 AND f.disease = g.disease
                 AND f.specimen = g.specimen
                 AND f.result = g.result
@@ -156,7 +163,8 @@ public class LabTestReportDAO {
 
         List<Object> summaryParams = new ArrayList<>(params);
         summaryParams.add(minimum);
+
         Long totalDistinctCases = jdbc.queryForObject(summarySql, Long.class, summaryParams.toArray());
-        return new LabTestReportResponseDTO(reports, totalDistinctCases != null ? totalDistinctCases : 0L);
+        return new LabTestReportResponseDTO(reports,totalDistinctCases != null ? totalDistinctCases : 0L);
     }
 }
