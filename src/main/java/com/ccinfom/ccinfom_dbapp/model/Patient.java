@@ -17,16 +17,16 @@ public class Patient {
     @Column(name = "pat_no", length = 20, nullable = false)
     private String patNo;
 
-    @Column(name = "lastname", length = 80)
+    @Column(name = "last_name", length = 80)
     private String lastname;
 
-    @Column(name = "fname", length = 100)
+    @Column(name = "first_name", length = 100)
     private String fname;
 
-    @Column(name = "mname", length = 80)
+    @Column(name = "middle_name", length = 80)
     private String mname;
 
-    @Column(name = "birthdt")
+    @Column(name = "birth_date")
     private LocalDate birthdt;
 
     @Column(name = "sex", length = 10)
@@ -38,6 +38,6 @@ public class Patient {
     @Column(name = "phone", length = 30)
     private String phone;
 
-    @Column(name = "regdate")
+    @Column(name = "reg_date")
     private LocalDate regdate;
 }

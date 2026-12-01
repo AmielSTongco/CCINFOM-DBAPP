@@ -1,0 +1,870 @@
+
+/* =====================================
+   CASE MANAGEMENT DASHBOARD
+===================================== */
+
+.case-page {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    background-color: #eff7f4;
+    font-family: Arial, Helvetica, sans-serif;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.case-icon {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+}
+
+.case-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.case-header h1 {
+    color: #183e40;
+    font-size: 36px;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* =====================================
+   DASHBOARD GRID
+===================================== */
+
+.case-dashboard {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+
+    gap: 23px 27px;
+}
+
+/* =====================================
+   DASHBOARD CARDS
+===================================== */
+
+.case-card {
+    min-width: 0;
+    min-height: 0;
+
+    border: 1.5px solid #75b9a7;
+    border-radius: 20px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 25px;
+    box-sizing: border-box;
+
+    text-decoration: none;
+
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.case-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.10);
+}
+
+.case-card:focus-visible {
+    outline: 3px solid #245f55;
+    outline-offset: 3px;
+}
+
+.card-content {
+    min-width: 0;
+}
+
+.card-content h2 {
+    font-size: clamp(20px, 2.2vw, 30px);
+    font-weight: 700;
+    margin: 0 0 2px 0;
+}
+
+.card-content p {
+    font-size: clamp(15px, 1.8vw, 24px);
+    margin: 0;
+}
+
+/* =====================================
+   CARD COLORS
+===================================== */
+
+.registration-card {
+    background-color: #fdf1d8;
+}
+
+.registration-card h2 {
+    color: #7a5a1e;
+}
+
+.registration-card p {
+    color: #a88444;
+}
+
+.records-card {
+    background-color: #d9f0ee;
+}
+
+.records-card h2 {
+    color: #2f6662;
+}
+
+.records-card p {
+    color: #5e9490;
+}
+
+.followup-card {
+    background-color: #f9e3ec;
+}
+
+.followup-card h2 {
+    color: #8a4160;
+}
+
+.followup-card p {
+    color: #b0708a;
+}
+
+.report-card {
+    background-color: #e1e8f7;
+}
+
+.report-card h2 {
+    color: #3e5088;
+}
+
+.report-card p {
+    color: #6f82b5;
+}
+
+/* =====================================
+   SIDE PANEL COLORS
+===================================== */
+
+.registration-panel {
+    background-color: #fdf1d8;
+}
+
+.records-panel {
+    background-color: #d9f0ee;
+}
+
+.followup-panel {
+    background-color: #f9e3ec;
+}
+
+.report-panel {
+    background-color: #e1e8f7;
+}
+
+/* =====================================
+   EXTENDED PANEL LAYOUT
+===================================== */
+
+.detail-view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) 82px;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.detail-main {
+    grid-column: 1;
+    grid-row: 1 / 4;
+
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+
+    padding: 24px 20px;
+    box-sizing: border-box;
+
+    border: 1.5px solid #75b9a7;
+    border-radius: 20px;
+
+    overflow-y: auto;
+}
+
+.detail-side {
+    min-width: 0;
+    min-height: 0;
+    border: 1.5px solid #75b9a7;
+    border-radius: 20px;
+}
+
+/* =====================================
+   PER-VIEW COLOR TOKENS
+===================================== */
+
+#registrationView {
+    --panel: #fdf1d8;
+    --ink: #7a5a1e;
+    --soft: #a88444;
+    --section: #fffaf0;
+    --field: #fffdf8;
+    --line: #ecd9ab;
+    --head: #f6e6bd;
+    --button: #f6e6bd;
+}
+
+#caseRecordsView {
+    --panel: #d9f0ee;
+    --ink: #2f6662;
+    --soft: #5e9490;
+    --section: #f2fbfa;
+    --field: #fbfefe;
+    --line: #b9dcd9;
+    --head: #cde8e5;
+    --button: #cde8e5;
+}
+
+#followupView {
+    --panel: #f9e3ec;
+    --ink: #8a4160;
+    --soft: #b0708a;
+    --section: #fdf3f7;
+    --field: #fffafc;
+    --line: #ecc6d6;
+    --head: #f3d3e0;
+    --button: #f3d3e0;
+}
+
+#coverageReportView {
+    --panel: #e1e8f7;
+    --ink: #3e5088;
+    --soft: #6f82b5;
+    --section: #f4f7fd;
+    --field: #fbfcff;
+    --line: #c6d2ec;
+    --head: #d3ddf3;
+    --button: #d3ddf3;
+}
+
+.detail-main {
+    background-color: var(--panel);
+    color: var(--ink);
+}
+
+/* =====================================
+   EXIT BUTTON
+===================================== */
+
+.exit-panel-button {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+
+    width: 36px;
+    height: 36px;
+
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background-color: var(--panel);
+    color: var(--ink);
+
+    font-size: 20px;
+    font-weight: bold;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.exit-panel-button:hover {
+    filter: brightness(0.94);
+    transform: scale(1.08);
+}
+
+/* =====================================
+   FORM LAYOUT
+===================================== */
+
+.detail-main h2 {
+    color: var(--ink);
+    font-size: clamp(20px, 2.2vw, 30px);
+    font-weight: 700;
+    margin: 0;
+}
+
+.detail-main > p {
+    color: var(--soft);
+    font-size: 14px;
+    margin: 8px 0 20px;
+}
+
+.panel-description {
+    font-size: 14px;
+    margin: 8px 0 20px;
+}
+
+.section-container {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    margin-top: 20px;
+    background-color: var(--section);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.section-container h3 {
+    color: var(--ink);
+    font-size: 18px;
+    margin: 0 0 18px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea,
+.table-search input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background-color: var(--field);
+    color: var(--ink);
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+}
+
+.form-group input:read-only,
+.form-group input:disabled,
+.form-group select:disabled,
+.form-group textarea:disabled {
+    background-color: var(--head);
+    cursor: not-allowed;
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 4px 0 14px;
+}
+
+.checkbox-group input {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.checkbox-group label {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.case-message {
+    color: var(--soft);
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.form-actions button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    background-color: var(--button);
+    color: var(--ink);
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.form-actions button:hover {
+    filter: brightness(0.95);
+}
+
+.form-actions .clear-button {
+    background-color: #e2e8ed;
+    color: #455b68;
+}
+
+.form-actions .submit-button {
+    background-color: #75b9a7;
+    color: #ffffff;
+}
+
+.form-actions .danger-button {
+    background-color: #fae9e4;
+    color: #a34f46;
+}
+
+/* =====================================
+   TABLES
+===================================== */
+
+.table-search {
+    max-width: 450px;
+    margin-bottom: 15px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#notificationCheckSection .table-wrapper {
+    margin-top: 15px;
+}
+
+.case-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    background: white;
+}
+
+.case-table th {
+    padding: 13px 10px;
+    background-color: var(--head);
+    color: var(--ink);
+    font-size: 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.case-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 12px;
+}
+
+.case-table tr.selected-row td {
+    background-color: var(--section);
+    font-weight: 600;
+}
+
+.empty-table {
+    text-align: center;
+    padding: 25px !important;
+    color: var(--soft) !important;
+}
+
+/* =====================================
+   ACTION BUTTONS
+===================================== */
+
+.view-button,
+.edit-button,
+.delete-button {
+    padding: 7px 12px;
+    margin: 3px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.view-button,
+.edit-button {
+    background-color: var(--head);
+    color: var(--ink);
+}
+
+.view-button:hover,
+.edit-button:hover {
+    filter: brightness(0.93);
+}
+
+.delete-button {
+    background-color: #fae9e4;
+    color: #a34f46;
+}
+
+.delete-button:hover {
+    background-color: #f2d1c9;
+}
+
+/* =====================================
+   RECORD DETAILS
+===================================== */
+
+.record-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 15px;
+    margin-bottom: 18px;
+}
+
+.record-detail-item {
+    background-color: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.record-detail-item strong {
+    display: block;
+    color: var(--ink);
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.record-detail-item p {
+    color: var(--soft);
+    font-size: 13px;
+    margin: 0;
+}
+
+/* =====================================
+   PAGINATION
+===================================== */
+
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-top: 18px;
+    padding: 10px;
+}
+
+.pagination-controls button {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 7px;
+    background-color: #7bb9a8;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.pagination-controls button:hover:not(:disabled) {
+    background-color: #5b9d8b;
+}
+
+.pagination-controls button:disabled {
+    background-color: #d5dfdc;
+    color: #899792;
+    cursor: not-allowed;
+}
+
+.pagination-controls span {
+    color: #536b63;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 15px;
+    padding: 10px 0;
+}
+
+.pagination-container button {
+    background-color: var(--field);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.pagination-container button:hover:not(:disabled) {
+    background-color: var(--head);
+}
+
+.pagination-container button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pagination-container span {
+    color: var(--ink);
+    font-size: 14px;
+}
+
+/* =====================================
+   STATUS INDICATORS
+===================================== */
+
+.case-status {
+    display: inline-block;
+    min-width: 85px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Classification */
+.case-status.suspected {
+    background-color: #fff2cc;
+    color: #9a7400;
+}
+
+.case-status.probable {
+    background-color: #fce8d5;
+    color: #a65e20;
+}
+
+.case-status.confirmed {
+    background-color: #f8dddd;
+    color: #a33f3f;
+}
+
+.case-status.discarded {
+    background-color: #e6e8ea;
+    color: #5d6770;
+}
+
+/* Status */
+.case-status.open {
+    background-color: #dceaf7;
+    color: #35668f;
+}
+
+.case-status.underreview {
+    background-color: #ebe4f4;
+    color: #5d4d79;
+}
+
+.case-status.closed {
+    background-color: #dceee3;
+    color: #34764d;
+}
+
+/* Follow-up outcome */
+.case-status.completed {
+    background-color: #dceee3;
+    color: #34764d;
+}
+
+.case-status.unsuccessful,
+.case-status.declined {
+    background-color: #fce8d5;
+    color: #a65e20;
+}
+
+/* =====================================
+   COVERAGE REPORT
+===================================== */
+
+#coverageReportView .section-container {
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+#coverageReportView .form-actions {
+    margin-top: 18px;
+}
+
+#coverageReportView .form-actions button {
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+}
+
+.report-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.report-summary-card {
+    background-color: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 18px;
+    text-align: center;
+}
+
+.report-summary-card h4 {
+    color: var(--soft);
+    font-size: 14px;
+    margin: 0 0 10px;
+}
+
+.report-summary-card p {
+    color: var(--ink);
+    font-size: 25px;
+    font-weight: bold;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.notification-row {
+    cursor: pointer;
+}
+
+.notification-row:hover,
+.notification-row:focus-visible {
+    background-color: var(--section);
+}
+
+.case-page input:disabled,
+.case-page select:disabled {
+    opacity: 0.7;
+}
+
+.report-generated-message {
+    color: var(--ink);
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media screen and (max-width: 900px) {
+    .case-page {
+        padding: 16px;
+    }
+
+    .case-header {
+        height: 85px;
+        margin-bottom: 16px;
+    }
+
+    .case-card {
+        padding: 18px;
+    }
+
+    .case-dashboard {
+        gap: 16px;
+    }
+
+    .report-summary-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media screen and (max-width: 700px) {
+    .detail-view {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(400px, 1fr);
+    }
+
+    .detail-main {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .detail-side {
+        display: none;
+    }
+
+    .form-grid,
+    .record-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-container {
+        padding: 14px;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .case-page {
+        height: auto;
+        min-height: 100%;
+        overflow: visible;
+    }
+
+    .case-dashboard {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+    }
+
+    .case-card {
+        min-height: 140px;
+    }
+
+    .case-header {
+        gap: 12px;
+        padding: 0 16px;
+    }
+
+    .case-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .case-header h1 {
+        min-width: 0;
+        font-size: clamp(20px, 5vw, 28px);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media screen and (max-width: 500px) {
+    .report-summary-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+}
