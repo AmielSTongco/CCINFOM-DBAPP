@@ -1,6 +1,7 @@
 package com.ccinfom.ccinfom_dbapp.repository;
 
 import java.sql.Date;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -119,20 +120,35 @@ public class FacilityRepository {
         return results.isEmpty() ? null : results.get(0);
     }
 
-    public Facility save(Facility f) {
+    public boolean facilityExists(String facNo) {
+        Integer count = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM facilities WHERE fac_no = ?",
+            Integer.class,
+            facNo);
+        return count != null && count > 0;
+    }
+
+    public boolean locationExists(int locationId) {
+        Integer count = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM locations WHERE location_id = ?",
+            Integer.class,
+            locationId);
+        return count != null && count > 0;
+    }
+
+    public boolean lockFacilityByNo(String facNo) {
+        List<String> results = jdbc.query(
+            "SELECT fac_no FROM facilities WHERE fac_no = ? FOR UPDATE",
+            (rs, rowNum) -> rs.getString("fac_no"),
+            facNo);
+        return !results.isEmpty();
+    }
+
+    public void create(Facility f) {
         jdbc.update("""
             INSERT INTO facilities
                 (fac_no, fac_name, fac_type, owner, location_id, contact, phone, reg_date, fac_stat)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                fac_name    = VALUES(fac_name),
-                fac_type    = VALUES(fac_type),
-                owner       = VALUES(owner),
-                location_id = VALUES(location_id),
-                contact     = VALUES(contact),
-                phone       = VALUES(phone),
-                reg_date    = VALUES(reg_date),
-                fac_stat    = VALUES(fac_stat)
             """,
             f.getFacNo(),
             f.getFacName(),
@@ -144,7 +160,108 @@ public class FacilityRepository {
             f.getRegDate() != null ? Date.valueOf(f.getRegDate()) : null,
             f.getFacStat());
 
-        return getFacilityByNo(f.getFacNo());
+        saveTypeDetails(f);
+    }
+
+    public void update(String facNo, Facility f) {
+        jdbc.update("""
+            UPDATE facilities
+            SET     fac_name = ?,
+                    fac_type = ?,
+                    owner = ?,
+                    location_id = ?,
+                    contact = ?,
+                    phone = ?,
+                    reg_date = ?,
+                    fac_stat = ?
+            WHERE   fac_no = ?
+            """,
+            f.getFacName(),
+            f.getFacType(),
+            f.getOwner(),
+            f.getLocationId(),
+            f.getContact(),
+            f.getPhone(),
+            Date.valueOf(f.getRegDate()),
+            f.getFacStat(),
+            facNo);
+
+        saveTypeDetails(f);
+    }
+
+    public List<String> getFacilityDependencies(String facNo) {
+        List<String> dependencies = new ArrayList<>();
+
+        if (hasReferences("SELECT COUNT(*) FROM cases WHERE fac_no = ?", facNo)) {
+            dependencies.add("case reports");
+        }
+        if (hasReferences("SELECT COUNT(*) FROM followups WHERE fac_no = ?", facNo)) {
+            dependencies.add("follow-ups");
+        }
+        if (hasReferences("SELECT COUNT(*) FROM admissions WHERE hosp_no = ?", facNo)) {
+            dependencies.add("admissions");
+        }
+        if (hasReferences("SELECT COUNT(*) FROM labtests WHERE lab_no = ?", facNo)) {
+            dependencies.add("laboratory tests");
+        }
+
+        return dependencies;
+    }
+
+    public void deleteTypeDetails(String facNo) {
+        jdbc.update("DELETE FROM hospitals WHERE hosp_no = ?", facNo);
+        jdbc.update("DELETE FROM healthcenters WHERE hc_no = ?", facNo);
+        jdbc.update("DELETE FROM laboratories WHERE lab_no = ?", facNo);
+    }
+
+    public void delete(String facNo) {
+        deleteTypeDetails(facNo);
+        jdbc.update("DELETE FROM facilities WHERE fac_no = ?", facNo);
+    }
+
+    private boolean hasReferences(String sql, String facNo) {
+        Integer count = jdbc.queryForObject(sql, Integer.class, facNo);
+        return count != null && count > 0;
+    }
+
+    private void saveTypeDetails(Facility f) {
+        switch (f.getFacType()) {
+            case "Hospital" -> jdbc.update("""
+                INSERT INTO hospitals (hosp_no, bed_count, emerg_svc)
+                VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    bed_count = VALUES(bed_count),
+                    emerg_svc = VALUES(emerg_svc)
+                """,
+                f.getFacNo(),
+                toNullableLong(f.getBedCount()),
+                f.getEmergSvc());
+            case "HealthCenter" -> jdbc.update("""
+                INSERT INTO healthcenters (hc_no, catch_pop, rhu_no)
+                VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    catch_pop = VALUES(catch_pop),
+                    rhu_no = VALUES(rhu_no)
+                """,
+                f.getFacNo(),
+                toNullableLong(f.getCatchPop()),
+                f.getRhuNo());
+            case "Laboratory" -> jdbc.update("""
+                INSERT INTO laboratories (lab_no, lab_lic, biosafe)
+                VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    lab_lic = VALUES(lab_lic),
+                    biosafe = VALUES(biosafe)
+                """,
+                f.getFacNo(),
+                f.getLabLic(),
+                f.getBiosafe());
+            default -> throw new IllegalArgumentException("Invalid facility type.");
+        }
+    }
+
+    private Long toNullableLong(String value) {
+        return value == null || value.isBlank() ? null : Long.valueOf(value);
     }
 
     public List<Map<String, Object>> getFacilitySummaryByType() {
