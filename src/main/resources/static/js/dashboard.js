@@ -1,25 +1,124 @@
 
 async function initializeDashboard() {
+    const confirmedCasesCounters = document.getElementById("confirmedCasesCounters");
+    const confirmedCanvas = document.getElementById("confirmedCasesChart");
     const resultsCanvas = document.getElementById("laboratoryResultsChart");
     const diseaseCanvas = document.getElementById("diseaseDistributionChart");
 
-    if (!resultsCanvas || !diseaseCanvas) {
+    if (!confirmedCasesCounters || !confirmedCanvas || !resultsCanvas || !diseaseCanvas) {
         console.error("Dashboard chart elements not found.");
         return;
     }
 
     try {
-        const [testsResponse, reportsResponse] = await Promise.all([
+        const [testsResponse, reportsResponse, confResponse] = await Promise.all([
             fetch("/api/labtests"),
-            fetch("/api/labtest-reports")
+            fetch("/api/labtest-reports"),
+            fetch("/api/patients/confirmed-cases-vs-total")
         ]);
 
-        if (!testsResponse.ok || !reportsResponse.ok) {
+        if (!testsResponse.ok || !reportsResponse.ok || !confResponse.ok) {
             throw new Error("Unable to retrieve dashboard data.");
         }
 
+        const confData = await confResponse.json();
         const labTests = await testsResponse.json();
         const reportData = await reportsResponse.json();
+
+        // =====================================
+        // CONFIRMED CASES RESULTS
+        // =====================================
+
+        const confirmedDiseases = [
+            { name: "Dengue", key: "dengue" },
+            { name: "Measles", key: "measles" },
+            { name: "Leptospirosis", key: "leptospirosis" },
+            { name: "Cholera", key: "cholera" },
+            { name: "Typhoid", key: "typhoid" }
+        ];
+        const confirmedCounts = new Map(
+            confirmedDiseases.map(({ name }) => [name.toLowerCase(), { total: 0, confirmed: 0 }])
+        );
+
+        confData.forEach(row => {
+            const disease = String(row.Disease ?? row.disease ?? "").trim().toLowerCase();
+            const counts = confirmedCounts.get(disease);
+
+            if (counts) {
+                counts.total += Number(row.TotalCases ?? row.totalCases ?? row.totalcases);
+                counts.confirmed += Number(row.ConfirmedCases ?? row.confirmedCases ?? row.confirmedcases);
+            }
+        });
+
+        confirmedDiseases.forEach(({ name, key }) => {
+            const counts = confirmedCounts.get(name.toLowerCase());
+            const percentage = counts.total > 0 ? counts.confirmed / counts.total * 100 : 0;
+
+            document.getElementById(`confirmed-${key}-count`).textContent =
+                `${counts.confirmed.toLocaleString()} / ${counts.total.toLocaleString()}`;
+            document.getElementById(`confirmed-${key}-percent`).textContent =
+                `${percentage.toFixed(1)}% of total cases`;
+        });
+
+        if (window.confirmedCasesChart instanceof Chart) {
+            window.confirmedCasesChart.destroy();
+        }
+
+        window.confirmedCasesChart = new Chart(confirmedCanvas.getContext("2d"), {
+            type: "bar",
+            data: {
+                labels: confirmedDiseases.map(({ name }) => name),
+                datasets: [
+                    {
+                        label: "Total Cases",
+                        data: confirmedDiseases.map(({ name }) =>
+                            confirmedCounts.get(name.toLowerCase()).total
+                        ),
+                        backgroundColor: "#5799C6",
+                        borderRadius: 5
+                    },
+                    {
+                        label: "Confirmed Cases",
+                        data: confirmedDiseases.map(({ name }) =>
+                            confirmedCounts.get(name.toLowerCase()).confirmed
+                        ),
+                        backgroundColor: "#FF6961",
+                        borderRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "top"
+                    },
+                    tooltip: {
+                        mode: "index",
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        title: {
+                            display: true,
+                            text: "Number of Cases"
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Disease"
+                        }
+                    }
+                }
+            }
+        });
 
         // =====================================
         // LABORATORY RESULTS
@@ -142,37 +241,35 @@ async function initializeDashboard() {
             "Typhoid"
         ];
 
-        const diseaseCounts = {
-            Dengue: 0,
-            Measles: 0,
-            Leptospirosis: 0,
-            Cholera: 0,
-            Typhoid: 0
-        };
+        const diseaseCounts = new Map(diseaseNames.map(disease => [disease, 0]));
 
         reportData.reports.forEach(report => {
             const disease = report.disease;
 
-            if (Object.prototype.hasOwnProperty.call(diseaseCounts, disease)) {
-                diseaseCounts[disease] += Number(report.investigationCount);
+            if (disease) {
+                diseaseCounts.set(
+                    disease,
+                    (diseaseCounts.get(disease) || 0) + Number(report.investigationCount)
+                );
             }
         });
+        const chartDiseaseNames = Array.from(diseaseCounts.keys());
 
         // Update disease counters
         document.getElementById("dengueCount").textContent =
-            diseaseCounts.Dengue.toLocaleString();
+            diseaseCounts.get("Dengue").toLocaleString();
 
         document.getElementById("measlesCount").textContent =
-            diseaseCounts.Measles.toLocaleString();
+            diseaseCounts.get("Measles").toLocaleString();
 
         document.getElementById("leptospirosisCount").textContent =
-            diseaseCounts.Leptospirosis.toLocaleString();
+            diseaseCounts.get("Leptospirosis").toLocaleString();
 
         document.getElementById("choleraCount").textContent =
-            diseaseCounts.Cholera.toLocaleString();
+            diseaseCounts.get("Cholera").toLocaleString();
 
         document.getElementById("typhoidCount").textContent =
-            diseaseCounts.Typhoid.toLocaleString();
+            diseaseCounts.get("Typhoid").toLocaleString();
 
         // Create disease graph
         if (window.diseaseDistributionChart instanceof Chart) {
@@ -184,10 +281,10 @@ async function initializeDashboard() {
             {
                 type: "bar",
                 data: {
-                    labels: diseaseNames,
+                    labels: chartDiseaseNames,
                     datasets: [{
                         label: "Number of Investigations",
-                        data: diseaseNames.map(disease => diseaseCounts[disease]),
+                        data: chartDiseaseNames.map(disease => diseaseCounts.get(disease)),
                         backgroundColor: [
                             "#70ad9c",
                             "#6c9fba",
@@ -244,11 +341,17 @@ async function initializeDashboard() {
     } catch (error) {
         console.error("Failed to load laboratory dashboard:", error);
 
-        resultsCanvas.parentElement.innerHTML =
-            '<p style="color: #c0392b;">Unable to load laboratory results.</p>';
-
-        diseaseCanvas.parentElement.innerHTML =
-            '<p style="color: #c0392b;">Unable to load disease distribution.</p>';
+        [
+            [confirmedCasesCounters, "Unable to load confirmed cases."],
+            [confirmedCanvas.parentElement, "Unable to load confirmed cases chart."],
+            [resultsCanvas.parentElement, "Unable to load laboratory results."],
+            [diseaseCanvas.parentElement, "Unable to load disease distribution."]
+        ].forEach(([canvas, message]) => {
+            const errorMessage = document.createElement("p");
+            errorMessage.style.color = "#c0392b";
+            errorMessage.textContent = message;
+            canvas.replaceChildren(errorMessage);
+        });
     }
 }
 

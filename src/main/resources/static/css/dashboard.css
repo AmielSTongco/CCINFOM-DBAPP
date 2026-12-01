@@ -35,6 +35,36 @@
     max-width: none;
 }
 
+.confirmed-cases-card {
+    grid-column: 1 / -1;
+}
+
+#confirmedCasesCounters {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-bottom: 0;
+}
+
+.confirmed-case-counter {
+    align-items: center;
+    min-height: 100px;
+    text-align: center;
+}
+
+.confirmed-case-counter strong {
+    font-size: clamp(16px, 1.6vw, 23px);
+    white-space: nowrap;
+}
+
+.confirmed-case-counter small {
+    margin-top: 8px;
+    color: #71817c;
+    font-size: 11px;
+}
+
+.confirmed-cases-chart-container {
+    margin-top: 24px;
+}
+
 /* =====================================
    CARD HEADERS
 ===================================== */
@@ -195,6 +225,10 @@
 
     .dashboard-counters {
         gap: 8px;
+    }
+
+    #confirmedCasesCounters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .counter-item {
