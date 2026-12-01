@@ -192,6 +192,25 @@
                 };
             }
 
+            function formatBirthDateForTable(value) {
+                if(!value) {
+                    return "";
+                }
+
+                const dateValue = String(value);
+                const date = /^\d{4}-\d{2}-\d{2}$/.test(dateValue)
+                    ? new Date(`${dateValue}T00:00:00`)
+                    : new Date(dateValue);
+
+                if(Number.isNaN(date.getTime())) {
+                    return dateValue;
+                }
+
+                const month = String(date.getMonth() + 1).padStart(2, "0");
+                const day = String(date.getDate()).padStart(2, "0");
+                return `${date.getFullYear()}-${month}-${day}`;
+            }
+
             let patients = data.map(mapPatient);
 
             const tableBody = document.getElementById("patient-table-body");
@@ -339,7 +358,9 @@
 
                     patientColumns.forEach(column => {
                         const cell = row.insertCell();
-                        cell.textContent = patient[column] ?? "";
+                        cell.textContent = column === "BIRTHDT"
+                            ? formatBirthDateForTable(patient[column])
+                            : patient[column] ?? "";
                     });
 
                     const actionsCell = row.insertCell();

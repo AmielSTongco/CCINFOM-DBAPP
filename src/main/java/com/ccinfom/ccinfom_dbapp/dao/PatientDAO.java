@@ -321,4 +321,20 @@ public class PatientDAO {
             """, startDate, endDate, cityCode, cityCode, brgyCode, brgyCode,
             disease, disease, classification, classification, outcome, outcome);
     }
+
+    // Dashboard
+    public List<Map<String, Object>> getConfirmedCasesVsTotalByDisease() {
+        return jdbc.queryForList("""
+            SELECT      C.DISEASE AS Disease, COUNT(C.CASE_NO) AS TotalCases,
+                        SUM(
+                            CASE
+                                WHEN C.CLASS = 'Confirmed' THEN 1
+                                ELSE 0
+                            END
+                        ) AS ConfirmedCases
+            FROM        CASES C
+            GROUP BY    C.DISEASE
+            ORDER BY    C.DISEASE
+        """);
+    }
 }
