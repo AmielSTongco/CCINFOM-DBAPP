@@ -91,7 +91,7 @@ public class FacilityRepository {
 
     public Facility getFacilityByNo(String facNo) {
         List<Facility> results = jdbc.query("""
-            SELECT     F.fac_no,
+            SELECT  F.fac_no,
                     F.fac_name,
                     F.fac_type,
                     F.owner,

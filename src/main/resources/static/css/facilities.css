@@ -181,6 +181,61 @@
     line-height: 1.3;
 }
 
+/* Action buttons */
+.facility-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+
+.facility-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.facility-actions button:focus-visible {
+    outline: 2px solid #2f6fdb;
+    outline-offset: 1px;
+}
+
+.facility-actions .btn-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+}
+
+/* white icon on the blue Add button (works for black/single-color SVGs) */
+.facility-actions .btn-primary .btn-icon {
+    filter: brightness(0) invert(1);
+}
+
+.btn-danger {
+    background: #fff;
+    border: 1px solid #f5b5ae;
+    color: #a12a1f;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #fdecea;
+}
+
+.facility-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.facility-actions button:disabled:hover {
+    background: #fff;
+}
+
 /* Table */
 .facility-table-wrapper {
     overflow-x: auto;

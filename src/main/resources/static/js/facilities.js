@@ -4,6 +4,9 @@
     let typeChartInstance = null;
     let statusChartInstance = null;
 
+    const editBtn = document.getElementById('btn-edit-facility');
+    const deleteBtn = document.getElementById('btn-delete-facility');
+
     // Panel layout
     const PANEL_SECTIONS = [
         {
@@ -193,6 +196,11 @@
             set("kpi-catch-population", catchPopulation.toLocaleString());
         }
 
+        function setActionButtonsEnabled(enabled) {
+            editBtn.disabled = !enabled;
+            deleteBtn.disabled = !enabled;
+        }
+
         /* ---------- detail panel ---------- */
 
         function buildSection(title, contentNode) {
@@ -266,6 +274,7 @@
             els.body.querySelectorAll("tr.selected")
                 .forEach(r => r.classList.remove("selected"));
             selectedFacNo = null;
+            setActionButtonsEnabled(false);
 
             // Return focus to the row that opened the panel, if it's still on screen
             if (lastClickedRow && lastClickedRow.isConnected) lastClickedRow.focus();
@@ -278,6 +287,7 @@
             els.body.querySelectorAll("tr.selected")
                 .forEach(r => r.classList.remove("selected"));
             tr.classList.add("selected");
+            setActionButtonsEnabled(true);
 
             try {
                 showError("");
