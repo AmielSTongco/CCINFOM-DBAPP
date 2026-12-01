@@ -132,8 +132,9 @@ public class CaseService {
     }
 
     @Transactional
-    public CaseRecord review(String caseNo, Review request) {
+    public CaseRecord review(String caseNo, Review request, String revision) {
         CaseRecord record = lock(caseNo);
+        CaseValidation.currentRevision(revision, record.getRevision());
         if (!request.reviewed()) {
             throw new IllegalArgumentException("Confirm that you reviewed the case and its linked activities.");
         }
@@ -162,8 +163,9 @@ public class CaseService {
     }
 
     @Transactional
-    public void delete(String caseNo) {
-        lock(caseNo);
+    public void delete(String caseNo, String revision) {
+        CaseRecord record = lock(caseNo);
+        CaseValidation.currentRevision(revision, record.getRevision());
         if (cases.deleteIfUnreferenced(caseNo) == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Case removal blocked: the case is referenced by follow-ups, laboratory tests, or admissions.");
