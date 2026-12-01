@@ -1,4 +1,180 @@
-<div class = "body-header">
-    <h1>Dashboard</h1>
+
+<div class="body-header">
+    <h1>Disease Monitoring and Epidemiology Dashboard</h1>
 </div>
 
+<div class="dashboard-content">
+
+    <!-- CONFIRMED CASES BY DISEASE CARD -->
+    <div class="dashboard-card laboratory-chart-card confirmed-cases-card">
+
+        <div class="chart-card-header">
+            <h2>Confirmed Cases vs. Total Cases by Disease</h2>
+            <p>Confirmed cases as a share of all cases for each disease</p>
+        </div>
+
+        <div class="dashboard-counters confirmed-case-counters" id="confirmedCasesCounters">
+            <div class="counter-item confirmed-case-counter">
+                <span>Dengue</span>
+                <strong id="confirmed-dengue-count">0 / 0</strong>
+                <small id="confirmed-dengue-percent">0.0% of total cases</small>
+            </div>
+
+            <div class="counter-item confirmed-case-counter">
+                <span>Measles</span>
+                <strong id="confirmed-measles-count">0 / 0</strong>
+                <small id="confirmed-measles-percent">0.0% of total cases</small>
+            </div>
+
+            <div class="counter-item confirmed-case-counter">
+                <span>Leptospirosis</span>
+                <strong id="confirmed-leptospirosis-count">0 / 0</strong>
+                <small id="confirmed-leptospirosis-percent">0.0% of total cases</small>
+            </div>
+
+            <div class="counter-item confirmed-case-counter">
+                <span>Cholera</span>
+                <strong id="confirmed-cholera-count">0 / 0</strong>
+                <small id="confirmed-cholera-percent">0.0% of total cases</small>
+            </div>
+
+            <div class="counter-item confirmed-case-counter">
+                <span>Typhoid</span>
+                <strong id="confirmed-typhoid-count">0 / 0</strong>
+                <small id="confirmed-typhoid-percent">0.0% of total cases</small>
+            </div>
+        </div>
+
+        <div class="chart-container confirmed-cases-chart-container">
+            <canvas id="confirmedCasesChart"></canvas>
+        </div>
+    </div>
+
+    <!-- LABORATORY RESULTS CARD -->
+    <div class="dashboard-card laboratory-chart-card">
+
+        <div class="chart-card-header">
+            <h2>Laboratory Results Overview</h2>
+            <p>Summary of recorded laboratory investigations</p>
+        </div>
+
+        <div class="dashboard-counters" id="resultCounters">
+
+            <div class="counter-item">
+                <span>Positive</span>
+                <strong id="positiveCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Negative</span>
+                <strong id="negativeCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Pending</span>
+                <strong id="pendingCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Inconclusive</span>
+                <strong id="inconclusiveCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Invalid</span>
+                <strong id="invalidCount">0</strong>
+            </div>
+
+        </div>
+
+        <div class="chart-container">
+            <canvas id="laboratoryResultsChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- DISEASE DISTRIBUTION CARD -->
+    <div class="dashboard-card laboratory-chart-card">
+
+        <div class="chart-card-header">
+            <h2>Disease Distribution by Disease</h2>
+            <p>Investigations grouped by disease</p>
+        </div>
+
+        <div class="dashboard-counters" id="diseaseCounters">
+
+            <div class="counter-item">
+                <span>Dengue</span>
+                <strong id="dengueCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Measles</span>
+                <strong id="measlesCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Leptospirosis</span>
+                <strong id="leptospirosisCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Cholera</span>
+                <strong id="choleraCount">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>Typhoid</span>
+                <strong id="typhoidCount">0</strong>
+            </div>
+
+        </div>
+
+        <div class="chart-container">
+            <canvas id="diseaseDistributionChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- CASE FOLLOW-UP COUNTS CARD -->
+    <div class="dashboard-card case-followup-chart-card">
+
+        <div class="chart-card-header">
+            <h2>Cases by Activity Count</h2>
+            <p>Number of cases with 0, 1, 2, or 3+ follow-ups</p>
+        </div>
+
+        <div class="dashboard-counters" id="caseFollowupCounters">
+            <div class="counter-item">
+                <span>0 follow-ups</span>
+                <strong id="zeroFollowupCases">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>1 follow-up</span>
+                <strong id="oneFollowupCases">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>2 follow-ups</span>
+                <strong id="twoFollowupCases">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>3+ follow-ups</span>
+                <strong id="threePlusFollowupCases">0</strong>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="caseFollowupChart" role="img" aria-label="Number of cases with zero, one, two, or three or more follow-ups">
+                Follow-up counts are shown in the counters above.
+            </canvas>
+        </div>
+
+        <p class="chart-note">All cases and recorded attempts are included, including unsuccessful and declined attempts.</p>
+        <p class="chart-status" id="caseFollowupChartStatus" role="status" aria-live="polite">Loading follow-up counts...</p>
+
+    </div>
+
+</div>

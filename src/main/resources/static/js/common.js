@@ -86,11 +86,24 @@ updateButtons();
 
 
 const websiteBody = document.querySelector(".website-body");
+let currentPage = null;
+let isLoading = false;
 
 async function loadPage(page) {
+    if (currentPage === page || isLoading) {
+        return;
+    }
+
+    isLoading = true;
+
     try {
+        
+        if (page === "mem2") {
+            page = "facilities";
+        }
+
         // Load HTML
-        const response = await fetch(`pages/${page}.html`);
+        const response = await fetch(`pages/${page}.html`, { cache: "no-store" });
 
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
@@ -109,7 +122,11 @@ async function loadPage(page) {
             document.head.appendChild(pageCSS);
         }
 
-        pageCSS.href = `css/${page}.css`;
+        await new Promise((resolve, reject) => {
+            pageCSS.onload = resolve;
+            pageCSS.onerror = reject;
+            pageCSS.href = `css/${page}.css?v=${Date.now()}`;
+        });
 
         // Remove previous page's JavaScript
         const oldScript = document.getElementById("page-script");
@@ -121,9 +138,16 @@ async function loadPage(page) {
         // Load new page's JavaScript
         const pageScript = document.createElement("script");
         pageScript.id = "page-script";
-        pageScript.src = `js/${page}.js`;
+        pageScript.src = `js/${page}.js?v=${Date.now()}`;
 
-        document.body.appendChild(pageScript);
+        await new Promise((resolve, reject) => {
+            pageScript.onload = resolve;
+            pageScript.onerror = reject;
+
+            document.body.appendChild(pageScript);
+        });
+
+        currentPage = page;
 
         console.log(`Successfully loaded: ${page}`);
 
@@ -134,6 +158,8 @@ async function loadPage(page) {
             <h1>Failed to load ${page}</h1>
             <p>${error.message}</p>
         `;
+    } finally {
+        isLoading = false;
     }
 }
 

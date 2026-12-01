@@ -1,366 +1,287 @@
 
 /* =====================================
-   GENERAL BODY
+   DASHBOARD LAYOUT
 ===================================== */
 
-body {
-    margin: 0;
-    display: flex;
-    flex-direction: row;
+.dashboard-content {
     width: 100%;
-    height: 100vh;
-    overflow: hidden;
-    background-color: #eff7f4;
-}
-
-input,
-button {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 24px;
+    padding: 10px 0 30px;
     box-sizing: border-box;
-    margin: 0;
 }
 
-button {
-    cursor: pointer;
-}
 
-/* =====================================
-   NAVIGATION SIDEBAR
-===================================== */
-
-.navigation-menu {
-    margin: 24px 0 24px 26px;
-    padding: 0;
-
-    width: 45px;
-    height: calc(100vh - 48px);
-
+.dashboard-card {
+    background: #ffffff;
+    border: 1px solid #e5eee9;
+    border-radius: 18px;
+    padding: 24px;
     box-sizing: border-box;
-    flex-shrink: 0;
-
-    background-color: #7bb9a8;
-    border-radius: 20px;
-
-    overflow: hidden;
-    transition: width 0.25s ease-in-out;
+    box-shadow: 0 5px 20px rgba(24, 62, 64, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.navigation-menu.expanded {
-    width: 250px;
+.dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 25px rgba(24, 62, 64, 0.10);
 }
 
-/* =====================================
-   SIDEBAR CONTAINER
-===================================== */
-
-.navigation-menu-container {
-    margin: 0;
-    padding: 12px 0;
-
+.laboratory-chart-card,
+.case-followup-chart-card {
     width: 100%;
-    height: 100%;
-
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-
-    box-sizing: border-box;
-}
-
-/* =====================================
-   MENU CONTAINERS
-===================================== */
-
-.menu-container {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-
-    box-sizing: border-box;
-    width: 100%;
-
-    padding-top: 4px;
-    padding-bottom: 4px;
-
-    background-color: transparent;
-    transition: background-color 0.18s ease-in-out;
-}
-
-.menu-container:hover {
-    background-color: transparent;
-}
-
-/* =====================================
-   DASHBOARD SECTION
-===================================== */
-
-.dashboard-container {
-    width: 100%;
-    box-sizing: border-box;
-
-    display: flex;
-    padding-top: 15px;
-    padding-bottom: 15px;
-
-    flex: 1;
-    align-items: center;
-    justify-content: flex-start;
-}
-
-/* =====================================
-   MODULES SECTION
-===================================== */
-
-.modules-container {
-    width: 100%;
-    box-sizing: border-box;
-
-    display: flex;
-    padding-top: 15px;
-    padding-bottom: 15px;
-
-    flex: 2;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-evenly;
-}
-
-/* =====================================
-   SETTINGS SECTION
-===================================== */
-
-.settings-container {
-    width: 100%;
-    height: 110px;
-
-    display: flex;
-    flex-direction: column;
-
-    padding-top: 5px;
-    padding-bottom: 10px;
-
-    align-items: flex-start;
-    justify-content: space-evenly;
-}
-
-/* =====================================
-   BUTTON IMAGES
-===================================== */
-
-.button-img {
-    width: 30px;
-    flex-shrink: 0;
-    margin-left: 7.5px;
-}
-
-.button-img-2 {
-    width: 35px;
-    flex-shrink: 0;
-    margin-left: 5px;
-}
-
-/* =====================================
-   MENU BUTTONS
-===================================== */
-
-.menu-button {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-
-    width: 45px;
-    padding: 0;
-
-    background-color: transparent;
-    border: none;
-}
-
-.dashboard-button {
-    display: flex;
-    height: 90px;
-
-    border-radius: 15px;
-    border: none;
-
-    align-items: center;
-    justify-content: flex-start;
-
-    padding: 0;
-}
-
-.module-button {
-    display: flex;
-    height: 70px;
-
-    border-radius: 15px;
-    border: none;
-
-    align-items: center;
-    justify-content: flex-start;
-
-    padding: 0;
-}
-
-/* =====================================
-   BUTTON DEFAULT STYLE
-===================================== */
-
-.dashboard-button,
-.module-button {
-    width: calc(100% - 8px);
-
-    margin-left: 4px;
-    margin-right: 4px;
-
-    box-sizing: border-box;
-    flex-shrink: 0;
-
-    background-color: transparent;
-    box-shadow: none;
-
-    transition:
-        height 0.2s ease-out,
-        background-color 0.18s ease-out,
-        transform 0.12s ease-out;
-}
-
-.dashboard-button .button-img,
-.module-button .button-img {
-    margin-left: 3.5px;
-}
-
-/* =====================================
-   HOVER EFFECT
-===================================== */
-
-.dashboard-button:hover,
-.module-button:hover {
-    background-color: #92cbbb;
-    box-shadow: none;
-}
-
-/* =====================================
-   SELECTED TAB - ORANGE
-===================================== */
-
-.dashboard-button.pinned,
-.module-button.pinned,
-.dashboard-button.pinned:hover,
-.module-button.pinned:hover {
-    background-color: #ff9c65;
-
-    box-shadow: none;
-    transform: none;
-}
-
-/* =====================================
-   EXPANDED BUTTONS
-===================================== */
-
-.dashboard-button.expanded {
-    height: 200px;
-}
-
-.module-button.expanded {
-    height: 150px;
-}
-
-/* =====================================
-   BUTTON TEXT
-===================================== */
-
-.button-text {
-    opacity: 0;
-    visibility: hidden;
-
-    width: 170px;
-    flex-shrink: 0;
-
-    font-size: 20px;
-    font-weight: 700;
-
-    color: #183e40;
-
-    text-align: left;
-    white-space: normal;
-    overflow-wrap: break-word;
-
-    margin-left: 12px;
-
-    transition:
-        opacity 0.25s ease-in-out,
-        visibility 0.25s ease-in-out;
-}
-
-/* SHOW TEXT WHEN EXPANDED */
-
-.navigation-menu.expanded .dashboard-button.expanded .button-text,
-.navigation-menu.expanded .module-button.expanded .button-text {
-    opacity: 1;
-    visibility: visible;
-}
-
-/* SELECTED TAB TEXT */
-
-.dashboard-button.pinned .button-text,
-.module-button.pinned .button-text {
-    color: #ffffff;
-}
-
-/* =====================================
-   PREVENT OVERFLOW
-===================================== */
-
-.dashboard-button,
-.module-button {
-    overflow: hidden;
-}
-
-/* =====================================
-   SETTINGS BUTTON
-===================================== */
-
-.settings-button {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-
-    width: 45px;
-    padding: 0;
-
-    background-color: transparent;
-    border: none;
-}
-
-/* =====================================
-   MAIN WEBSITE CONTENT
-===================================== */
-
-.website-body {
-    flex: 1;
     min-width: 0;
-    min-height: 0;
+    max-width: none;
+}
 
-    height: 100vh;
-    box-sizing: border-box;
+.confirmed-cases-card {
+    grid-column: 1 / -1;
+}
 
-    overflow-y: auto;
+#confirmedCasesCounters {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-bottom: 0;
+}
 
-    background-color: #eff7f4;
-    position: relative;
+.confirmed-case-counter {
+    align-items: center;
+    min-height: 100px;
+    text-align: center;
+}
+
+.confirmed-case-counter strong {
+    font-size: clamp(16px, 1.6vw, 23px);
+    white-space: nowrap;
+}
+
+.confirmed-case-counter small {
+    margin-top: 8px;
+    color: #71817c;
+    font-size: 11px;
+}
+
+.confirmed-cases-chart-container {
+    margin-top: 24px;
 }
 
 /* =====================================
-   BODY HEADER
+   CARD HEADERS
 ===================================== */
 
-.body-header {
-    position: absolute;
-    top: 0;
+.chart-card-header {
+    margin-bottom: 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #edf2ef;
+}
 
-    width: 100%;
-    height: 55px;
+.chart-card-header h2 {
+    color: #183e40;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 7px;
+    letter-spacing: -0.3px;
+}
 
-    background-color: white;
+.chart-card-header p {
+    color: #91a09a;
+    font-size: 12px;
     margin: 0;
+}
+
+/* =====================================
+   COUNTER GRID
+===================================== */
+
+.dashboard-counters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.counter-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    text-align: left;
+
+    background: #f3f8f5;
+    border: 1px solid #e7f0ea;
+    border-radius: 13px;
+
+    padding: 13px 12px;
+    min-height: 72px;
+    box-sizing: border-box;
+
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.counter-item:hover {
+    background: #eaf4ef;
+    transform: translateY(-2px);
+}
+
+.counter-item span {
+    color: #71817c;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.counter-item strong {
+    color: #183e40;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* =====================================
+   LABORATORY RESULT COUNTERS
+===================================== */
+
+#resultCounters .counter-item:nth-child(1) {
+    background: #edf7f1;
+    border-color: #d8ecdf;
+}
+
+#resultCounters .counter-item:nth-child(2) {
+    background: #edf4f9;
+    border-color: #dce9f2;
+}
+
+#resultCounters .counter-item:nth-child(3) {
+    background: #fff7e9;
+    border-color: #f3e8ce;
+}
+
+#resultCounters .counter-item:nth-child(4) {
+    background: #f4eff9;
+    border-color: #e8def2;
+}
+
+#resultCounters .counter-item:nth-child(5) {
+    background: #fbefef;
+    border-color: #f2dddd;
+}
+
+/* =====================================
+   DISEASE COUNTERS
+===================================== */
+
+#diseaseCounters .counter-item:nth-child(1) {
+    background: #edf7f1;
+    border-color: #d8ecdf;
+}
+
+#diseaseCounters .counter-item:nth-child(2) {
+    background: #edf4f9;
+    border-color: #dce9f2;
+}
+
+#diseaseCounters .counter-item:nth-child(3) {
+    background: #fff7e9;
+    border-color: #f3e8ce;
+}
+
+#diseaseCounters .counter-item:nth-child(4) {
+    background: #f4eff9;
+    border-color: #e8def2;
+}
+
+#diseaseCounters .counter-item:nth-child(5) {
+    background: #fbefef;
+    border-color: #f2dddd;
+}
+
+/* =====================================
+   CHART CONTAINER
+===================================== */
+
+#caseFollowupCounters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#caseFollowupCounters .counter-item:nth-child(1) {
+    background: #fbefef;
+    border-color: #f2dddd;
+}
+
+#caseFollowupCounters .counter-item:nth-child(2) {
+    background: #fff7e9;
+    border-color: #f3e8ce;
+}
+
+#caseFollowupCounters .counter-item:nth-child(3) {
+    background: #edf4f9;
+    border-color: #dce9f2;
+}
+
+#caseFollowupCounters .counter-item:nth-child(4) {
+    background: #edf7f1;
+    border-color: #d8ecdf;
+}
+
+.chart-note,
+.chart-status {
+    color: #71817c;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 14px 0 0;
+}
+
+.chart-status.is-error {
+    color: #c0392b;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 275px;
+    padding-top: 5px;
+    box-sizing: border-box;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+
+@media screen and (max-width: 900px) {
+    .dashboard-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    #caseFollowupCounters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-card {
+        padding: 18px;
+    }
+
+    .dashboard-counters {
+        gap: 8px;
+    }
+
+    #confirmedCasesCounters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .counter-item {
+        padding: 11px 9px;
+        min-height: 65px;
+    }
+
+    .counter-item strong {
+        font-size: 20px;
+    }
+
+    .chart-container {
+        height: 240px;
+    }
 }
