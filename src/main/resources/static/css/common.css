@@ -358,3 +358,23 @@ button {
     background-color: #eff7f4;
     pointer-events: none;
 }
+
+/* =====================================
+   LABORATORY HEADER ADJUSTMENT
+===================================== */
+
+.laboratory-page > .laboratory-header {
+    position: relative;
+    top: auto;
+
+    height: 80px;
+    min-height: 80px;
+    flex-shrink: 0;
+
+    margin-bottom: 15px;
+    padding: 0 20px;
+}
+
+.laboratory-page > .laboratory-header::before {
+    display: none;
+}
