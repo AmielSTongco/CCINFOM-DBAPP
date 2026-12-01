@@ -195,8 +195,6 @@ function initializeLaboratoryPanels() {
         }
     }
 
-    //loadInvestigationTypes();
-
     // =====================================
     // CLEAR INVESTIGATION FORM
     // =====================================
@@ -697,10 +695,6 @@ function initializeLaboratoryPanels() {
     const previousAdmissionPage = document.getElementById("previousAdmissionPage");
     const nextAdmissionPage = document.getElementById("nextAdmissionPage");
     const admissionPageInformation = document.getElementById("admissionPageInformation");
-    const transferHospitalNumber = document.getElementById("transferHospitalNumber");
-    const transferWard = document.getElementById("transferWard");
-    const transferHospitalGroup = document.getElementById("transferHospitalGroup");
-    const transferWardGroup = document.getElementById("transferWardGroup");
     const deathWarningGroup = document.getElementById("deathWarningGroup");
 
     // =====================================
@@ -708,30 +702,19 @@ function initializeLaboratoryPanels() {
     // =====================================
 
     function updateAdmissionStatusFields() {
+        const isDied = admissionStatus.value === "Died";
 
-        const status = admissionStatus.value;
-        const isTransferred = status === "Transferred";
-        const isDied = status === "Died";
-
-        transferHospitalGroup.style.display = isTransferred ? "block" : "none";
-        transferWardGroup.style.display = isTransferred ? "block" : "none";
         deathWarningGroup.style.display = isDied ? "block" : "none";
-
-        if (!isTransferred) {
-            transferHospitalNumber.value = "";
-            transferWard.value = "";
-        }
     }
 
     admissionStatus.addEventListener("change", updateAdmissionStatusFields);
     updateAdmissionStatusFields();
-    
+        
     // ---------------------------------
     // CHECK REQUIRED ELEMENTS
     // ---------------------------------
 
     if (admissionCaseReference && admissionNumber && hospitalNumber && hospitalReference && admissionDate && admissionWard && admissionStatus && dischargeDate && admissionRemarks && saveAdmissionButton && clearAdmissionButton && searchAdmissions && admissionTableBody && previousAdmissionPage && nextAdmissionPage && admissionPageInformation) {
-
         const admissionsPerPage = 5;
         let editingAdmissionIndex = null;
         let currentAdmissionPage = 1;
@@ -750,10 +733,10 @@ function initializeLaboratoryPanels() {
             admissionStatus.value = "Admitted";
             dischargeDate.value = "";
             admissionRemarks.value = "";
-            transferHospitalNumber.value = "";
-            transferWard.value = "";
+
             editingAdmissionIndex = null;
             saveAdmissionButton.textContent = "Save Admission";
+
             updateAdmissionStatusFields();
         }
 
@@ -775,9 +758,7 @@ function initializeLaboratoryPanels() {
                 admissionWard: admissionWard.value.trim(),
                 admissionStatus: admissionStatus.value,
                 dischargeDate: dischargeDate.value,
-                admissionRemarks: admissionRemarks.value.trim(),
-                transferHospitalNumber: transferHospitalNumber.value.trim(),
-                transferWard: transferWard.value.trim(),
+                admissionRemarks: admissionRemarks.value.trim()
             };
         }
 
@@ -877,27 +858,6 @@ function initializeLaboratoryPanels() {
                 return false;
             }
 
-            // TRANSFER VALIDATION
-            if (data.admissionStatus === "Transferred") {
-                if (!data.transferHospitalNumber) {
-                    alert("Please enter the destination hospital number.");
-                    transferHospitalNumber.focus();
-                    return false;
-                }
-
-                if (!data.transferWard) {
-                    alert("Please enter the destination ward.");
-                    transferWard.focus();
-                    return false;
-                }
-
-                if ( data.transferHospitalNumber.toLowerCase() === data.hospitalNumber.toLowerCase()) {
-                    alert("The destination hospital must be different from the current hospital.");
-                    transferHospitalNumber.focus();
-                    return false;
-                }
-            }
-
             // DEATH DISPOSITION CONFIRMATION
             if (data.admissionStatus === "Died") {
                 const confirmed = confirm("You selected Died. This requires the corresponding case outcome " + "and patient status to be updated. Do you want to continue?");
@@ -926,10 +886,8 @@ function initializeLaboratoryPanels() {
                     };
                 })
                 .filter(function (item) {
-
                     const record = item.record;
-
-                    return (record.caseReference.toLowerCase().includes(searchValue) || record.admissionNumber.toLowerCase().includes(searchValue) || record.hospitalNumber.toLowerCase().includes(searchValue) || record.hospitalReference.toLowerCase().includes(searchValue));
+                    return (String(record.caseReference || "").toLowerCase().includes(searchValue) || String(record.admissionNumber || "").toLowerCase().includes(searchValue) || String(record.hospitalNumber || "").toLowerCase().includes(searchValue) || String(record.hospitalReference || "").toLowerCase().includes(searchValue));
                 });
         }
 
@@ -969,7 +927,7 @@ function initializeLaboratoryPanels() {
                 const row = document.createElement("tr");
                 const cell = document.createElement("td");
 
-                cell.colSpan = 11;
+                cell.colSpan = 9;
                 cell.className = "empty-table";
 
                 cell.textContent = admissions.length === 0
@@ -996,19 +954,13 @@ function initializeLaboratoryPanels() {
                         ? new Date(record.dischargeDate).toLocaleString()
                         : "N/A",
                     record.admissionWard,
-                    record.admissionStatus === "Transferred"
-                        ? record.transferHospitalNumber
-                        : "N/A",
-                    record.admissionStatus === "Transferred"
-                        ? record.transferWard
-                        : "N/A",
                     record.admissionStatus
                 ];
 
                 values.forEach(function (value, index) {
                     const cell = document.createElement("td");
 
-                    if (index === 9) {
+                    if (index === 7) {
                         const status = document.createElement("span");
                         status.className = "result-status " + String(value).toLowerCase().replace(/\s+/g, "-");
                         status.textContent = value || "N/A";
@@ -1084,12 +1036,6 @@ function initializeLaboratoryPanels() {
                 return;
             }
 
-            if (duplicateCaseHospital !== -1) {
-                alert("This Case Reference Number and Hospital Number " + "combination already exists.");
-                admissionCaseReference.focus();
-                return;
-            }
-
             if (editingAdmissionIndex === null) {
                 admissions.push(newAdmission);
                 alert("Admission saved successfully.");
@@ -1134,8 +1080,6 @@ function initializeLaboratoryPanels() {
                 admissionStatus.value = record.admissionStatus;
                 dischargeDate.value = record.dischargeDate;
                 admissionRemarks.value = record.admissionRemarks;
-                transferHospitalNumber.value = record.transferHospitalNumber || "";
-                transferWard.value = record.transferWard || "";
                 updateAdmissionStatusFields();
                 editingAdmissionIndex = index;
                 saveAdmissionButton.textContent = "Update Admission";
