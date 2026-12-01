@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -85,13 +86,15 @@ public class CaseController {
     }
 
     @PutMapping("/{caseNo}")
-    public CaseRecord review(@PathVariable String caseNo, @RequestBody Review request) {
-        return cases.review(caseNo, request);
+    public CaseRecord review(@PathVariable String caseNo, @RequestBody Review request,
+            @RequestHeader(name = "If-Match", required = false) String revision) {
+        return cases.review(caseNo, request, revision);
     }
 
     @DeleteMapping("/{caseNo}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String caseNo) {
-        cases.delete(caseNo);
+    public void delete(@PathVariable String caseNo,
+            @RequestHeader(name = "If-Match", required = false) String revision) {
+        cases.delete(caseNo, revision);
     }
 }

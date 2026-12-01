@@ -193,6 +193,31 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="episodeAddress">Episode Address</label>
+                    <input type="text" id="episodeAddress" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="episodeBarangayCode">Episode Barangay Code</label>
+                    <input type="text" id="episodeBarangayCode" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="episodeBarangayName">Episode Barangay Name</label>
+                    <input type="text" id="episodeBarangayName" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="episodeCityCode">Episode City / Municipality Code</label>
+                    <input type="text" id="episodeCityCode" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="episodeCityName">Episode City / Municipality Name</label>
+                    <input type="text" id="episodeCityName" readonly>
+                </div>
+
+                <div class="form-group">
                     <label for="caseClassification">Classification</label>
                     <select id="caseClassification">
                         <option value="">Select classification</option>
@@ -204,8 +229,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="classificationDate">Classification Date</label>
-                    <input type="date" id="classificationDate">
+                    <label for="classificationDate">Classification Assessment Date</label>
+                    <input type="date" id="classificationDate" required>
                 </div>
 
                 <div class="form-group">
@@ -257,8 +282,9 @@
 
             <p id="editLockMessage" class="case-message" style="display: none;">
                 Reviewed changes may update classification, status, outcome, their dates, onset date, and remarks.
-                New episodes start Open with an Unknown outcome. Classification date defaults to the notification date.
-                Enter an outcome date when recording a known outcome.
+                New episodes start Open with an Unknown outcome. Enter the actual classification assessment date.
+                Leave an unknown onset date blank. New episode residence is saved separately from the patient's current registration.
+                Outcome date records a known assessment or event date, which may precede notification receipt; leave it blank for Unknown.
             </p>
 
             <div class="form-actions">
@@ -429,9 +455,9 @@
                             <th>Method</th>
                             <th>Date and Time</th>
                             <th>Contact</th>
-                            <th>Status</th>
+                            <th>Contact Outcome</th>
                             <th>Finding</th>
-                            <th>Next Date</th>
+                            <th>Planned Next Date</th>
                             <th>Remarks</th>
                             <th>Activity Facility</th>
                             <th>Staff</th>
@@ -512,7 +538,7 @@
 
                 <div class="form-group">
                     <label for="activityFacility">Activity Facility</label>
-                    <select id="activityFacility"><option value="">Select activity facility</option></select>
+                    <select id="activityFacility"><option value="">Select hospital or health center</option></select>
                 </div>
 
                 <div class="form-group">
@@ -521,7 +547,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="attemptStatus">Attempt Status</label>
+                    <label for="attemptStatus">Contact Outcome</label>
                     <input id="attemptStatus" readonly>
                 </div>
 
@@ -537,17 +563,17 @@
 
                 <div class="form-group">
                     <label for="activityFinding">Finding</label>
-                    <textarea id="activityFinding" rows="3" maxlength="600" placeholder="What was found during the follow-up"></textarea>
+                    <textarea id="activityFinding" rows="3" maxlength="600" placeholder="Findings from a successful contact only" disabled></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label for="nextDate">Next Follow-up Date</label>
+                    <label for="nextDate">Planned Next Follow-up Date</label>
                     <input type="date" id="nextDate">
                 </div>
 
                 <div class="form-group">
                     <label for="activityRemarks">Remarks</label>
-                    <textarea id="activityRemarks" rows="3" maxlength="600" placeholder="Enter remarks"></textarea>
+                    <textarea id="activityRemarks" rows="3" maxlength="600" placeholder="Coordination notes or explanation of an unsuccessful or declined attempt"></textarea>
                 </div>
 
                 <div class="form-group">
@@ -558,9 +584,10 @@
             </div>
 
             <p class="case-message">
-                A completed follow-up needs the contact and the finding.
-                Unsuccessful and declined attempts are real activities, stay on the record,
-                and never change the case classification, status, or outcome.
+                Save only activities that have already occurred. Reached, Not Reached, and Declined are all completed attempts.
+                Only Reached records findings; explain unsuccessful or declined attempts in Remarks.
+                The next follow-up date is a plan and does not create another completed activity.
+                Follow-ups never change the case classification, status, or outcome automatically.
             </p>
 
             <div class="form-actions">
@@ -616,7 +643,7 @@
                 <input
                     type="text"
                     id="searchFollowups"
-                    placeholder="Search case reference, method, contact, or status..."
+                    placeholder="Search case reference, method, contact, or contact outcome..."
                 >
             </div>
 
@@ -629,8 +656,8 @@
                             <th>Method</th>
                             <th>Date and Time</th>
                             <th>Contact</th>
-                            <th>Status</th>
-                            <th>Next Date</th>
+                            <th>Contact Outcome</th>
+                            <th>Planned Next Date</th>
                             <th>Actions</th>
                         </tr>
                     </thead>

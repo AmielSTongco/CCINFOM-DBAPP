@@ -691,6 +691,8 @@ function initializeLaboratoryPanels() {
     const saveAdmissionButton = document.getElementById("saveAdmission");
     const clearAdmissionButton = document.getElementById("clearAdmission");
     const searchAdmissions = document.getElementById("searchAdmissions");
+    const filterAdmissionDate = document.getElementById("filterAdmissionDate");
+    const filterAdmissionStatus = document.getElementById("filterAdmissionStatus");
     const admissionTableBody = document.getElementById("admissionTableBody");
     const previousAdmissionPage = document.getElementById("previousAdmissionPage");
     const nextAdmissionPage = document.getElementById("nextAdmissionPage");
@@ -925,17 +927,20 @@ function initializeLaboratoryPanels() {
 
         function getFilteredAdmissions() {
             const searchValue = searchAdmissions.value.trim().toLowerCase();
+            const selectedDate = filterAdmissionDate.value;
+            const selectedStatus = filterAdmissionStatus.value;
 
             return admissions
                 .map(function (record, index) {
-                    return {
-                        record: record,
-                        index: index
-                    };
+                    return {record: record, index: index};
                 })
                 .filter(function (item) {
                     const record = item.record;
-                    return (String(record.caseReference || "").toLowerCase().includes(searchValue) || String(record.admissionNumber || "").toLowerCase().includes(searchValue) || String(record.hospitalNumber || "").toLowerCase().includes(searchValue) || String(record.hospitalReference || "").toLowerCase().includes(searchValue));
+                    const matchesSearch = String(record.caseReference || "").toLowerCase().includes(searchValue) || String(record.admissionNumber || "").toLowerCase().includes(searchValue) || String(record.hospitalNumber || "").toLowerCase().includes(searchValue) || String(record.hospitalReference || "").toLowerCase().includes(searchValue);
+                    const recordDate = record.admissionDate ? record.admissionDate.substring(0, 10) : "";
+                    const matchesDate = !selectedDate || recordDate === selectedDate;
+                    const matchesStatus = !selectedStatus || record.admissionStatus === selectedStatus;
+                    return matchesSearch && matchesDate && matchesStatus;
                 });
         }
 
@@ -974,14 +979,9 @@ function initializeLaboratoryPanels() {
             if (pageRecords.length === 0) {
                 const row = document.createElement("tr");
                 const cell = document.createElement("td");
-
                 cell.colSpan = 9;
                 cell.className = "empty-table";
-
-                cell.textContent = admissions.length === 0
-                    ? "No admission records available."
-                    : "No matching admission records found.";
-
+                cell.textContent = admissions.length === 0 ? "No admission records available." : "No matching admission records found.";
                 row.appendChild(cell);
                 admissionTableBody.appendChild(row);
             }
@@ -995,12 +995,8 @@ function initializeLaboratoryPanels() {
                     record.admissionNumber,
                     record.hospitalNumber,
                     record.hospitalReference,
-                    record.admissionDate
-                        ? new Date(record.admissionDate).toLocaleString()
-                        : "N/A",
-                    record.dischargeDate
-                        ? new Date(record.dischargeDate).toLocaleString()
-                        : "N/A",
+                    record.admissionDate ? new Date(record.admissionDate).toLocaleString() : "N/A",
+                    record.dischargeDate ? new Date(record.dischargeDate).toLocaleString() : "N/A",
                     record.admissionWard,
                     record.admissionStatus
                 ];
@@ -1013,7 +1009,6 @@ function initializeLaboratoryPanels() {
                         status.className = "result-status " + String(value).toLowerCase().replace(/\s+/g, "-");
                         status.textContent = value || "N/A";
                         cell.appendChild(status);
-
                     } 
                     
                     else {
@@ -1059,6 +1054,8 @@ function initializeLaboratoryPanels() {
         }
 
         searchAdmissions.addEventListener("input", function () {refreshAdmissions(true);});
+        filterAdmissionDate.addEventListener("change", function () {refreshAdmissions(true);});
+        filterAdmissionStatus.addEventListener("change", function () {refreshAdmissions(true);});
 
         // ---------------------------------
         // SAVE OR UPDATE ADMISSION
@@ -1619,7 +1616,7 @@ function initializeLaboratoryPanels() {
             reportTableBody.innerHTML = "";
             const row = document.createElement("tr");
             const cell = document.createElement("td");
-            cell.colSpan = 6;
+            cell.colSpan = 7;
             cell.className = "empty-table";
             cell.textContent = "Generate a report to display investigation summaries.";
             row.appendChild(cell);
@@ -1722,7 +1719,7 @@ function initializeLaboratoryPanels() {
                 if (reportData.length === 0) {
                     const row = document.createElement("tr");
                     const cell = document.createElement("td");
-                    cell.colSpan = 6;
+                    cell.colSpan = 7;
                     cell.className = "empty-table";
                     cell.textContent = "No investigation records match the selected filters.";
                     row.appendChild(cell);
@@ -1733,6 +1730,7 @@ function initializeLaboratoryPanels() {
                     reportData.forEach(function (record) {
                         const row = document.createElement("tr");
                         const values = [
+                            record.labReference || "N/A",
                             record.labName || "N/A",
                             record.disease || "N/A",
                             record.specimen || "N/A",
@@ -1740,7 +1738,6 @@ function initializeLaboratoryPanels() {
                             record.investigationCount ?? 0,
                             record.distinctCases ?? 0
                         ];
-
                         values.forEach(function (value) {
                             const cell = document.createElement("td");
                             cell.textContent = value;

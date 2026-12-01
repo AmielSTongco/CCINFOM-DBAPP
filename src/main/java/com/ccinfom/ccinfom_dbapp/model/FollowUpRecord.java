@@ -19,9 +19,14 @@ public class FollowUpRecord {
     private String staff;
     private String remarks;
 
+    public String getRevision() {
+        return RecordRevision.of(caseNo, visitNo, facNo, attemptDate, method, contact,
+                finding, nextDate, staff, remarks);
+    }
+
     public String getAttemptStatus() {
         if ("Reached".equals(contact)) {
-            return "Completed";
+            return "Successful contact";
         }
         return "Declined".equals(contact) ? "Declined" : "Unsuccessful";
     }

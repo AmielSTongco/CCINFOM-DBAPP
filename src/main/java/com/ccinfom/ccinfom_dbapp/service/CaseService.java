@@ -111,7 +111,7 @@ public class CaseService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "That facility notification reference already exists.");
         }
         Map<String, Object> patient = patient(patNo);
-        LocalDate classDate = request.classDate() == null ? request.reportedAt().toLocalDate() : request.classDate();
+        LocalDate classDate = request.classDate();
         CaseValidation.reviewDate(classDate, request.reportedAt().toLocalDate(), "Classification date");
         CaseRecord record = new CaseRecord();
         record.setCaseNo("C-" + UUID.randomUUID().toString().replace("-", "").substring(0, 22));
@@ -125,15 +125,16 @@ public class CaseService {
         record.setClassDate(classDate);
         record.setStatus("Open");
         record.setOutcome("Unknown");
-        record.setLocationId(((Number) patient.get("locationId")).intValue());
+        record.setLocationId(cases.copyEpisodeResidence(((Number) patient.get("locationId")).intValue()));
         record.setRemarks(request.remarks());
         cases.insert(record);
         return get(record.getCaseNo());
     }
 
     @Transactional
-    public CaseRecord review(String caseNo, Review request) {
+    public CaseRecord review(String caseNo, Review request, String revision) {
         CaseRecord record = lock(caseNo);
+        CaseValidation.currentRevision(revision, record.getRevision());
         if (!request.reviewed()) {
             throw new IllegalArgumentException("Confirm that you reviewed the case and its linked activities.");
         }
@@ -148,7 +149,7 @@ public class CaseService {
                 throw new IllegalArgumentException("An unknown outcome cannot have an outcome date.");
             }
         } else if (request.outDate() != null || !"Recovering".equals(request.outcome())) {
-            CaseValidation.reviewDate(request.outDate(), record.getReportedAt().toLocalDate(), "Outcome date");
+            CaseValidation.outcomeDate(request.outDate());
         }
         record.setClassification(request.classification());
         record.setClassDate(request.classDate());
@@ -162,8 +163,9 @@ public class CaseService {
     }
 
     @Transactional
-    public void delete(String caseNo) {
-        lock(caseNo);
+    public void delete(String caseNo, String revision) {
+        CaseRecord record = lock(caseNo);
+        CaseValidation.currentRevision(revision, record.getRevision());
         if (cases.deleteIfUnreferenced(caseNo) == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Case removal blocked: the case is referenced by follow-ups, laboratory tests, or admissions.");

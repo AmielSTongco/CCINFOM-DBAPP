@@ -4,6 +4,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 final class CaseValidation {
     static final List<String> DISEASES = List.of("Dengue", "Measles", "Leptospirosis", "Cholera", "Typhoid");
     static final List<String> CLASSIFICATIONS = List.of("Suspected", "Probable", "Confirmed", "Discarded");
@@ -56,6 +59,23 @@ final class CaseValidation {
     static void reviewDate(LocalDate value, LocalDate reportedDate, String label) {
         if (value == null || value.isBefore(reportedDate) || value.isAfter(LocalDate.now())) {
             throw new IllegalArgumentException(label + " must be between the notification date and today.");
+        }
+    }
+
+    static void outcomeDate(LocalDate value) {
+        if (value == null || value.getYear() < 1000 || value.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Outcome date is required, must be valid, and cannot be in the future.");
+        }
+    }
+
+    static void currentRevision(String revision, String current) {
+        String expected = revision == null ? "" : revision.trim();
+        if (expected.length() >= 2 && expected.startsWith("\"") && expected.endsWith("\"")) {
+            expected = expected.substring(1, expected.length() - 1);
+        }
+        if (!current.equals(expected)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This record has changed or its saved information is missing. Reload and review it before saving or removing it.");
         }
     }
 }
