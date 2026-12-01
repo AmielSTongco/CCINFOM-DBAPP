@@ -136,6 +136,19 @@ public class FacilityRepository {
         return count != null && count > 0;
     }
 
+    public List<Map<String, Object>> getFacilityLocationOptions() {
+        return jdbc.queryForList("""
+            SELECT      L.location_id AS LocationId,
+                        L.address AS Address,
+                        B.brgy_name AS Barangay,
+                        C.city_name AS Locality
+            FROM        locations L
+                        JOIN barangays B ON B.brgy_code = L.brgy_code
+                        JOIN cities C ON C.city_code = B.city_code
+            ORDER BY    C.city_name, B.brgy_name, L.address, L.location_id
+            """);
+    }
+
     public boolean lockFacilityByNo(String facNo) {
         List<String> results = jdbc.query(
             "SELECT fac_no FROM facilities WHERE fac_no = ? FOR UPDATE",

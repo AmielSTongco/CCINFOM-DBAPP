@@ -37,6 +37,17 @@ public class FacilityService {
         return facility;
     }
 
+    public Map<String, Object> getFacilityRestrictions(String facNo) {
+        getFacilityDetails(facNo);
+        List<String> dependencies = facilityRepository.getFacilityDependencies(facNo);
+
+        Map<String, Object> restrictions = new LinkedHashMap<>();
+        restrictions.put("dependencies", dependencies);
+        restrictions.put("canChangeType", dependencies.isEmpty());
+        restrictions.put("canDelete", dependencies.isEmpty());
+        return restrictions;
+    }
+
     @Transactional
     public Facility createDetails(Facility facility) {
         normalizeAndValidate(facility, true);

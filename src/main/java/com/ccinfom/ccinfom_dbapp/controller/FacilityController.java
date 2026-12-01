@@ -46,6 +46,11 @@ public class FacilityController {
         return facilityService.getFacilityDetails(facNo);
     }
 
+    @GetMapping("/{facNo}/restrictions")
+    public Map<String, Object> getFacilityRestrictions(@PathVariable String facNo) {
+        return facilityService.getFacilityRestrictions(facNo);
+    }
+
     @GetMapping("/summary-by-type")
     public List<Map<String, Object>> getFacilitySummaryByType() {
         return facilityRepository.getFacilitySummaryByType();
@@ -59,6 +64,11 @@ public class FacilityController {
     @GetMapping("/count-by-city")
     public List<Map<String, Object>> getFacilityCountByCity() {
         return facilityRepository.getFacilityCountByCity();
+    }
+
+    @GetMapping("/location-options")
+    public List<Map<String, Object>> getFacilityLocationOptions() {
+        return facilityRepository.getFacilityLocationOptions();
     }
 
     @PostMapping

@@ -166,6 +166,21 @@
         </aside>
     </div>
 
+    <dialog id="facility-popup" class="facility-popup" aria-labelledby="facility-popup-title">
+        <form id="facility-popup-form">
+            <div class="panel-header">
+                <div class="panel-heading">
+                    <h3 id="facility-popup-title" class="panel-title"></h3>
+                </div>
+                <button type="button" id="facility-popup-close" class="panel-close" aria-label="Close dialog">
+                    &times;
+                </button>
+            </div>
+            <div id="facility-popup-body" class="facility-popup-body"></div>
+            <p id="facility-popup-error" class="filter-error" role="alert" hidden></p>
+        </form>
+    </dialog>
+
     <p id="facility-count" class="facility-count"></p>
 
     <div class="facility-charts-row">
