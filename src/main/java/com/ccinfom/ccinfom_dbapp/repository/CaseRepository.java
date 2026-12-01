@@ -158,6 +158,25 @@ public class CaseRepository {
                 """, Map.of("caseNo", caseNo));
     }
 
+    public Map<String, Long> followUpCounts() {
+        return jdbc.queryForObject("""
+                SELECT COUNT(CASE WHEN activity_count = 0 THEN 1 END) AS zero_count,
+                       COUNT(CASE WHEN activity_count = 1 THEN 1 END) AS one_count,
+                       COUNT(CASE WHEN activity_count = 2 THEN 1 END) AS two_count,
+                       COUNT(CASE WHEN activity_count >= 3 THEN 1 END) AS three_plus_count
+                FROM (
+                    SELECT c.case_no, COUNT(f.visit_no) AS activity_count
+                    FROM cases c
+                    LEFT JOIN followups f ON f.case_no = c.case_no
+                    GROUP BY c.case_no
+                ) case_counts
+                """, Map.of(), (rs, row) -> Map.of(
+                        "zero", rs.getLong("zero_count"),
+                        "one", rs.getLong("one_count"),
+                        "two", rs.getLong("two_count"),
+                        "threePlus", rs.getLong("three_plus_count")));
+    }
+
     public List<CoverageRow> coverage(LocalDate from, LocalDate to, String disease, String status,
             String locality, int minCount) {
         StringBuilder sql = new StringBuilder("""

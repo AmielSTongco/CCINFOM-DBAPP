@@ -170,6 +170,10 @@ public class CaseService {
         }
     }
 
+    public Map<String, Long> followUpCounts() {
+        return cases.followUpCounts();
+    }
+
     public List<CoverageRow> coverage(LocalDate from, LocalDate to, String disease, String status, String locality, int minCount) {
         if (from == null || to == null || minCount < 0) {
             throw new IllegalArgumentException("Both reporting dates and a nonnegative minimum activity count are required.");
