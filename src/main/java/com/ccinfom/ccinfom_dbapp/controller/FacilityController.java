@@ -61,4 +61,9 @@ public class FacilityController {
     public Facility saveFacility(@RequestBody Facility facility) {
         return facilityService.saveDetails(facility);
     }
+
+    @GetMapping("/kpis")
+    public Map<String, Object> getFacilityKpis() {
+        return facilityService.getKpiSummary();
+    }
 }

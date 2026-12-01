@@ -36,6 +36,8 @@ public class FacilityRepository {
             f.setRegDate(regDate != null ? regDate.toLocalDate() : null);
             f.setFacStat(rs.getString("fac_stat"));
             f.setLocality(rs.getString("locality"));
+            f.setBedCount(rs.getString("bed_count"));
+            f.setCatchPop(rs.getString("catch_pop"));
             return f;
         };
     }
@@ -68,11 +70,15 @@ public class FacilityRepository {
                         F.phone,
                         F.reg_date,
                         F.fac_stat,
-                        C.city_name AS locality
+                        C.city_name AS locality,
+                        H.bed_count,
+                        HC.catch_pop
             FROM        facilities F
                         LEFT JOIN locations L ON F.location_id = L.location_id
                         LEFT JOIN barangays B ON L.brgy_code = B.brgy_code
                         LEFT JOIN cities C    ON B.city_code = C.city_code
+                        LEFT JOIN hospitals H ON H.hosp_no = F.fac_no
+                        LEFT JOIN healthcenters HC ON HC.hc_no = F.fac_no
             WHERE       (? IS NULL OR F.fac_type = ?)
             AND         (? IS NULL OR F.owner = ?)
             AND         (? IS NULL OR C.city_name = ? OR C.city_code = ?)
@@ -165,6 +171,26 @@ public class FacilityRepository {
     }
 
     // KPI
+    public long getTotalFacilityCount() {
+        Long count = jdbc.queryForObject("SELECT COUNT(*) FROM facilities", Long.class);
+        return count != null ? count : 0L;
+    }
+
+    public long getTotalBedCapacity() {
+        Long totalBeds = jdbc.queryForObject(
+            "SELECT COALESCE(SUM(bed_count), 0) FROM hospitals", Long.class
+        );
+        return totalBeds != null ? totalBeds : 0L;
+    }
+
+    public long getTotalCatchmentPopulation() {
+        Long totalCatchPop = jdbc.queryForObject(
+            "SELECT COALESCE(SUM(catch_pop), 0) FROM healthcenters", Long.class
+        );
+        return totalCatchPop != null ? totalCatchPop : 0L;
+    }
+
+    // MAP
     public List<Map<String, Object>> getFacilityCountByCity() {
         return jdbc.queryForList("""
             SELECT      c.city_code,
@@ -172,11 +198,11 @@ public class FacilityRepository {
                         COUNT(f.fac_no) AS FacilityCount
             FROM        facilities f
             JOIN        locations l
-                ON      f.location_id = l.location_id
+                        ON f.location_id = l.location_id
             JOIN        barangays b
-                ON      l.brgy_code = b.brgy_code
+                        ON l.brgy_code = b.brgy_code
             JOIN        cities c
-                ON      c.city_code = b.city_code
+                        ON c.city_code = b.city_code
             GROUP BY    c.city_code, c.city_name
             """);
     }

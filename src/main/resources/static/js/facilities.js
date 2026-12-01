@@ -168,22 +168,29 @@
         }
 
         /* ---------- kpi ---------- */
-        function renderKpis(rows) {
+        function renderKpis(rows = []) {
             const set = (id, value) => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = value;
             };
 
+            const statusOf = f => String(f.facStat ?? f.fac_stat ?? f.status ?? "").trim().toLowerCase();
+            const bedsOf = f => Number(f.bedCount ?? f.bed_count ?? f.bedCap ?? f.bed_cap ?? 0) || 0;
+            const catchPopOf = f => Number(f.catchPop ?? f.catch_pop ?? f.catchmentPop ?? f.catchment_pop ?? 0) || 0;
+
             const total = rows.length;
-            const active = rows.filter(f => f.facStat === "Active").length;
-            const closed = rows.filter(f => f.facStat === "Closed").length;
-            const localities = new Set(rows.map(f => f.locality).filter(Boolean)).size;
+            const active = rows.filter(f => statusOf(f) === "active").length;
+            const suspended = rows.filter(f => statusOf(f) === "suspended").length;
+            const closed = rows.filter(f => statusOf(f) === "closed").length;
+            const bedCapacity = rows.reduce((sum, f) => sum + bedsOf(f), 0);
+            const catchPopulation = rows.reduce((sum, f) => sum + catchPopOf(f), 0);
 
             set("kpi-total-facilities", total.toLocaleString());
             set("kpi-active-facilities", active.toLocaleString());
+            set("kpi-suspended-facilities", suspended.toLocaleString());
             set("kpi-closed-facilities", closed.toLocaleString());
-            set("kpi-localities-count", localities.toLocaleString());
-            // Total reported cases and most active facility need case data (see below)
+            set("kpi-bed-capacity", bedCapacity.toLocaleString());
+            set("kpi-catch-population", catchPopulation.toLocaleString());
         }
 
         /* ---------- detail panel ---------- */
