@@ -59,13 +59,13 @@ public class PatientDAO {
     public Map<String, Integer> getAgeDistribution() {
         Map<String, Integer> distribution = new LinkedHashMap<>();
 
-        distribution.put("0–12", countPatientsByAge(0, 12));
-        distribution.put("13–17", countPatientsByAge(13, 17));
-        distribution.put("18–24", countPatientsByAge(18, 24));
-        distribution.put("25–34", countPatientsByAge(25, 34));
-        distribution.put("35–44", countPatientsByAge(35, 44));
-        distribution.put("45–54", countPatientsByAge(45, 54));
-        distribution.put("55–64", countPatientsByAge(55, 64));
+        distribution.put("0-12", countPatientsByAge(0, 12));
+        distribution.put("13-17", countPatientsByAge(13, 17));
+        distribution.put("18-24", countPatientsByAge(18, 24));
+        distribution.put("25-34", countPatientsByAge(25, 34));
+        distribution.put("35-44", countPatientsByAge(35, 44));
+        distribution.put("45-54", countPatientsByAge(45, 54));
+        distribution.put("55-64", countPatientsByAge(55, 64));
         distribution.put("65+", countPatientsByAge(65, Integer.MAX_VALUE));
 
         return distribution;
