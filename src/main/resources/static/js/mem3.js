@@ -138,6 +138,10 @@ function initializeCasePanels() {
             locality: item.locality || "",
             localityCode: item.localityCode,
             address: item.address || "",
+            barangayCode: item.barangayCode || "",
+            barangayName: item.barangayName || "",
+            cityCode: item.cityCode || "",
+            cityName: item.cityName || "",
             classification: item.classification,
             status: item.status,
             outcome: item.outcome || "Unknown",
@@ -263,6 +267,13 @@ function initializeCasePanels() {
     const notificationTimestamp = document.getElementById("notificationTimestamp");
     const onsetDate = document.getElementById("onsetDate");
     const caseLocality = document.getElementById("caseLocality");
+    const residenceFields = {
+        address: document.getElementById("episodeAddress"),
+        barangayCode: document.getElementById("episodeBarangayCode"),
+        barangayName: document.getElementById("episodeBarangayName"),
+        cityCode: document.getElementById("episodeCityCode"),
+        cityName: document.getElementById("episodeCityName")
+    };
     const caseClassification = document.getElementById("caseClassification");
     const caseStatus = document.getElementById("caseStatus");
     const caseOutcome = document.getElementById("caseOutcome");
@@ -278,7 +289,7 @@ function initializeCasePanels() {
     const saveCaseButton = document.getElementById("saveCase");
     const clearCaseButton = document.getElementById("clearCase");
 
-    if (!checkPatientReference || !checkDisease || !checkNotificationsButton || !clearNotificationCheckButton || !existingNotificationsBody || !notificationCheckMessage || !caseFormHeading || !caseReference || !patientReference || !patientName || !caseDisease || !caseFacility || !notificationTimestamp || !onsetDate || !caseLocality || !caseClassification || !caseStatus || !caseOutcome || !caseRemarks || !caseLocalReference || !classificationDate || !outcomeDate || !newEpisodeGroup || !confirmNewEpisode || !reviewGroup || !confirmReviewed || !editLockMessage || !saveCaseButton || !clearCaseButton) {
+    if (!checkPatientReference || !checkDisease || !checkNotificationsButton || !clearNotificationCheckButton || !existingNotificationsBody || !notificationCheckMessage || !caseFormHeading || !caseReference || !patientReference || !patientName || !caseDisease || !caseFacility || !notificationTimestamp || !onsetDate || !caseLocality || Object.values(residenceFields).some(field => !field) || !caseClassification || !caseStatus || !caseOutcome || !caseRemarks || !caseLocalReference || !classificationDate || !outcomeDate || !newEpisodeGroup || !confirmNewEpisode || !reviewGroup || !confirmReviewed || !editLockMessage || !saveCaseButton || !clearCaseButton) {
         console.error("Some Case Registration elements are missing.");
         return;
     }
@@ -302,7 +313,7 @@ function initializeCasePanels() {
                 return { diseaseId: name, diseaseName: name };
             });
             facilities = lookups.facilities.map(function (item) {
-                return { facNo: item.facNo, facName: item.facNo + " — " + item.facName };
+                return { facNo: item.facNo, facName: item.facNo + " — " + item.facName, facType: item.facType };
             });
 
             fillSelect(caseDisease, diseases, "diseaseId", "diseaseName", "Select disease");
@@ -311,7 +322,10 @@ function initializeCasePanels() {
             fillSelect(reportDisease, diseases, "diseaseId", "diseaseName", "All Diseases");
             fillSelect(filterDisease, diseases, "diseaseName", "diseaseName", "All Diseases");
             fillSelect(filterFacility, facilities, "facNo", "facName", "All Facilities");
-            fillSelect(activityFacility, facilities, "facNo", "facName", "Select activity facility");
+            const followupFacilities = facilities.filter(function (item) {
+                return item.facType === "Hospital" || item.facType === "HealthCenter";
+            });
+            fillSelect(activityFacility, followupFacilities, "facNo", "facName", "Select hospital or health center");
             fillSelect(reportLocality, lookups.localities, "code", "name", "All Localities");
         }
 
@@ -488,23 +502,30 @@ function initializeCasePanels() {
     // PATIENT LOOKUP
     // =====================================
 
+    function fillEpisodeResidence(item) {
+        caseLocality.value = item.locality || "";
+        Object.entries(residenceFields).forEach(function ([key, field]) {
+            field.value = item[key] || "";
+        });
+    }
+
     async function lookupPatientName() {
         const reference = patientReference.value.trim();
+        if (editingCaseReference !== null) return;
         patientName.value = "";
+        fillEpisodeResidence({});
 
         if (!reference) {
             return;
         }
 
-        if (editingCaseReference !== null) return;
-        caseLocality.value = "";
         try {
             const patient = await requestJson("/api/cases/patients/" + encodeURIComponent(reference));
 
             if (patient && patient.patientName) {
                 if (patientReference.value.trim() !== reference) return;
                 patientName.value = patient.patientName;
-                caseLocality.value = patient.locality || "";
+                fillEpisodeResidence(patient);
             }
         }
 
@@ -519,6 +540,15 @@ function initializeCasePanels() {
     // CASE FORM MODES
     // =====================================
 
+    function updateOutcomeDate() {
+        const unknown = caseOutcome.value === "Unknown";
+        outcomeDate.disabled = editingCaseReference === null || unknown;
+        outcomeDate.required = caseOutcome.value === "Recovered" || caseOutcome.value === "Died";
+        if (unknown) outcomeDate.value = "";
+    }
+
+    caseOutcome.addEventListener("change", updateOutcomeDate);
+
     function setEditMode(isEditing) {
         // Identifying details stay as registered while a case is being updated.
         patientReference.disabled = isEditing;
@@ -531,11 +561,11 @@ function initializeCasePanels() {
 
         // New episodes start open with an unknown outcome.
         caseOutcome.disabled = !isEditing;
-        outcomeDate.disabled = !isEditing;
 
         if (!isEditing) {
             caseOutcome.value = "Unknown";
         }
+        updateOutcomeDate();
 
         newEpisodeGroup.style.display = isEditing ? "none" : "flex";
         reviewGroup.style.display = isEditing ? "flex" : "none";
@@ -553,7 +583,7 @@ function initializeCasePanels() {
         caseFacility.value = "";
         notificationTimestamp.value = "";
         onsetDate.value = "";
-        caseLocality.value = "";
+        fillEpisodeResidence({});
         caseClassification.value = "";
         caseStatus.value = "Open";
         caseOutcome.value = "Unknown";
@@ -582,7 +612,7 @@ function initializeCasePanels() {
         caseFacility.value = item.facilityId;
         notificationTimestamp.value = item.notifiedAt;
         onsetDate.value = item.onsetDate;
-        caseLocality.value = item.locality;
+        fillEpisodeResidence(item);
         caseClassification.value = item.classification;
         caseStatus.value = item.status;
         caseOutcome.value = item.outcome;
@@ -590,6 +620,7 @@ function initializeCasePanels() {
         caseLocalReference.value = item.localRef;
         classificationDate.value = item.classDate;
         outcomeDate.value = item.outDate;
+        updateOutcomeDate();
         confirmReviewed.checked = false;
     }
 
@@ -608,6 +639,7 @@ function initializeCasePanels() {
             { value: notificationTimestamp.value, name: "Notification Date and Time", field: notificationTimestamp },
             { value: caseLocality.value.trim(), name: "Episode Residence (Locality)", field: caseLocality },
             { value: caseClassification.value, name: "Classification", field: caseClassification },
+            { value: classificationDate.value, name: "Classification Assessment Date", field: classificationDate },
             { value: caseStatus.value, name: "Status", field: caseStatus }
         ];
 
@@ -628,6 +660,12 @@ function initializeCasePanels() {
         if (onsetDate.value && onsetDate.value > notificationTimestamp.value.slice(0, 10)) {
             alert("Onset Date cannot be later than the notification date.");
             onsetDate.focus();
+            return false;
+        }
+
+        if (isEditing && (caseOutcome.value === "Recovered" || caseOutcome.value === "Died") && !outcomeDate.value) {
+            alert("Please enter the known outcome assessment or event date.");
+            outcomeDate.focus();
             return false;
         }
 
@@ -953,8 +991,12 @@ function initializeCasePanels() {
         grid.appendChild(createDetailItem("Notification", formatDateTime(detail.notifiedAt)));
         grid.appendChild(createDetailItem("Onset Date", detail.onsetDate));
         grid.appendChild(createDetailItem("Episode Residence (Locality)", detail.locality));
+        grid.appendChild(createDetailItem("Episode Barangay Code", detail.barangayCode));
+        grid.appendChild(createDetailItem("Episode Barangay Name", detail.barangayName));
+        grid.appendChild(createDetailItem("Episode City / Municipality Code", detail.cityCode));
+        grid.appendChild(createDetailItem("Episode City / Municipality Name", detail.cityName));
         grid.appendChild(createDetailItem("Classification", detail.classification));
-        grid.appendChild(createDetailItem("Classification Date", detail.classDate));
+        grid.appendChild(createDetailItem("Classification Assessment Date", detail.classDate));
         grid.appendChild(createDetailItem("Status", detail.status));
         grid.appendChild(createDetailItem("Outcome", detail.outcome));
         grid.appendChild(createDetailItem("Outcome Date", detail.outDate));
@@ -1084,10 +1126,6 @@ function initializeCasePanels() {
     const attemptStatus = document.getElementById("attemptStatus");
     const activityContact = document.getElementById("activityContact");
     const activityStaff = document.getElementById("activityStaff");
-    activityContact.addEventListener("change", function () {
-        const statuses = { Reached: "Completed", NotReached: "Unsuccessful", Declined: "Declined" };
-        attemptStatus.value = statuses[activityContact.value] || "";
-    });
 
     function followPath(key) {
         return JSON.parse(key).map(encodeURIComponent).join("/");
@@ -1113,6 +1151,17 @@ function initializeCasePanels() {
         return;
     }
 
+    function updateContactFields() {
+        const reached = activityContact.value === "Reached";
+        const statuses = { Reached: "Successful contact", NotReached: "Unsuccessful", Declined: "Declined" };
+        attemptStatus.value = statuses[activityContact.value] || "";
+        activityFinding.disabled = !reached;
+        activityFinding.required = reached;
+        if (!reached) activityFinding.value = "";
+    }
+
+    activityContact.addEventListener("change", updateContactFields);
+
     // =====================================
     // FOLLOW-UP FORM
     // =====================================
@@ -1129,6 +1178,7 @@ function initializeCasePanels() {
         activityFinding.value = "";
         nextDate.value = "";
         activityRemarks.value = "";
+        updateContactFields();
 
         followupCaseReference.disabled = false;
 
@@ -1178,18 +1228,16 @@ function initializeCasePanels() {
             alert("Contact result, activity facility, and staff are required.");
             return false;
         }
-        if (attemptStatus.value === "Completed") {
-            if (!activityContact.value.trim()) {
-                alert("Please enter the Contact reached for a completed follow-up.");
-                activityContact.focus();
-                return false;
-            }
-
+        if (activityContact.value === "Reached") {
             if (!activityFinding.value.trim()) {
-                alert("Please enter the Finding for a completed follow-up.");
+                alert("Please enter the Finding for a successful contact.");
                 activityFinding.focus();
                 return false;
             }
+        }
+        else if (activityFinding.value.trim()) {
+            alert("Findings are recorded only for successful contacts. Explain unsuccessful or declined attempts in Remarks.");
+            return false;
         }
 
         if (nextDate.value && nextDate.value < attemptDate.value.slice(0, 10)) {
@@ -1400,6 +1448,7 @@ function initializeCasePanels() {
             activityFinding.value = item.finding;
             nextDate.value = item.nextDate;
             activityRemarks.value = item.remarks;
+            updateContactFields();
 
             followupCaseReference.disabled = true;
 

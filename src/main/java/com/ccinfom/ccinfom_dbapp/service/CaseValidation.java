@@ -58,4 +58,10 @@ final class CaseValidation {
             throw new IllegalArgumentException(label + " must be between the notification date and today.");
         }
     }
+
+    static void outcomeDate(LocalDate value) {
+        if (value == null || value.getYear() < 1000 || value.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Outcome date is required, must be valid, and cannot be in the future.");
+        }
+    }
 }

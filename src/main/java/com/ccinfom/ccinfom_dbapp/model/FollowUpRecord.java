@@ -21,7 +21,7 @@ public class FollowUpRecord {
 
     public String getAttemptStatus() {
         if ("Reached".equals(contact)) {
-            return "Completed";
+            return "Successful contact";
         }
         return "Declined".equals(contact) ? "Declined" : "Unsuccessful";
     }

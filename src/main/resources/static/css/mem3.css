@@ -711,7 +711,8 @@
 }
 
 /* Follow-up outcome */
-.case-status.completed {
+.case-status.completed,
+.case-status.successful-contact {
     background-color: #dceee3;
     color: #34764d;
 }
