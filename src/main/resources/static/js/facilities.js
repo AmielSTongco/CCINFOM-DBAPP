@@ -463,28 +463,12 @@
                 keyboard: false
             });
 
-            const cases = {
-                "Caloocan": 125,
-                "Las Piñas": 80,
-                "Makati": 220,
-                "Malabon": 50,
-                "Mandaluyong": 130,
-                "Manila": 450,
-                "Marikina": 120,
-                "Muntinlupa": 75,
-                "Navotas": 40,
-                "Parañaque": 150,
-                "Pasay": 180,
-                "Pasig": 250,
-                "Pateros": 15,
-                "Quezon City": 500,
-                "San Juan": 60,
-                "Taguig": 300,
-                "Valenzuela": 190
-            };
-
             function getCityName(feature) {
-                return String(feature.properties?.adm3_en ?? "")
+                return normalizeCityName(feature.properties?.adm3_en);
+            }
+
+            function normalizeCityName(cityName) {
+                return String(cityName ?? "")
                     .trim()
                     .replace(/^City of /i, "")
                     .replace(/ City$/i, "")
@@ -503,30 +487,36 @@
                 return "#FFEDA0";
             }
 
-            fetch("/ncr.geojson")
-                .then(response => {
+            Promise.all([
+                fetch("/ncr.geojson").then(response => {
                     if (!response.ok) {
                         throw new Error(`Failed to load NCR GeoJSON (${response.status}).`);
                     }
                     return response.json();
-                })
-                .then(data => {
+                }),
+                apiGet("/count-by-city")
+            ])
+                .then(([data, facilityCountRows]) => {
                     if (!mapElement.isConnected) {
                         map.remove();
                         return;
                     }
 
+                    const facilityCounts = Object.fromEntries(
+                        facilityCountRows.map(row => [normalizeCityName(row.city_name), Number(row.FacilityCount)])
+                    );
+
                     const ncrLayer = L.geoJSON(data, {
                         style: feature => ({
-                            fillColor: getColor(cases[getCityName(feature)] ?? 0),
+                            fillColor: getColor(facilityCounts[getCityName(feature)] ?? 0),
                             fillOpacity: 1,
                             color: "#ffffff",
                             weight: 1.5
                         }),
                         onEachFeature: (feature, layer) => {
                             const city = getCityName(feature);
-                            const count = cases[city] ?? 0;
-                            layer.bindTooltip(`${city}: ${count.toLocaleString()} cases`, {
+                            const count = facilityCounts[city] ?? 0;
+                            layer.bindTooltip(`${city}: ${count.toLocaleString()} facilities`, {
                                 sticky: true,
                                 direction: "top",
                                 opacity: 1,

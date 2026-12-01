@@ -52,6 +52,11 @@ public class FacilityController {
         return facilityRepository.getFacilityStatusCounts();
     }
 
+    @GetMapping("/count-by-city")
+    public List<Map<String, Object>> getFacilityCountByCity() {
+        return facilityRepository.getFacilityCountByCity();
+    }
+
     @PostMapping
     public Facility saveFacility(@RequestBody Facility facility) {
         return facilityService.saveDetails(facility);
