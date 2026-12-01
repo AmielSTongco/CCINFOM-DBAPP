@@ -355,4 +355,105 @@ async function initializeDashboard() {
     }
 }
 
+async function initializeCaseFollowupChart() {
+    const canvas = document.getElementById("caseFollowupChart");
+    const status = document.getElementById("caseFollowupChartStatus");
+    const counters = [
+        document.getElementById("zeroFollowupCases"),
+        document.getElementById("oneFollowupCases"),
+        document.getElementById("twoFollowupCases"),
+        document.getElementById("threePlusFollowupCases")
+    ];
+
+    if (!canvas || !status || counters.some(counter => !counter)) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/reports/case-followup-counts", { cache: "no-store" });
+
+        if (!response.ok) {
+            throw new Error("Unable to retrieve case follow-up counts.");
+        }
+
+        const counts = await response.json();
+
+        if (!canvas.isConnected) {
+            return;
+        }
+
+        const values = [counts.zero, counts.one, counts.two, counts.threePlus];
+        counters.forEach((counter, index) => {
+            counter.textContent = values[index].toLocaleString();
+        });
+
+        if (typeof Chart === "undefined") {
+            throw new Error("Chart.js is unavailable.");
+        }
+
+        if (window.caseFollowupChart instanceof Chart) {
+            window.caseFollowupChart.destroy();
+        }
+
+        window.caseFollowupChart = new Chart(canvas.getContext("2d"), {
+            type: "bar",
+            data: {
+                labels: ["0", "1", "2", "3+"],
+                datasets: [{
+                    label: "Number of Cases",
+                    data: values,
+                    backgroundColor: ["#d98282", "#e6b86a", "#6c9fba", "#70ad9c"],
+                    borderRadius: 9,
+                    borderSkipped: false,
+                    barPercentage: 0.65,
+                    categoryPercentage: 0.7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1000,
+                    easing: "easeOutQuart"
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: items => items[0].label + " recorded follow-ups"
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0, color: "#71817c" },
+                        grid: { color: "#edf2ef" },
+                        title: { display: true, text: "Number of Cases" }
+                    },
+                    x: {
+                        ticks: { color: "#71817c" },
+                        grid: { display: false },
+                        title: { display: true, text: "Recorded follow-ups per case" }
+                    }
+                }
+            }
+        });
+
+        status.hidden = values.some(value => value > 0);
+        status.textContent = "No cases have been registered yet.";
+    } catch (error) {
+        if (!canvas.isConnected) {
+            return;
+        }
+        console.error("Failed to load case follow-up chart:", error);
+        canvas.hidden = true;
+        counters.forEach(counter => { counter.textContent = "—"; });
+        status.hidden = false;
+        status.classList.add("is-error");
+        status.textContent = "Unable to load case follow-up counts. Reload the dashboard to try again.";
+    }
+}
+
 initializeDashboard();
+initializeCaseFollowupChart();

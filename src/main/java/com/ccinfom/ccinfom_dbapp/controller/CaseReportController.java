@@ -19,6 +19,11 @@ public class CaseReportController {
         this.cases = cases;
     }
 
+    @GetMapping("/api/reports/case-followup-counts")
+    public Map<String, Long> followUpCounts() {
+        return cases.followUpCounts();
+    }
+
     @GetMapping("/api/reports/followup-coverage")
     public Map<String, Object> coverage(@RequestParam LocalDate dateFrom, @RequestParam LocalDate dateTo,
             @RequestParam(required = false) String disease, @RequestParam(required = false) String status,

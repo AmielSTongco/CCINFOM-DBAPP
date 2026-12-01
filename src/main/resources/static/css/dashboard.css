@@ -29,7 +29,8 @@
     box-shadow: 0 9px 25px rgba(24, 62, 64, 0.10);
 }
 
-.laboratory-chart-card {
+.laboratory-chart-card,
+.case-followup-chart-card {
     width: 100%;
     min-width: 0;
     max-width: none;
@@ -199,6 +200,42 @@
    CHART CONTAINER
 ===================================== */
 
+#caseFollowupCounters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#caseFollowupCounters .counter-item:nth-child(1) {
+    background: #fbefef;
+    border-color: #f2dddd;
+}
+
+#caseFollowupCounters .counter-item:nth-child(2) {
+    background: #fff7e9;
+    border-color: #f3e8ce;
+}
+
+#caseFollowupCounters .counter-item:nth-child(3) {
+    background: #edf4f9;
+    border-color: #dce9f2;
+}
+
+#caseFollowupCounters .counter-item:nth-child(4) {
+    background: #edf7f1;
+    border-color: #d8ecdf;
+}
+
+.chart-note,
+.chart-status {
+    color: #71817c;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 14px 0 0;
+}
+
+.chart-status.is-error {
+    color: #c0392b;
+}
+
 .chart-container {
     position: relative;
     width: 100%;
@@ -219,6 +256,10 @@
 }
 
 @media screen and (max-width: 600px) {
+    #caseFollowupCounters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .dashboard-card {
         padding: 18px;
     }

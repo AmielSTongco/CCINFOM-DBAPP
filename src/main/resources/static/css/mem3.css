@@ -10,6 +10,7 @@
     box-sizing: border-box;
     background-color: #eff7f4;
     font-family: Arial, Helvetica, sans-serif;
+    padding-top: 24px;
 
     display: flex;
     flex-direction: column;
@@ -19,6 +20,21 @@
 /* =====================================
    HEADER
 ===================================== */
+
+.case-page > .case-header {
+    position: relative;
+    top: auto;
+    height: 102px;
+    min-height: 102px;
+    flex-shrink: 0;
+    margin-top: 0;
+    margin-bottom: 21px;
+    padding: 0 20px;
+}
+
+.case-page > .case-header::before {
+    display: none;
+}
 
 .case-icon {
     width: 64px;
@@ -51,7 +67,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
 
-    gap: 23px 27px;
+    gap: 18px 27px;
 }
 
 /* =====================================
@@ -782,8 +798,9 @@
         padding: 16px;
     }
 
-    .case-header {
+    .case-page > .case-header {
         height: 85px;
+        min-height: 85px;
         margin-bottom: 16px;
     }
 
@@ -841,7 +858,7 @@
         min-height: 140px;
     }
 
-    .case-header {
+    .case-page > .case-header {
         gap: 12px;
         padding: 0 16px;
     }

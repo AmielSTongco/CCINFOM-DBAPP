@@ -136,4 +136,45 @@
 
     </div>
 
+    <!-- CASE FOLLOW-UP COUNTS CARD -->
+    <div class="dashboard-card case-followup-chart-card">
+
+        <div class="chart-card-header">
+            <h2>Cases by Activity Count</h2>
+            <p>Number of cases with 0, 1, 2, or 3+ follow-ups</p>
+        </div>
+
+        <div class="dashboard-counters" id="caseFollowupCounters">
+            <div class="counter-item">
+                <span>0 follow-ups</span>
+                <strong id="zeroFollowupCases">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>1 follow-up</span>
+                <strong id="oneFollowupCases">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>2 follow-ups</span>
+                <strong id="twoFollowupCases">0</strong>
+            </div>
+
+            <div class="counter-item">
+                <span>3+ follow-ups</span>
+                <strong id="threePlusFollowupCases">0</strong>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="caseFollowupChart" role="img" aria-label="Number of cases with zero, one, two, or three or more follow-ups">
+                Follow-up counts are shown in the counters above.
+            </canvas>
+        </div>
+
+        <p class="chart-note">All cases and recorded attempts are included, including unsuccessful and declined attempts.</p>
+        <p class="chart-status" id="caseFollowupChartStatus" role="status" aria-live="polite">Loading follow-up counts...</p>
+
+    </div>
+
 </div>
